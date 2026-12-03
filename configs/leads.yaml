@@ -1,5 +1,4 @@
-# Wall-clock lead targets (pre-registration §4). "native" = one native sampling step.
-# Step counts per dataset are TBD-P1 and are written under `steps` by Phase 1.
 targets_seconds: [native, 300, 600, 1800]
 rounding: nearest
-steps: {}
+steps:
+  alibaba2018: {native: 1, 300s: 5, 600s: 10, 1800s: 30}
