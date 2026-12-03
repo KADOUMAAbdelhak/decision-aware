@@ -1,0 +1,9 @@
+name: timetrack
+source:
+  kind: kaggle
+  slug: abdelghanimeliani/open-air-interface-cicd-timeseries-dataset
+  paper: "Meliani et al., IEEE ICC 2025"
+timezone: UTC
+native_interval_seconds: null   # TBD-P1
+gap_policy: {gap_factor: 3.0, ffill_max_steps_inputs: 2, ffill_targets: false}
+hierarchies: {}                 # filled by `da hierarchy build timetrack`

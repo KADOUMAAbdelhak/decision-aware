@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "decision-aware: Decision-Aware Coherent Forecasting for Hierarchical Cloud Telemetry"
+type: software
+authors:
+  - family-names: Kadouma
+    given-names: Abdelhak
+    affiliation: University of Vaasa
+license: MIT
+repository-code: "https://github.com/KADOUMAAbdelhak/decision-aware"
+version: 0.1.0
+date-released: 2026-12-03

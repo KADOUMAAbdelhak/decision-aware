@@ -1,0 +1,15 @@
+name: alibaba2018
+source:
+  kind: http
+  repository: https://github.com/alibaba/clusterdata
+  trace: cluster-trace-v2018
+  tables: [machine_meta, machine_usage]   # batch/container tables are NOT downloaded
+timezone: UTC
+native_interval_seconds: null   # TBD-P1
+gap_policy: {gap_factor: 3.0, ffill_max_steps_inputs: 2, ffill_targets: false}
+hierarchies: {}
+selection:
+  seed: 20261203
+  min_coverage: 0.99
+  target_bottom_min: 200
+  target_bottom_max: 500

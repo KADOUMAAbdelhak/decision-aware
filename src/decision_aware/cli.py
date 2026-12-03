@@ -1,0 +1,183 @@
+"""`da` command-line interface. Every command is idempotent and writes a run manifest."""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import shutil
+import subprocess
+from pathlib import Path
+
+import typer
+from rich.console import Console
+
+from decision_aware.manifest import RunManifest
+from decision_aware.settings import DOCS_REPORTS, data_paths
+
+app = typer.Typer(add_completion=False, help="Decision-aware coherent forecasting pipeline.")
+download_app = typer.Typer(help="Download raw datasets (size-checked, manifested).")
+ingest_app = typer.Typer(help="Convert raw data to typed Parquet in interim/.")
+hierarchy_app = typer.Typer(help="Build and verify hierarchies.")
+app.add_typer(download_app, name="download")
+app.add_typer(ingest_app, name="ingest")
+app.add_typer(hierarchy_app, name="hierarchy")
+console = Console()
+
+DATASETS = ("timetrack", "alibaba2018")
+AllowDirty = typer.Option(False, "--allow-dirty", help="Exploratory run on a dirty tree.")
+Force = typer.Option(False, "--force", help="Recompute even if cached outputs exist.")
+
+
+def _check_dataset(name: str) -> str:
+    if name not in DATASETS:
+        raise typer.BadParameter(f"dataset must be one of {DATASETS}")
+    return name
+
+
+def _run(command: str, allow_dirty: bool, claim: bool = True) -> RunManifest:
+    dp = data_paths()
+    dp.ensure()
+    return RunManifest(
+        command=command, manifest_dir=dp.manifests, claim_generating=claim, allow_dirty=allow_dirty
+    )
+
+
+@app.command("env-check")
+def env_check() -> None:
+    """Report hardware, OS, Python, data root, filesystem and free space."""
+    dp = data_paths()
+    info: dict[str, object] = {
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "python": platform.python_version(),
+        "cpu_count": os.cpu_count(),
+        "data_root": str(dp.root),
+    }
+    if platform.system() == "Darwin":
+        sysctl = lambda k: subprocess.run(  # noqa: E731
+            ["sysctl", "-n", k], capture_output=True, text=True
+        ).stdout.strip()
+        info["chip"] = sysctl("machdep.cpu.brand_string")
+        info["ram_gb"] = round(int(sysctl("hw.memsize")) / 2**30, 1)
+        info["macos"] = subprocess.run(
+            ["sw_vers", "-productVersion"], capture_output=True, text=True
+        ).stdout.strip()
+        df = subprocess.run(["df", "-P", str(dp.root)], capture_output=True, text=True)
+        mount = df.stdout.splitlines()[-1].split()[-1]
+        info["data_root_mount"] = mount
+        di = subprocess.run(["diskutil", "info", mount], capture_output=True, text=True)
+        for line in di.stdout.splitlines():
+            if "File System Personality" in line:
+                info["data_root_filesystem"] = line.split(":", 1)[1].strip()
+    info["free_gb_data_root"] = round(shutil.disk_usage(dp.root).free / 1e9, 1)
+    info["free_gb_repo_disk"] = round(shutil.disk_usage(Path.home()).free / 1e9, 1)
+    fs = str(info.get("data_root_filesystem", "")).upper()
+    if "FAT32" in fs or fs == "MS-DOS FAT32":
+        console.print("[red]Data root is FAT32 (4 GB file limit). Stop.[/red]")
+        raise typer.Exit(1)
+    with _run("env-check", allow_dirty=True, claim=False) as rm:
+        rm.notes = info
+    console.print_json(json.dumps(info))
+
+
+@download_app.command("timetrack")
+def download_timetrack(allow_dirty: bool = AllowDirty) -> None:
+    """Download TimeTrack via the Kaggle API (credentials from ~/.kaggle or env)."""
+    from decision_aware.data import timetrack
+
+    with _run("download timetrack", allow_dirty) as rm:
+        timetrack.download(rm)
+
+
+@download_app.command("alibaba")
+def download_alibaba(allow_dirty: bool = AllowDirty) -> None:
+    """Download Alibaba v2018 machine_meta and machine_usage only."""
+    from decision_aware.data import alibaba
+
+    with _run("download alibaba", allow_dirty) as rm:
+        alibaba.download(rm)
+
+
+@ingest_app.command("timetrack")
+def ingest_timetrack(allow_dirty: bool = AllowDirty, force: bool = Force) -> None:
+    from decision_aware.data import timetrack
+
+    with _run("ingest timetrack", allow_dirty) as rm:
+        timetrack.ingest(rm, force=force)
+
+
+@ingest_app.command("alibaba")
+def ingest_alibaba(allow_dirty: bool = AllowDirty, force: bool = Force) -> None:
+    from decision_aware.data import alibaba
+
+    with _run("ingest alibaba", allow_dirty) as rm:
+        alibaba.ingest(rm, force=force)
+
+
+@app.command("audit")
+def audit(dataset: str, allow_dirty: bool = AllowDirty) -> None:
+    """Timeline audit -> docs/reports/<dataset>_timeline_audit.md."""
+    from decision_aware.data import pipeline
+
+    with _run(f"audit {_check_dataset(dataset)}", allow_dirty) as rm:
+        pipeline.audit(dataset, rm)
+
+
+@hierarchy_app.command("build")
+def hierarchy_build(dataset: str, allow_dirty: bool = AllowDirty) -> None:
+    from decision_aware.data import pipeline
+
+    with _run(f"hierarchy build {_check_dataset(dataset)}", allow_dirty) as rm:
+        pipeline.hierarchy_build(dataset, rm)
+
+
+@hierarchy_app.command("verify")
+def hierarchy_verify(dataset: str, allow_dirty: bool = AllowDirty) -> None:
+    from decision_aware.data import pipeline
+
+    with _run(f"hierarchy verify {_check_dataset(dataset)}", allow_dirty) as rm:
+        pipeline.hierarchy_verify(dataset, rm)
+
+
+@app.command("splits")
+def splits(dataset: str, allow_dirty: bool = AllowDirty) -> None:
+    from decision_aware.data import pipeline
+
+    with _run(f"splits {_check_dataset(dataset)}", allow_dirty) as rm:
+        pipeline.make_splits(dataset, rm)
+
+
+@app.command("diagnostics")
+def diagnostics(dataset: str, allow_dirty: bool = AllowDirty) -> None:
+    """Data characterisation + naive diagnostics (outer-train spans only; not results)."""
+    from decision_aware.data import pipeline
+
+    with _run(f"diagnostics {_check_dataset(dataset)}", allow_dirty) as rm:
+        pipeline.diagnostics(dataset, rm)
+
+
+@app.command("report")
+def report(phase: str, allow_dirty: bool = AllowDirty) -> None:
+    """Copy small manifests into docs/reports (the narrative report is written by hand)."""
+    if phase != "phase1":
+        raise typer.BadParameter("only 'phase1' is available")
+    dp = data_paths()
+    dest = DOCS_REPORTS / "manifests"
+    dest.mkdir(parents=True, exist_ok=True)
+    with _run("report phase1", allow_dirty, claim=False) as rm:
+        latest: dict[str, Path] = {}
+        for p in sorted(dp.manifests.glob("*.json")):
+            if p.name.startswith("._"):
+                continue
+            key = p.stem.split("_", 1)[1]
+            latest[key] = p
+        for key, p in latest.items():
+            if p.stat().st_size < 200_000:
+                shutil.copy2(p, dest / f"{key}.json")
+        rm.notes["copied"] = sorted(latest)
+    console.print(f"copied {len(latest)} manifests to {dest}")
+
+
+if __name__ == "__main__":
+    app()

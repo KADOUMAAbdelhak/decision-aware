@@ -1,0 +1,11 @@
+# Rolling-origin, expanding-window outer folds (pre-registration §5).
+# Values marked TBD-P1 in the pre-registration are placeholders until Phase 1 inspection.
+n_outer_folds: 4          # TBD-P1 (rule: >= 4 where data allow)
+min_outer_folds: 4
+test_block: "1D"          # TBD-P1 (rule: each test block >= 1 day)
+val_block: "1D"           # TBD-P1
+min_initial_train: "7D"   # TBD-P1
+context_steps: 96         # TBD-P1 (embargo >= context + max lead)
+gap_factor: 3.0
+ffill_max_steps_inputs: 2
+datasets: {}

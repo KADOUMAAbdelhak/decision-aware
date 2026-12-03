@@ -1,0 +1,31 @@
+# data and artifacts never committed
+/data/
+/raw/
+/interim/
+/processed/
+/artifacts/
+*.parquet
+*.csv
+*.csv.gz
+*.tar.gz
+*.zip
+*.inputhash
+# env / secrets
+.env
+kaggle.json
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+build/
+dist/
+# macOS / exFAT
+._*
+.DS_Store
+# notebooks outputs
+.ipynb_checkpoints/
