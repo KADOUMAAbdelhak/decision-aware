@@ -22,6 +22,8 @@ hierarchy_app = typer.Typer(help="Build and verify hierarchies.")
 app.add_typer(download_app, name="download")
 app.add_typer(ingest_app, name="ingest")
 app.add_typer(hierarchy_app, name="hierarchy")
+forecast_app = typer.Typer(help="Phase 2 base forecasts (runs, runtime benchmark, store check).")
+app.add_typer(forecast_app, name="forecast")
 console = Console()
 
 DATASETS = ("timetrack", "alibaba2018")
@@ -181,3 +183,72 @@ def report(phase: str, allow_dirty: bool = AllowDirty) -> None:
 
 if __name__ == "__main__":
     app()
+
+
+# ------------------------------------------------------------------------------- Phase 2
+
+
+@forecast_app.command("bench")
+def forecast_bench(
+    dataset: str,
+    metric: str,
+    model: str,
+) -> None:
+    """Benchmark one family on fold 1 (representative node subset); writes JSON to
+    artifacts/bench/. Run each family in its own process."""
+    from decision_aware.models.bench import run_bench
+
+    res = run_bench(_check_dataset(dataset), metric, model)
+    console.print(
+        {
+            k: res.get(k)
+            for k in (
+                "model",
+                "fit_seconds",
+                "predict_seconds",
+                "projected_hours",
+                "device",
+                "skipped",
+            )
+        }
+    )
+
+
+@forecast_app.command("run")
+def forecast_run(
+    dataset: str,
+    metric: str = typer.Option(..., help="metric (e.g. cpu)"),
+    model: str = typer.Option(..., help="model family name"),
+    folds: str = typer.Option("all", help="comma-separated fold numbers or 'all'"),
+    seeds: str = typer.Option("config", help="comma-separated seeds or 'config'"),
+    force: bool = Force,
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """Fit + forecast val/test for every requested partition (resumable: partitions whose
+    manifest matches the current config hash are skipped)."""
+    import time as _time
+
+    from decision_aware.models.data import n_folds
+    from decision_aware.models.registry import applicable, seeds_of
+    from decision_aware.models.runner import run_partition
+
+    ds = _check_dataset(dataset)
+    if not applicable(model, ds, metric):
+        console.print(f"{model} not applicable to {ds}/{metric}; nothing to do")
+        return
+    ks = list(range(1, n_folds(ds) + 1)) if folds == "all" else [int(x) for x in folds.split(",")]
+    ss = seeds_of(model) if seeds == "config" else [int(x) for x in seeds.split(",")]
+    for k in ks:
+        for s in ss:
+            t0 = _time.time()
+            res = run_partition(ds, metric, model, k, s, force=force, allow_dirty=allow_dirty)
+            tag = "skip" if res.get("skipped") else f"{_time.time() - t0:.0f}s"
+            console.print(f"{ds}/{metric}/{model} fold {k} seed {s}: {tag} {res.get('chosen', '')}")
+
+
+@forecast_app.command("check")
+def forecast_check() -> None:
+    """Completeness of the forecast store: expected vs present partitions and row counts."""
+    from decision_aware.models.completeness import check_store
+
+    check_store(write=True)
