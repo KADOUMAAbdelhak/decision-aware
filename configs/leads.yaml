@@ -2,3 +2,4 @@ targets_seconds: [native, 300, 600, 1800]
 rounding: nearest
 steps:
   alibaba2018: {native: 1, 300s: 5, 600s: 10, 1800s: 30}
+  timetrack: {native: 1, 300s: 7, 600s: 14, 1800s: 43}
