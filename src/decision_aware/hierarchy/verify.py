@@ -75,10 +75,24 @@ def identity_errors(
     return out
 
 
+def aggregate_nan_safe(bottoms: np.ndarray, S: np.ndarray) -> np.ndarray:
+    """``bottoms @ S.T`` where a node is NaN iff one of **its own** children is NaN.
+
+    A plain matmul propagates NaN to every node (0 × NaN = NaN), which would blank a
+    machine's own series whenever any other machine is missing (Phase-1 bug, D-020).
+    """
+    b = np.asarray(bottoms, dtype="float64")
+    S = np.asarray(S, dtype="float64")
+    miss = ~np.isfinite(b)
+    out = np.where(miss, 0.0, b) @ S.T
+    out[(miss.astype("float64") @ (S.T != 0).astype("float64")) > 0] = np.nan
+    return out
+
+
 def coherent_from_bottoms(bottoms: pd.DataFrame, spec: HierarchySpec) -> pd.DataFrame:
     """All node series obtained as ``S @ bottoms`` (used for constructed hierarchies)."""
     S = spec.summing_matrix()
-    arr = bottoms[spec.bottoms].to_numpy(dtype="float64") @ S.to_numpy(dtype="float64").T
+    arr = aggregate_nan_safe(bottoms[spec.bottoms].to_numpy(dtype="float64"), S.to_numpy())
     return pd.DataFrame(arr, index=bottoms.index, columns=[n for _, n in S.index])
 
 

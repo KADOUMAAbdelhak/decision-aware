@@ -15,7 +15,7 @@ from rich.console import Console
 from decision_aware.config import load_dataset_config
 from decision_aware.data.timeline import fmt_dur
 from decision_aware.hierarchy.spec import HierarchySpec, three_level
-from decision_aware.hierarchy.verify import identity_errors
+from decision_aware.hierarchy.verify import aggregate_nan_safe, identity_errors
 from decision_aware.manifest import RunManifest, sha256_file
 from decision_aware.settings import CONFIG_DIR, DOCS_REPORTS, data_paths
 
@@ -450,8 +450,8 @@ def hierarchy_build(rm: RunManifest) -> None:
             f"grid dt={dt:g}s, mean over [g, g+dt); NaN where a machine has no sample.",
         ]
         S = spec.summing_matrix()
-        # aggregates: NaN if any child is NaN (no imputation)
-        agg = bottoms @ S.to_numpy(dtype="float64").T
+        # aggregates: NaN if any child is NaN (no imputation); bottoms keep their own values
+        agg = aggregate_nan_safe(bottoms, S.to_numpy(dtype="float64"))
         panel = pd.DataFrame(agg, columns=[n for _, n in S.index])
         panel.insert(0, "t", t)
         panels[metric] = panel

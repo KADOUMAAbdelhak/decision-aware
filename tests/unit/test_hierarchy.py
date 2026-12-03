@@ -97,3 +97,21 @@ def test_core_count_derivation_synthetic() -> None:
     ranked = best_core_assignment(mu, cluster, [wrong, counts])
     assert ranked[0][0] == true
     assert ranked[1][1]["mean_abs"] > 1e-3
+
+
+def test_aggregate_nan_safe_keeps_other_bottoms():
+    import numpy as np
+
+    from decision_aware.hierarchy.spec import three_level
+    from decision_aware.hierarchy.verify import aggregate_nan_safe
+
+    spec = three_level("x", "cpu", "u", {"a": "d1", "b": "d1", "c": "d2"}, group_level="domain")
+    S = spec.summing_matrix()
+    names = [n for _, n in S.index]
+    b = np.array([[1.0, np.nan, 3.0], [1.0, 2.0, 3.0]])
+    out = aggregate_nan_safe(b, S.to_numpy(dtype="float64"))
+    row0 = dict(zip(names, out[0], strict=True))
+    assert row0["a"] == 1.0 and row0["c"] == 3.0 and np.isnan(row0["b"])
+    assert np.isnan(row0["d1"]) and row0["d2"] == 3.0
+    assert np.isnan(next(v for k, v in row0.items() if k not in ("a", "b", "c", "d1", "d2")))
+    np.testing.assert_allclose(out[1], b[1] @ S.to_numpy(dtype="float64").T)
