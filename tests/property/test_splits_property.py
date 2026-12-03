@@ -24,7 +24,7 @@ def gappy(draw: st.DrawFn) -> tuple[np.ndarray, list[int], int]:
         length = draw(st.integers(1, 40))
         obs[start : start + length] = False
     leads = sorted(set(draw(st.lists(st.integers(1, 12), min_size=1, max_size=4))))
-    context = draw(st.integers(1, 24))
+    context = draw(st.integers(1, 64))
     return obs, leads, context
 
 
@@ -34,11 +34,12 @@ def test_folds_never_leak(data: tuple, k: int) -> None:
     obs, leads, context = data
     seg = grid_segments(obs, 2)
     n = obs.size
-    kmax = max_feasible_folds(n, 50, 30, context, leads, 60)
+    embargo = max(leads) + 3
+    kmax = max_feasible_folds(n, 50, 30, embargo, leads, 60)
     if kmax < 1:
         return
     k = min(k, kmax)
-    folds = make_folds(n, k, 50, 30, context, leads, 60)
+    folds = make_folds(n, k, 50, 30, embargo, leads, 60)
     attach_origins(folds, obs, seg, leads, context)
     check_all(folds, obs, seg, leads, context)
     for f in folds:
@@ -47,9 +48,16 @@ def test_folds_never_leak(data: tuple, k: int) -> None:
             # every origin is valid for every lead (common origin set)
             for h in leads:
                 assert obs[o + h].all()
-            # no window touches a long-gap point
+            b = getattr(f, name)
+            # no window touches a long-gap point; context fits; targets inside the block
             for i in o:
+                assert i - context + 1 >= 0
                 assert (seg[i - context + 1 : i + max(leads) + 1] >= 0).all()
+                assert b.start <= i and i + max(leads) < b.end
+        # no train target inside val/test
+        tr = f.origins["train"]
+        if tr.size:
+            assert tr.max() + max(leads) < f.val.start
 
 
 @settings(max_examples=60, deadline=None)

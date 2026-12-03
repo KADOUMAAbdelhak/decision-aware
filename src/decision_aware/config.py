@@ -31,7 +31,8 @@ class SplitsConfig(_Strict):
     test_block: str  # pandas offset string, e.g. "1D"
     val_block: str
     min_initial_train: str
-    context_steps: int = Field(ge=1)
+    origin_context_steps: int = Field(ge=1)
+    embargo: str
     gap_factor: float = 3.0  # gap threshold as a multiple of the median interval
     ffill_max_steps_inputs: int = 2
     datasets: dict[str, dict[str, Any]] = Field(default_factory=dict)

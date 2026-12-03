@@ -98,13 +98,15 @@ def joint_observed(
 def dataset_split_params(ds: str, dt: float) -> dict[str, Any]:
     sc = load_splits()
     over = sc.datasets.get(ds, {})
-    ctx_s = _parse_td(over.get("context", "60min"))
+    ctx_s = _parse_td(over.get("feature_context", "60min"))
     return {
         "n_folds": int(over.get("n_outer_folds", sc.n_outer_folds)),
         "test_len": round(_parse_td(over.get("test_block", sc.test_block)) / dt),
         "val_len": round(_parse_td(over.get("val_block", sc.val_block)) / dt),
         "min_train": round(_parse_td(over.get("min_initial_train", sc.min_initial_train)) / dt),
-        "context": round(ctx_s / dt),
+        "context": int(sc.origin_context_steps),
+        "feature_context": round(ctx_s / dt),
+        "embargo": round(_parse_td(over.get("embargo", sc.embargo)) / dt),
         "max_missing_run": math.floor(sc.gap_factor) - 1,
     }
 
@@ -118,13 +120,13 @@ def make_splits(ds: str, rm: Any) -> None:
     seg = grid_segments(obs, p["max_missing_run"])
     lead_list = sorted(set(leads.values()))
     kmax = max_feasible_folds(
-        t.size, p["test_len"], p["val_len"], p["context"], lead_list, p["min_train"]
+        t.size, p["test_len"], p["val_len"], p["embargo"], lead_list, p["min_train"]
     )
     k = min(p["n_folds"], kmax)
     if k < p["n_folds"]:
         console.print(f"[yellow]{ds}: only {k} folds feasible (requested {p['n_folds']})")
     folds = make_folds(
-        t.size, k, p["test_len"], p["val_len"], p["context"], lead_list, p["min_train"]
+        t.size, k, p["test_len"], p["val_len"], p["embargo"], lead_list, p["min_train"]
     )
     attach_origins(folds, obs, seg, lead_list, p["context"])
     check_all(folds, obs, seg, lead_list, p["context"])
@@ -143,6 +145,9 @@ def make_splits(ds: str, rm: Any) -> None:
             "metrics": sorted(panels),
         },
     )
+    sens = load_splits().datasets.get(ds, {}).get("sensitivity_exclude_windows", [])
+    out["sensitivity_exclude_windows"] = sens
+    sensitivity_flags(out, t, sens)
     path = processed_dir(ds) / "splits.json"
     path.write_text(json.dumps(out))
     rm.add_outputs([path], processed_dir(ds))
@@ -153,37 +158,88 @@ def make_splits(ds: str, rm: Any) -> None:
     _write_fold_table(ds, out, dt)
 
 
+def sensitivity_flags(out: dict[str, Any], t: np.ndarray, windows: list[list[float]]) -> None:
+    """Mark origins whose context or target window overlaps a pre-registered exclusion window
+    (secondary sensitivity analysis; primary results keep every origin)."""
+    C = out["context_steps"]
+    H = max(out["leads_steps"].values())
+    for f in out["folds"]:
+        for name in ("train", "val", "test"):
+            o = np.asarray(f[name]["origins_idx"], dtype=np.int64)
+            lo, hi = t[np.maximum(o - C + 1, 0)], t[np.minimum(o + H, t.size - 1)]
+            hit = np.zeros(o.size, dtype=bool)
+            for a, b in windows:
+                hit |= (lo <= b) & (hi >= a)
+            f[name]["sensitivity_excluded_idx"] = o[hit].astype(int).tolist()
+
+
 def _write_fold_table(ds: str, out: dict[str, Any], dt: float) -> None:
     rows = []
+    old_path = processed_dir(ds) / "splits_phase1.json"
+    old = json.loads(old_path.read_text()) if old_path.exists() else None
     for f in out["folds"]:
         rows.append(
             {
                 "fold": f["k"],
                 "train": f"{f['train']['start'][:16]} → {f['train']['last'][:16]}",
-                "train_days": round(f["train"]["n_steps"] * dt / DAY, 2),
+                "train_span_d": round(f["train"]["n_steps"] * dt / DAY, 2),
                 "val": f"{f['val']['start'][:16]} → {f['val']['last'][:16]}",
                 "test": f"{f['test']['start'][:16]} → {f['test']['last'][:16]}",
                 "origins_train": f["train"]["n_origins"],
                 "origins_val": f["val"]["n_origins"],
                 "origins_test": f["test"]["n_origins"],
                 "test_origin_share": round(f["test"]["n_origins"] / f["test"]["n_steps"], 3),
+                "sens_excl_val": len(f["val"].get("sensitivity_excluded_idx", [])),
+                "sens_excl_test": len(f["test"].get("sensitivity_excluded_idx", [])),
             }
         )
     df = pd.DataFrame(rows)
+    if not df[["sens_excl_val", "sens_excl_test"]].to_numpy().any():
+        df = df.drop(columns=["sens_excl_val", "sens_excl_test"])
+    p = out["params"]
+    f1 = out["folds"][0]["train"]
     lines = [
-        f"# {ds} — outer folds",
+        f"# {ds} — outer folds (origin rule v1.0, D-021)",
         "",
-        f"Grid step dt = {dt:g} s; context = {out['context_steps']} steps "
-        f"({fmt_dur(out['context_steps'] * dt)}); leads (steps) = {out['leads_steps']}; "
-        f"embargo = {out['folds'][0]['embargo_steps']} steps "
-        f"({fmt_dur(out['folds'][0]['embargo_steps'] * dt)}).",
+        f"Grid step dt = {dt:g} s; leads (steps) = {out['leads_steps']}; "
+        f"embargo = {p['embargo']} steps ({fmt_dur(p['embargo'] * dt)}) ≥ max lead.",
+        f"Origin rule: origin and all targets inside the block; context of "
+        f"**{out['context_steps']} steps ({fmt_dur(out['context_steps'] * dt)})** may extend into "
+        "earlier data (earlier blocks, embargo) but must lie in the same gap segment as the "
+        "targets; every lead's target observed for all series of all metrics. "
+        f"Feature context of the lag models: {p['feature_context']} steps "
+        f"({fmt_dur(p['feature_context'] * dt)}).",
         f"Requested folds {out['requested_folds']}, max feasible {out['max_feasible_folds']}. "
-        "Origin counts are identical for every lead and every hierarchy series "
-        "(common origin set).",
+        "Origin counts are identical for every lead, every hierarchy series, every metric and "
+        "every model (common origin set).",
+        "",
+        f"**Fold-1 training span: {f1['n_steps'] * dt / DAY:.2f} days** "
+        f"({f1['start'][:16]} → {f1['last'][:16]}).",
         "",
         df.to_markdown(index=False),
         "",
     ]
+    if old is not None:
+        lines += [
+            "## Comparison with the Phase 1 rule (D-004: whole window inside the block, "
+            f"context {old['context_steps']} steps)",
+            "",
+            "| fold | Phase 1 val | Phase 1 test | v1.0 val | v1.0 test |",
+            "|---:|---:|---:|---:|---:|",
+        ]
+        for k, f in enumerate(out["folds"]):
+            of = old["folds"][k] if k < len(old["folds"]) else None
+            ov = of["val"]["n_origins"] if of else "—"
+            ot = of["test"]["n_origins"] if of else "—"
+            lines.append(
+                f"| {f['k']} | {ov} | {ot} | {f['val']['n_origins']} | {f['test']['n_origins']} |"
+            )
+        lines += [
+            "",
+            "Phase 1 folds are not comparable one-to-one where the number of folds changed "
+            "(fold k of a different layout covers different days).",
+            "",
+        ]
     (DOCS_REPORTS / f"{ds}_folds.md").write_text("\n".join(lines))
 
 

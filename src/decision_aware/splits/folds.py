@@ -5,11 +5,21 @@ Layout of fold ``k`` (``K`` folds, test blocks consecutive and ending at the dat
     [ train ...........)[embargo)[ validation )[embargo)[ test )
     0               tr_end      va_start    va_end      te_start  te_end
 
-``embargo = context_steps + max_lead`` grid steps. An *origin* ``i`` in a block ``[a, b)`` is
-valid iff its whole window ``[i - context + 1, i + max_lead]`` lies inside the block and inside
-one gap segment, the origin itself is observed, and **every** lead's target ``i + h`` is
-observed for **all** hierarchy series (so all leads and all series share one origin set).
-Windows therefore never cross gaps, outages or fold/block boundaries.
+Origin rule (pre-registration v1.0 §5, amendment D-021). An *origin* ``i`` of a block
+``[a, b)`` is valid iff
+
+* the origin and **every target** ``i + h`` lie inside the block (``a <= i`` and
+  ``i + max_lead < b``);
+* the **context** ``[i - context + 1, i]`` may extend before the block (earlier blocks and
+  embargo periods are observed before the origin and therefore legitimately available), but
+  must start at or after grid index 0;
+* context and targets lie in one gap segment (no window crosses a gap > 3x the median
+  interval);
+* the origin is observed and every lead's target is observed for **all** hierarchy series
+  (one common origin set per dataset, shared by all leads, series, metrics and models).
+
+``embargo >= max_lead`` grid steps separates consecutive blocks, so no training target falls
+in a validation or test block.
 """
 
 from __future__ import annotations
@@ -77,7 +87,7 @@ def valid_origins(
     """Grid indices of valid origins inside ``block`` (see module docstring)."""
     H = max(leads)
     n = observed.size
-    lo = max(block.start + context - 1, 0)
+    lo = max(block.start, context - 1)
     hi = min(block.end - 1 - H, n - 1 - H)
     if hi < lo:
         return np.zeros(0, dtype=np.int64)
@@ -98,12 +108,14 @@ def make_folds(
     n_folds: int,
     test_len: int,
     val_len: int,
-    context: int,
+    embargo: int,
     leads: list[int],
     min_train: int,
 ) -> list[Fold]:
     """Fold boundaries in grid steps. Raises if the earliest fold's train is too short."""
-    E = context + max(leads)
+    if embargo < max(leads):
+        raise ValueError(f"embargo {embargo} < max lead {max(leads)}")
+    E = embargo
     folds = []
     for k in range(1, n_folds + 1):
         te_end = n_grid - (n_folds - k) * test_len
@@ -128,9 +140,9 @@ def make_folds(
 
 
 def max_feasible_folds(
-    n_grid: int, test_len: int, val_len: int, context: int, leads: list[int], min_train: int
+    n_grid: int, test_len: int, val_len: int, embargo: int, leads: list[int], min_train: int
 ) -> int:
-    E = context + max(leads)
+    E = embargo
     k = (n_grid - min_train - 2 * E - val_len) // test_len
     return int(max(k, 0))
 

@@ -1,23 +1,28 @@
-# Rolling-origin, expanding-window outer folds (pre-registration §5).
-# Values marked TBD-P1 in the pre-registration are placeholders until Phase 1 inspection.
-n_outer_folds: 4          # TBD-P1 (rule: >= 4 where data allow)
+# Rolling-origin, expanding-window outer folds (pre-registration v1.0 §5).
+# Origin rule amended after the Phase 1 review (D-021): targets inside the origin's block,
+# context may extend into earlier data, one common origin set requiring a 512-step context.
+n_outer_folds: 4
 min_outer_folds: 4
-test_block: "1D"          # TBD-P1 (rule: each test block >= 1 day)
-val_block: "1D"           # TBD-P1
-min_initial_train: "7D"   # TBD-P1
-context_steps: 96         # TBD-P1 (embargo >= context + max lead)
+test_block: "1D"
+val_block: "1D"
+min_initial_train: "7D"
+origin_context_steps: 512   # longest context used by any model family (Chronos-Bolt)
+embargo: "90min"            # >= max lead; unchanged from Phase 1
 gap_factor: 3.0
 ffill_max_steps_inputs: 2
 datasets:
-  timetrack:            # pre-declared defaults applied as-is
-    n_outer_folds: 4
+  timetrack:            # Phase 1 review (D-016): 8 one-day outer folds
+    n_outer_folds: 8
     test_block: "1D"
     val_block: "1D"
     min_initial_train: "7D"
-    context: "60min"
-  alibaba2018:          # D-009 (author decision 2026-12-03): data allow only 3 folds
+    feature_context: "60min"
+  alibaba2018:          # D-009: data allow only 3 folds
     n_outer_folds: 3
     test_block: "1D"
     val_block: "1D"
     min_initial_train: "2D"
-    context: "60min"
+    feature_context: "60min"
+    # Phase 1 review (D-017): secondary sensitivity analysis excludes origins whose context
+    # or target window overlaps the hour-181 event (180.6-181.8 h since trace start, seconds)
+    sensitivity_exclude_windows: [[650160.0, 654480.0]]

@@ -110,4 +110,4 @@ Aggregates are constructed as S·bottoms, so the identity holds by construction;
 | mem      | cluster |       1 |           8737 |  2.18e-11 |  1.15e-15 | True       |
 | mem      | domain  |      14 |           8737 |  1.82e-12 |  4.51e-16 | True       |
 
-Independent alignment check (domain values recomputed directly from raw `machine_usage` rows by SQL at 500 random grid points, complete bins only): 13994 comparisons, max |error| = 2.27e-12.
+Independent alignment check (domain values recomputed directly from raw `machine_usage` rows by SQL at 500 random grid points, complete bins only): 13994 comparisons, max |error| = 2.73e-12.

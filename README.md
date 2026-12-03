@@ -13,8 +13,9 @@ every design decision is logged in [`docs/design/DECISIONS.md`](docs/design/DECI
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Scaffold, pre-registration draft | done |
-| 1 | Data acquisition, timeline audit, hierarchies, splits, naive diagnostics | done — awaiting review (`docs/reports/PHASE1_REPORT.md`) |
-| 2–5 | Models, reconciliation, decision layer, selector | not started |
+| 1 | Data acquisition, timeline audit, hierarchies, splits, naive diagnostics | done, reviewed (`docs/reports/PHASE1_REPORT.md`) |
+| 2 | Pre-registration v1.0, split amendment, base forecasts | in progress |
+| 3–5 | Reconciliation, decision layer, selector | not started |
 
 ## Setup
 
@@ -35,6 +36,9 @@ No data are redistributed (see [`DATA_LICENSES.md`](DATA_LICENSES.md)). You down
 * **D1 TimeTrack** (Kaggle `abdelghanimeliani/open-air-interface-cicd-timeseries-dataset`) — needs Kaggle
   API credentials in `~/.kaggle/kaggle.json` (mode 600) or `KAGGLE_USERNAME`/`KAGGLE_KEY`.
 * **D2 Alibaba cluster-trace-v2018** — `machine_meta` and `machine_usage` only.
+
+TimeTrack timestamps have no time zone in the source; they are kept naive and labelled UTC.
+No time-of-day feature is used for D1, so the zone does not matter (D-018).
 
 ## Phase 1 pipeline
 
