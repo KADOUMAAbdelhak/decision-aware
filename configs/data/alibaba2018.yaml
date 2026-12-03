@@ -3,13 +3,29 @@ source:
   kind: http
   repository: https://github.com/alibaba/clusterdata
   trace: cluster-trace-v2018
-  tables: [machine_meta, machine_usage]   # batch/container tables are NOT downloaded
+  tables:
+  - machine_meta
+  - machine_usage
 timezone: UTC
-native_interval_seconds: null   # TBD-P1
-gap_policy: {gap_factor: 3.0, ffill_max_steps_inputs: 2, ffill_targets: false}
+native_interval_seconds: 10
+gap_policy:
+  gap_factor: 3.0
+  ffill_max_steps_inputs: 2
+  ffill_targets: false
 hierarchies: {}
 selection:
   seed: 20261203
+  period:
+  - 161440
+  - 691190
+  grid_dt: 60
+  resample: mean over [g, g+dt)
   min_coverage: 0.99
+  max_empty_run: 2
+  domain_field: fd1
+  min_machines_per_domain: 5
   target_bottom_min: 200
   target_bottom_max: 500
+notes:
+- Native sampling 10 s; modelling grid 60 s (D-008, author decision 2026-12-03).
+- Period = post-outage window [161440, 691190] s since trace start (D-008).

@@ -359,30 +359,42 @@ def hierarchy_build(rm: RunManifest) -> None:
     sel = cfg.selection
     con = _con()
     summary = json.loads((interim() / "audit_summary.json").read_text())
-    per_m = pd.read_parquet(interim() / "per_machine_timeline.parquet")
     md = _meta_domains(con)
     struct = domain_structure(con)
     dt = float(sel.get("grid_dt", summary["grid_dt"]))
     period = sel.get("period", [summary["t0"], summary["t1"]])
     p0, p1 = float(period[0]), float(period[1])
-    # --- eligibility (pre-declared rules) ---
-    df = md.merge(per_m, on="machine_id", how="inner")
-    elig = (
-        (df.n_status == 1)
-        & (df.status == "USING")
-        & (df.n_fd1 == 1)
-        & df.fd1.notna()
-        & (df.coverage >= float(sel.get("min_coverage", 0.99)))
-        & (df.n_gaps == 0)
+    n_grid = int(np.floor((p1 - p0) / dt)) + 1
+    max_run = int(sel.get("max_empty_run", 2))
+    min_cov = float(sel.get("min_coverage", 0.99))
+    # --- per-machine coverage and longest empty-bin run on the grid, inside the period ---
+    per_m = _q(
+        con,
+        f"""WITH b AS (SELECT DISTINCT machine_id,
+                         CAST(floor((time_stamp - {p0}) / {dt}) AS BIGINT) k
+                  FROM u WHERE time_stamp >= {p0} AND time_stamp <= {p1}),
+             g AS (SELECT machine_id, k,
+                          k - lag(k) OVER (PARTITION BY machine_id ORDER BY k) - 1 AS miss
+                   FROM b)
+            SELECT machine_id, count(*) / {n_grid} AS coverage,
+                   greatest(max(coalesce(miss, 0)), min(k), {n_grid - 1} - max(k)) AS max_empty_run
+            FROM g GROUP BY 1""",
     )
-    df["eligible"] = elig
+    # --- eligibility (rules: pre-registration §3 as amended by D-008) ---
+    df = md.merge(per_m, on="machine_id", how="inner")
+    status_ok = (df.n_status == 1) & (df.status == "USING")
+    dom_ok_m = (df.n_fd1 == 1) & df.fd1.notna()
+    cov_ok = df.coverage >= min_cov
+    gap_ok = df.max_empty_run <= max_run
+    df["eligible"] = status_ok & dom_ok_m & cov_ok & gap_ok
     counts = {
         "machines_meta": len(md),
-        "machines_with_usage": len(df),
-        "status_stable_using": int(((df.n_status == 1) & (df.status == "USING")).sum()),
-        "coverage_ge_min": int((df.coverage >= float(sel.get("min_coverage", 0.99))).sum()),
-        "no_gap": int((df.n_gaps == 0).sum()),
-        "eligible": int(elig.sum()),
+        "machines_with_usage_in_period": len(df),
+        "status_stable_using": int(status_ok.sum()),
+        "domain_stable": int(dom_ok_m.sum()),
+        "coverage_ge_min": int(cov_ok.sum()),
+        "no_gap_gt_3dt": int(gap_ok.sum()),
+        "eligible": int(df.eligible.sum()),
     }
     level = sel.get("domain_field", "fd1")
     min_dom = int(sel.get("min_machines_per_domain", 5))
@@ -418,7 +430,6 @@ def hierarchy_build(rm: RunManifest) -> None:
              AND time_stamp >= {p0} AND time_stamp <= {p1}
            GROUP BY 1, 2""",
     )
-    n_grid = int(np.floor((p1 - p0) / dt)) + 1
     t = p0 + dt * np.arange(n_grid)
     cpu_num = dict(zip(md.machine_id, md.cpu_num, strict=True))
     mem_size = dict(zip(md.machine_id, md.mem_size, strict=True))
@@ -452,7 +463,9 @@ def hierarchy_build(rm: RunManifest) -> None:
             "status": "single status value 'USING' over all meta records",
             "domain_stable": "single failure-domain value over all meta records",
             "min_coverage": sel.get("min_coverage", 0.99),
-            "no_gap_gt": f"{GAP_FACTOR} x median interval ({summary['gap_threshold']:.4g} s)",
+            "no_gap_gt": f"no run of > {max_run} empty {dt:g}-s grid bins (gap > 3 x grid dt) "
+            "inside the period, including period start/end",
+            "period_rule": "post-outage window with near-complete cluster-wide reporting (D-008)",
             "domain_field": level,
             "min_machines_per_domain": min_dom,
             "seed": int(sel["seed"]),
