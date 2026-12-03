@@ -7,12 +7,36 @@ source:
   - machine_meta
   - machine_usage
 timezone: UTC
-native_interval_seconds: 10
+native_interval_seconds: 60.0
 gap_policy:
   gap_factor: 3.0
   ffill_max_steps_inputs: 2
   ffill_targets: false
-hierarchies: {}
+hierarchies:
+  cpu:
+    levels:
+    - cluster
+    - domain
+    - machine
+    domain_field: fd1
+    n_nodes:
+      cluster: 1
+      domain: 14
+      machine: 205
+    bottom: cpu_num*cpu_util_percent/100
+    processed: processed/alibaba2018/hierarchy_cpu.parquet
+  mem:
+    levels:
+    - cluster
+    - domain
+    - machine
+    domain_field: fd1
+    n_nodes:
+      cluster: 1
+      domain: 14
+      machine: 205
+    bottom: mem_size*mem_util_percent/100
+    processed: processed/alibaba2018/hierarchy_mem.parquet
 selection:
   seed: 20261203
   period:
@@ -26,6 +50,227 @@ selection:
   min_machines_per_domain: 5
   target_bottom_min: 200
   target_bottom_max: 500
+  domains_selected:
+  - '3'
+  - '105'
+  - '176'
+  - '107'
+  - '271'
+  - '72'
+  - '64'
+  - '36'
+  - '183'
+  - '51'
+  - '186'
+  - '114'
+  - '26'
+  - '233'
+  machine_to_domain:
+    m_1029: fd1_51
+    m_1030: fd1_51
+    m_1152: fd1_3
+    m_1168: fd1_51
+    m_1174: fd1_3
+    m_1184: fd1_3
+    m_1185: fd1_233
+    m_1212: fd1_51
+    m_1217: fd1_26
+    m_1255: fd1_51
+    m_1257: fd1_36
+    m_1280: fd1_26
+    m_1284: fd1_51
+    m_1287: fd1_26
+    m_1291: fd1_3
+    m_13: fd1_176
+    m_130: fd1_26
+    m_1351: fd1_3
+    m_1358: fd1_72
+    m_1366: fd1_233
+    m_1374: fd1_51
+    m_1375: fd1_107
+    m_1386: fd1_51
+    m_1415: fd1_26
+    m_1416: fd1_26
+    m_1439: fd1_51
+    m_1467: fd1_186
+    m_147: fd1_3
+    m_148: fd1_233
+    m_1482: fd1_51
+    m_1486: fd1_51
+    m_1520: fd1_64
+    m_1556: fd1_36
+    m_1560: fd1_26
+    m_157: fd1_114
+    m_158: fd1_26
+    m_159: fd1_183
+    m_160: fd1_51
+    m_1602: fd1_51
+    m_1616: fd1_26
+    m_1618: fd1_114
+    m_162: fd1_26
+    m_1637: fd1_176
+    m_166: fd1_26
+    m_167: fd1_26
+    m_1679: fd1_51
+    m_1696: fd1_51
+    m_1698: fd1_36
+    m_1743: fd1_36
+    m_1769: fd1_3
+    m_1787: fd1_64
+    m_1791: fd1_64
+    m_1800: fd1_114
+    m_1813: fd1_64
+    m_1834: fd1_3
+    m_1874: fd1_64
+    m_1891: fd1_64
+    m_1984: fd1_51
+    m_1993: fd1_186
+    m_2020: fd1_26
+    m_2027: fd1_36
+    m_2040: fd1_36
+    m_2048: fd1_3
+    m_205: fd1_64
+    m_2062: fd1_36
+    m_2084: fd1_186
+    m_2125: fd1_3
+    m_213: fd1_51
+    m_2141: fd1_233
+    m_2145: fd1_105
+    m_2154: fd1_105
+    m_2176: fd1_51
+    m_22: fd1_107
+    m_221: fd1_176
+    m_2215: fd1_26
+    m_2220: fd1_26
+    m_2253: fd1_176
+    m_2297: fd1_176
+    m_2308: fd1_271
+    m_2317: fd1_105
+    m_2318: fd1_3
+    m_2337: fd1_51
+    m_2356: fd1_26
+    m_2359: fd1_26
+    m_2471: fd1_26
+    m_2473: fd1_3
+    m_2483: fd1_186
+    m_2525: fd1_72
+    m_253: fd1_51
+    m_2543: fd1_3
+    m_257: fd1_64
+    m_2597: fd1_183
+    m_2611: fd1_183
+    m_2617: fd1_51
+    m_2636: fd1_186
+    m_2662: fd1_3
+    m_2676: fd1_3
+    m_2682: fd1_72
+    m_2690: fd1_51
+    m_2698: fd1_107
+    m_271: fd1_183
+    m_2784: fd1_3
+    m_2811: fd1_36
+    m_2819: fd1_26
+    m_288: fd1_64
+    m_2918: fd1_51
+    m_2926: fd1_51
+    m_2929: fd1_36
+    m_2938: fd1_72
+    m_294: fd1_26
+    m_2956: fd1_114
+    m_2959: fd1_64
+    m_2969: fd1_64
+    m_2971: fd1_26
+    m_2987: fd1_64
+    m_2998: fd1_114
+    m_3024: fd1_26
+    m_3029: fd1_271
+    m_304: fd1_271
+    m_3054: fd1_51
+    m_3119: fd1_51
+    m_3173: fd1_64
+    m_3186: fd1_26
+    m_3205: fd1_183
+    m_3235: fd1_183
+    m_325: fd1_3
+    m_3252: fd1_183
+    m_3256: fd1_26
+    m_3257: fd1_51
+    m_3264: fd1_105
+    m_3277: fd1_186
+    m_3280: fd1_105
+    m_3291: fd1_3
+    m_3296: fd1_3
+    m_3324: fd1_105
+    m_3325: fd1_176
+    m_3343: fd1_64
+    m_3368: fd1_3
+    m_3369: fd1_3
+    m_3401: fd1_3
+    m_3449: fd1_3
+    m_3463: fd1_107
+    m_348: fd1_26
+    m_3518: fd1_271
+    m_3519: fd1_114
+    m_3528: fd1_51
+    m_3540: fd1_114
+    m_3590: fd1_72
+    m_3603: fd1_3
+    m_3641: fd1_51
+    m_3655: fd1_64
+    m_3677: fd1_51
+    m_3694: fd1_51
+    m_3723: fd1_176
+    m_3725: fd1_176
+    m_3750: fd1_183
+    m_3774: fd1_233
+    m_3785: fd1_26
+    m_3810: fd1_51
+    m_3827: fd1_72
+    m_3830: fd1_26
+    m_3837: fd1_26
+    m_3845: fd1_72
+    m_386: fd1_186
+    m_3941: fd1_271
+    m_3953: fd1_64
+    m_3954: fd1_3
+    m_3956: fd1_26
+    m_415: fd1_36
+    m_450: fd1_107
+    m_464: fd1_186
+    m_487: fd1_183
+    m_491: fd1_105
+    m_517: fd1_26
+    m_520: fd1_51
+    m_523: fd1_3
+    m_531: fd1_51
+    m_545: fd1_51
+    m_560: fd1_36
+    m_578: fd1_72
+    m_594: fd1_51
+    m_604: fd1_271
+    m_605: fd1_36
+    m_622: fd1_51
+    m_629: fd1_51
+    m_643: fd1_36
+    m_647: fd1_186
+    m_648: fd1_114
+    m_653: fd1_51
+    m_673: fd1_51
+    m_674: fd1_36
+    m_74: fd1_26
+    m_747: fd1_186
+    m_748: fd1_51
+    m_755: fd1_186
+    m_759: fd1_26
+    m_768: fd1_233
+    m_804: fd1_51
+    m_819: fd1_72
+    m_856: fd1_51
+    m_869: fd1_51
+    m_910: fd1_36
+    m_943: fd1_26
+    m_949: fd1_26
+    m_978: fd1_3
 notes:
 - Native sampling 10 s; modelling grid 60 s (D-008, author decision 2026-12-03).
 - Period = post-outage window [161440, 691190] s since trace start (D-008).
