@@ -214,6 +214,15 @@ def forecast_bench(
     )
 
 
+@forecast_app.command("bench-report")
+def forecast_bench_report() -> None:
+    """Aggregate benchmark JSONs into docs/reports/PHASE2_RUNTIME.md and evaluate the gate."""
+    from decision_aware.models.bench import write_report
+
+    r = write_report()
+    console.print(f"total {r['total']:.2f} h; gate {'PASSED' if r['gate_ok'] else 'EXCEEDED'}")
+
+
 @forecast_app.command("run")
 def forecast_run(
     dataset: str,
@@ -252,3 +261,11 @@ def forecast_check() -> None:
     from decision_aware.models.completeness import check_store
 
     check_store(write=True)
+
+
+@app.command("eval")
+def eval_phase2(force: bool = Force) -> None:
+    """Phase 2 evaluation of independent base forecasts (metrics, DM, MCS, figures)."""
+    from decision_aware.eval.phase2 import run
+
+    run(force)

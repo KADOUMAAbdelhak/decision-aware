@@ -125,3 +125,88 @@ def run_bench(ds: str, metric: str, model: str) -> dict[str, Any]:
     out = bench_dir() / f"{ds}__{metric}__{model}.json"
     out.write_text(json.dumps(res, indent=2, default=str))
     return res
+
+
+GATE_FAMILY_H = 8.0
+GATE_TOTAL_H = 30.0
+
+
+def write_report() -> dict[str, Any]:
+    import pandas as pd
+
+    from decision_aware.settings import DOCS_REPORTS
+
+    rows = [json.loads(p.read_text()) for p in sorted(bench_dir().glob("*__*__*.json"))]
+    df = pd.DataFrame([r for r in rows if "projected_hours" in r])
+    df["peak_rss_gb"] = df.peak_rss_mb.map(lambda d: max(d["self"], d["children"]) / 1024)
+    # Univariate global neural models train with a fixed step budget whatever the number of
+    # series; only validation checks grow with the node count. Lower bound: fit not scaled.
+    ratio = df.n_nodes_full / df.n_nodes_subset
+    uni = df.model.isin(["dlinear", "patchtst"])
+    low_fit = df.fit_seconds * df.fold_factor * df.seeds
+    df["projected_hours_low"] = df.projected_hours
+    df.loc[uni, "projected_hours_low"] = (
+        (low_fit + df.predict_seconds * ratio * df.n_folds * df.seeds) / 3600
+    )[uni]
+    fam = (
+        df.groupby("model")
+        .agg(
+            projected_hours=("projected_hours", "sum"),
+            projected_hours_low=("projected_hours_low", "sum"),
+            peak_rss_gb=("peak_rss_gb", "max"),
+            device=("device", "first"),
+        )
+        .reset_index()
+    )
+    fam = fam.sort_values("projected_hours", ascending=False)
+    total = float(fam.projected_hours.sum())
+    total_low = float(fam.projected_hours_low.sum())
+    over = fam[fam.projected_hours > GATE_FAMILY_H]
+    gate_ok = over.empty and total <= GATE_TOTAL_H
+    detail = df[
+        [
+            "dataset",
+            "metric",
+            "model",
+            "n_nodes_subset",
+            "n_nodes_full",
+            "n_folds",
+            "seeds",
+            "fit_seconds",
+            "predict_seconds",
+            "fold_factor",
+            "projected_hours",
+            "peak_rss_gb",
+            "device",
+        ]
+    ].copy()
+    lines = [
+        "# Phase 2 runtime benchmark and gate (B3)",
+        "",
+        "Benchmark: fold 1 of every dataset × metric, seed 0, fit + validation and test "
+        "forecasts on a representative node subset (D1: all 8 nodes; D2: cluster + 2 domains "
+        "+ 20 machines of those domains = 23 of 220 nodes). Machine: Apple M3, 8 cores, "
+        "24 GB, on power. Projection method in `src/decision_aware/models/bench.py`: fit "
+        "time × node ratio × Σ_k(train length_k / train length_1) for ETS, ARIMA, Ridge and "
+        "LightGBM; × number of folds for neural (fixed step budget) and Chronos; prediction "
+        "time × node ratio × folds; × seeds. Node scaling is exact for local models and "
+        "Chronos, approximate for global LightGBM and iTransformer. Peak memory = max RSS of "
+        "the benchmark process or its workers.",
+        "",
+        f"**Gate:** any family > {GATE_FAMILY_H:g} h or total > {GATE_TOTAL_H:g} h → stop. "
+        f"Projected total **{total:.2f} h**; largest family "
+        f"{fam.iloc[0].model} {fam.iloc[0].projected_hours:.2f} h → "
+        f"**{'PASSED' if gate_ok else 'EXCEEDED'}**. Lower bound (fit of DLinear/PatchTST "
+        f"not scaled by the D2 node ratio): total **{total_low:.2f} h**.",
+        "",
+        "## Per family (projected full run: all folds, nodes, seeds, val + test origins)",
+        "",
+        fam.round(3).to_markdown(index=False),
+        "",
+        "## Per dataset × metric × family (fold-1 benchmark)",
+        "",
+        detail.round(3).to_markdown(index=False),
+        "",
+    ]
+    (DOCS_REPORTS / "PHASE2_RUNTIME.md").write_text("\n".join(lines))
+    return {"gate_ok": gate_ok, "total": total, "total_low": total_low, "families": fam}
