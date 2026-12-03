@@ -159,7 +159,7 @@ def ingest(rm: RunManifest, force: bool = False) -> None:
         )
         names = [COLUMN_RENAMES.get(n, n) for n in tbl.column_names]
         tbl = tbl.rename_columns(names)
-        ts = pc.strptime(tbl["timestamp"], format="%Y-%m-%d %H:%M:%S.%f", unit="us")
+        ts = pc.cast(tbl["timestamp"], pa.timestamp("us"))  # ISO-8601, optional fraction
         bad = int(pc.sum(pc.is_null(ts)).as_py() or 0)
         if bad:
             raise RuntimeError(f"{csv.name}: {bad} unparsable timestamps")
