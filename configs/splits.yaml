@@ -9,6 +9,12 @@ context_steps: 96         # TBD-P1 (embargo >= context + max lead)
 gap_factor: 3.0
 ffill_max_steps_inputs: 2
 datasets:
+  timetrack:            # pre-declared defaults applied as-is
+    n_outer_folds: 4
+    test_block: "1D"
+    val_block: "1D"
+    min_initial_train: "7D"
+    context: "60min"
   alibaba2018:          # D-009 (author decision 2026-12-03): data allow only 3 folds
     n_outer_folds: 3
     test_block: "1D"
