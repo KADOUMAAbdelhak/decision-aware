@@ -33,6 +33,12 @@ _PACKAGES = (
     "statsmodels",
     "statsforecast",
     "hierarchicalforecast",
+    "arch",
+    "lightgbm",
+    "torch",
+    "neuralforecast",
+    "chronos-forecasting",
+    "transformers",
 )
 
 

@@ -1,0 +1,24 @@
+# Base forecasters (pre-registration v1.0 §6). Grids are tuned on validation MAE averaged over
+# leads and nodes, per dataset x metric x fold (and per seed for neural models, D-024).
+store_version: 1
+families:
+  persistence: {}
+  snaive: {only: [[alibaba2018, cpu]]}
+  ets: {}
+  arima: {}
+  ridge:
+    alpha: [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+  lgbm_local:
+    num_leaves: [15, 31]
+  lgbm_global:
+    num_leaves: [15, 31]
+  dlinear:
+    input_minutes: [60, 240]
+    seeds: [0, 1, 2]
+  patchtst:
+    input_minutes: [60, 240]
+    seeds: [0, 1, 2]
+  itransformer:
+    input_minutes: [60, 240]
+    seeds: [0, 1, 2]
+  chronos_bolt_small: {}

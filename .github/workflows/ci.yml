@@ -15,13 +15,13 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.11"
-      - name: Install (core + stats + dev; no dl, no data)
-        run: uv sync --locked --extra stats
+      - name: Install (core + stats + ml + dev; no dl, no data)
+        run: uv sync --locked --extra stats --extra ml
       - name: Ruff
         run: |
           uv run ruff check .
           uv run ruff format --check .
-      - name: Tests (synthetic fixtures only)
+      - name: Tests (synthetic fixtures only; neural/Chronos/data tests skip without dl/data)
         env:
           DA_OFFLINE: "1"
         run: uv run pytest

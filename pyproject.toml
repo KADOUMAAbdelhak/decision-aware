@@ -30,7 +30,7 @@ stats = [
     "hierarchicalforecast>=1.0",
     "arch>=6.3",
 ]
-ml = ["lightgbm>=4.3"]
+ml = ["lightgbm>=4.3", "numba>=0.60"]
 dl = [
     "torch>=2.2",
     "neuralforecast>=1.7",
