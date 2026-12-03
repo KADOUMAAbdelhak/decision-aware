@@ -1,0 +1,77 @@
+{
+  "written_utc": "2026-12-03T15:58:12.682469+00:00",
+  "dataset": "abdelghanimeliani/open-air-interface-cicd-timeseries-dataset",
+  "kaggle_metadata": {
+    "current_version_number": "1",
+    "license_name": "Apache 2.0",
+    "total_bytes": "72994560",
+    "last_updated": "2025-02-13 12:39:43.673000",
+    "title": "TimeTrack: OAI CI/CD  cluster TimeSeries dataset",
+    "url": "https://www.kaggle.com/datasets/abdelghanimeliani/open-air-interface-cicd-timeseries-dataset"
+  },
+  "download_utc": "2026-12-03T15:57:28.774827+00:00",
+  "download_dir": "2026-12-03",
+  "remote_file_listing": [
+    {
+      "name": "compute_dataset.csv",
+      "bytes": 26942966
+    },
+    {
+      "name": "detailed_cpu_cores_dataset.csv",
+      "bytes": 331354469
+    },
+    {
+      "name": "disk_dataset.csv",
+      "bytes": 8425241
+    },
+    {
+      "name": "network_dataset.csv",
+      "bytes": 2932318
+    },
+    {
+      "name": "packet-loss-dataset.csv",
+      "bytes": 12389830
+    },
+    {
+      "name": "throughputs_dataset.csv",
+      "bytes": 40993889
+    }
+  ],
+  "archive": {
+    "path": "open-air-interface-cicd-timeseries-dataset.zip",
+    "bytes": 72994560,
+    "sha256": "07af55b92bc4888d711fc93fc93baa22ee0b04c622440af8b3d2196d251de164"
+  },
+  "files": [
+    {
+      "path": "compute_dataset.csv",
+      "bytes": 26942966,
+      "sha256": "9204c25fe1079a18982f811131910d03f60d075aea29353f4198e434ecbe8904"
+    },
+    {
+      "path": "detailed_cpu_cores_dataset.csv",
+      "bytes": 331354469,
+      "sha256": "8630691e51d926269ebdc4f1df5c6848e2e879eafb67aa68958b5667713f708c"
+    },
+    {
+      "path": "disk_dataset.csv",
+      "bytes": 8425241,
+      "sha256": "2e4dcc1e2a79380dbba876422e42a6741a08da5cb55c15d29fb63a610d24aa6f"
+    },
+    {
+      "path": "network_dataset.csv",
+      "bytes": 2932318,
+      "sha256": "75ffdd7fc260010ad3a4549af3b3978eb1aa7657e5f992969b0c5a58e4fcf1d2"
+    },
+    {
+      "path": "packet-loss-dataset.csv",
+      "bytes": 12389830,
+      "sha256": "e586455adbb3561795ad6309c71ea3d8fb650251ec68c19c85ba08d2b4a5eb37"
+    },
+    {
+      "path": "throughputs_dataset.csv",
+      "bytes": 40993889,
+      "sha256": "22739d4527c56a15ba11ebf4090dc44138bc5549cea88d0eddc126a70053393f"
+    }
+  ]
+}

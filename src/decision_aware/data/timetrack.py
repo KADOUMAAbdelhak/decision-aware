@@ -117,5 +117,62 @@ def download(rm: RunManifest) -> None:
     console.print(f"{len(files)} files, {sum(e['bytes'] for e in entries) / 1e6:.1f} MB")
 
 
-def ingest(rm: RunManifest, force: bool = False) -> None:  # filled after inspection
-    raise NotImplementedError("TimeTrack ingestion is implemented after inspecting the files")
+# Header fixes applied at ingestion (logged in DECISIONS.md, D-010).
+COLUMN_RENAMES = {"machie02 FD": "machine02 FD"}
+
+
+def latest_files_dir() -> Path:
+    days = sorted(d for d in raw_root().glob("20*") if (d / "DOWNLOAD_COMPLETE").exists())
+    if not days:
+        raise RuntimeError("TimeTrack not downloaded; run `da download timetrack`")
+    return days[-1] / "files"
+
+
+def ingest(rm: RunManifest, force: bool = False) -> None:
+    """Each CSV -> typed Parquet (raw row order kept; ``t`` = epoch seconds, timestamps parsed
+    as naive and treated as UTC because the dataset states no time zone)."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.csv as pacsv
+    import pyarrow.parquet as pq
+
+    from decision_aware.manifest import is_cached, sha256_file, write_stamp
+
+    src = latest_files_dir()
+    out_dir = data_paths().interim / "timetrack"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for csv in list_files(src):
+        if csv.suffix != ".csv":
+            continue
+        out = out_dir / (csv.stem.replace("-", "_") + ".parquet")
+        h = sha256_file(csv)
+        rm.inputs.append({"path": csv.name, "bytes": csv.stat().st_size, "sha256": h})
+        if is_cached(out, h) and not force:
+            console.print(f"{csv.name}: cached")
+            rm.add_outputs([out], out_dir)
+            continue
+        tbl = pacsv.read_csv(
+            csv,
+            convert_options=pacsv.ConvertOptions(
+                column_types={"timestamp": pa.string()}, strings_can_be_null=True
+            ),
+        )
+        names = [COLUMN_RENAMES.get(n, n) for n in tbl.column_names]
+        tbl = tbl.rename_columns(names)
+        ts = pc.strptime(tbl["timestamp"], format="%Y-%m-%d %H:%M:%S.%f", unit="us")
+        bad = int(pc.sum(pc.is_null(ts)).as_py() or 0)
+        if bad:
+            raise RuntimeError(f"{csv.name}: {bad} unparsable timestamps")
+        t = pc.divide(pc.cast(pc.cast(ts, pa.int64()), pa.float64()), 1e6)
+        tbl = tbl.drop(["timestamp"]).add_column(0, "t", t).add_column(0, "timestamp", ts)
+        # every non-time column must be numeric
+        for name, typ in zip(tbl.column_names, tbl.schema.types, strict=True):
+            if name not in ("timestamp", "t") and not (
+                pa.types.is_floating(typ) or pa.types.is_integer(typ) or pa.types.is_null(typ)
+            ):
+                raise RuntimeError(f"{csv.name}: column {name!r} is {typ}, expected numeric")
+        pq.write_table(tbl, out, compression="zstd")
+        write_stamp(out, h)
+        rm.add_outputs([out], out_dir)
+        rm.notes[out.stem] = {"rows": tbl.num_rows, "cols": tbl.num_columns}
+        console.print(f"{csv.name}: {tbl.num_rows:,} rows × {tbl.num_columns} cols")
