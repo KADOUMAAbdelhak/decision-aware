@@ -2,8 +2,48 @@ name: timetrack
 source:
   kind: kaggle
   slug: abdelghanimeliani/open-air-interface-cicd-timeseries-dataset
-  paper: "Meliani et al., IEEE ICC 2025"
+  paper: Meliani et al., IEEE ICC 2025
 timezone: UTC
-native_interval_seconds: null   # TBD-P1
-gap_policy: {gap_factor: 3.0, ffill_max_steps_inputs: 2, ffill_targets: false}
-hierarchies: {}                 # filled by `da hierarchy build timetrack`
+native_interval_seconds: 42.2852
+gap_policy:
+  gap_factor: 3.0
+  ffill_max_steps_inputs: 2
+  ffill_targets: false
+hierarchies:
+  mem:
+    levels:
+    - cluster
+    - machine
+    bottom: machineXX UM (bytes)
+    top: cluster UM (measured)
+  disk:
+    levels:
+    - cluster
+    - machine
+    bottom: machineXX UD (bytes, disk_dataset)
+    top: cluster UD (measured)
+  cpu:
+    levels:
+    - cluster
+    - machine
+    bottom: c_i * machineXX CU / 100 (busy cores)
+    top: constructed (no measured cluster CPU)
+    cores:
+      machine01: 36
+      machine02: 48
+      machine03: 36
+      machine04: 36
+      machine05: 20
+      machine06: 36
+      machine07: 24
+    host_to_machine:
+      acamas: machine01
+      bellerophon: machine02
+      dedale: machine03
+      demophon: machine04
+      pegase: machine05
+      perse: machine06
+      phaedra: machine07
+  network:
+    included: false
+    reason: bond0 ≠ Σ members within 1e-6; no cluster series
