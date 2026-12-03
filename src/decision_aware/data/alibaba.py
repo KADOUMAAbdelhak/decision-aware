@@ -145,7 +145,9 @@ def ingest(rm: RunManifest, force: bool = False) -> None:
         if len(csvs) != 1:
             raise RuntimeError(f"{table}: expected one CSV, found {csvs}")
         con = duckdb.connect()
-        con.execute("SET preserve_insertion_order=false")
+        # insertion order is preserved (DuckDB default) so the Parquet row order equals the
+        # raw CSV row order; the timeline audit checks raw-order monotonicity on it.
+        con.execute("SET preserve_insertion_order=true")
         coldef = ", ".join(f"'{k}': '{v}'" for k, v in cols.items())
         con.execute(
             f"""COPY (SELECT * FROM read_csv('{csvs[0]}', header=false, columns={{{coldef}}},
