@@ -30,7 +30,7 @@ stats = [
     "hierarchicalforecast>=1.0",
     "arch>=6.3",
 ]
-# Declared for Phase 2; NOT installed in Phase 1.
+ml = ["lightgbm>=4.3"]
 dl = [
     "torch>=2.2",
     "neuralforecast>=1.7",
