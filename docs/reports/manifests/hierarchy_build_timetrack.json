@@ -1,0 +1,102 @@
+{
+  "command": "hierarchy build timetrack",
+  "status": "ok",
+  "started_utc": "2026-12-03T16:01:59.959924+00:00",
+  "finished_utc": "2026-12-03T16:02:00.556920+00:00",
+  "git_commit": "526873ff409303aed318dedde717f7572f75dae4",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "core_counts.json",
+      "bytes": 5298,
+      "sha256": "cddf01210bf3c171ac8b5580836916b883011628806a39e02ec228f81a3214ea"
+    },
+    {
+      "path": "grid_map.parquet",
+      "bytes": 619754,
+      "sha256": "bc1aec9a9d26f69178cada9852b30e20cc6597799fe16fe077f6ce8517946a2b"
+    },
+    {
+      "path": "hierarchy_cpu.json",
+      "bytes": 787,
+      "sha256": "81278c70391a9aa581c338b52821a490a5a0e4ec237da83ba33f0caf738fc527"
+    },
+    {
+      "path": "hierarchy_cpu.parquet",
+      "bytes": 5976,
+      "sha256": "d61aa57359811c5d0320c6e49ed492d3208cdce64cd1730eadec4ae445275fe8"
+    },
+    {
+      "path": "hierarchy_disk.json",
+      "bytes": 546,
+      "sha256": "9852ef1f980a275a3aba3041ece233b45dfd14c7961c211bd79792e491dd1883"
+    },
+    {
+      "path": "hierarchy_disk.parquet",
+      "bytes": 5976,
+      "sha256": "d61aa57359811c5d0320c6e49ed492d3208cdce64cd1730eadec4ae445275fe8"
+    },
+    {
+      "path": "hierarchy_mem.json",
+      "bytes": 528,
+      "sha256": "b14304d5e42a8bcd5a182ba91ec80e8145673f70722eb3a829ed5ec50448b658"
+    },
+    {
+      "path": "hierarchy_mem.parquet",
+      "bytes": 5976,
+      "sha256": "d61aa57359811c5d0320c6e49ed492d3208cdce64cd1730eadec4ae445275fe8"
+    },
+    {
+      "path": "panel_cpu.parquet",
+      "bytes": 2919369,
+      "sha256": "264c47eb5d8efa5ae76df1e28948c7b2325ad8061643166add9407027053d109"
+    },
+    {
+      "path": "panel_disk.parquet",
+      "bytes": 2779417,
+      "sha256": "45884ed4ea713a7d29c0c660b478265bec2f7faf07c7e12eb026d0f3eb843f45"
+    },
+    {
+      "path": "panel_mem.parquet",
+      "bytes": 2814382,
+      "sha256": "665e4b8e7fb1e11893c4b3a324d2dd9d2cb2d650a7c621ec92a0e8b24c60cc1d"
+    }
+  ],
+  "notes": {
+    "n_grid": 51323,
+    "dt": 42.28516602516174,
+    "cores": {
+      "machine01": 36,
+      "machine02": 48,
+      "machine03": 36,
+      "machine04": 36,
+      "machine05": 20,
+      "machine06": 36,
+      "machine07": 24
+    }
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

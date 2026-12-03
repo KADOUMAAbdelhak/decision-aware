@@ -1,0 +1,121 @@
+{
+  "command": "ingest timetrack",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:58:54.276621+00:00",
+  "finished_utc": "2026-12-03T15:58:57.077819+00:00",
+  "git_commit": "45bf225fef87346738a89ac46989decca44eb85d",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [
+    {
+      "path": "compute_dataset.csv",
+      "bytes": 26942966,
+      "sha256": "9204c25fe1079a18982f811131910d03f60d075aea29353f4198e434ecbe8904"
+    },
+    {
+      "path": "detailed_cpu_cores_dataset.csv",
+      "bytes": 331354469,
+      "sha256": "8630691e51d926269ebdc4f1df5c6848e2e879eafb67aa68958b5667713f708c"
+    },
+    {
+      "path": "disk_dataset.csv",
+      "bytes": 8425241,
+      "sha256": "2e4dcc1e2a79380dbba876422e42a6741a08da5cb55c15d29fb63a610d24aa6f"
+    },
+    {
+      "path": "network_dataset.csv",
+      "bytes": 2932318,
+      "sha256": "75ffdd7fc260010ad3a4549af3b3978eb1aa7657e5f992969b0c5a58e4fcf1d2"
+    },
+    {
+      "path": "packet-loss-dataset.csv",
+      "bytes": 12389830,
+      "sha256": "e586455adbb3561795ad6309c71ea3d8fb650251ec68c19c85ba08d2b4a5eb37"
+    },
+    {
+      "path": "throughputs_dataset.csv",
+      "bytes": 40993889,
+      "sha256": "22739d4527c56a15ba11ebf4090dc44138bc5549cea88d0eddc126a70053393f"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "compute_dataset.parquet",
+      "bytes": 8036423,
+      "sha256": "90c36614a95ad35c02d8045bf4bd5e3fb2e855225aad61ae5100375945d79e85"
+    },
+    {
+      "path": "detailed_cpu_cores_dataset.parquet",
+      "bytes": 23930964,
+      "sha256": "fd75c8fa7666279de5c6ed93f4aa9b7e1c5c1715e2c12953ef2d68f446f3163c"
+    },
+    {
+      "path": "disk_dataset.parquet",
+      "bytes": 3023041,
+      "sha256": "57da79c1e48331a1b7cf5e6a3f6d175095587c6c107c8fb84ae9d5dc8e6f6c2c"
+    },
+    {
+      "path": "network_dataset.parquet",
+      "bytes": 1005079,
+      "sha256": "d171abca359570d63fad3342e4069be092ea27f4af06a8d837185e26027af1be"
+    },
+    {
+      "path": "packet_loss_dataset.parquet",
+      "bytes": 773227,
+      "sha256": "2ed6f3cd0a80b301a0907e02e317840d1c47efb2498c957ade663767511ed78b"
+    },
+    {
+      "path": "throughputs_dataset.parquet",
+      "bytes": 5020071,
+      "sha256": "1331779a4f3b96a155f824704e31f6bc7275d4417a089b1801bbf1d59b23ce2d"
+    }
+  ],
+  "notes": {
+    "compute_dataset": {
+      "rows": 41362,
+      "cols": 57
+    },
+    "detailed_cpu_cores_dataset": {
+      "rows": 41362,
+      "cols": 474
+    },
+    "disk_dataset": {
+      "rows": 41362,
+      "cols": 16
+    },
+    "network_dataset": {
+      "rows": 41356,
+      "cols": 7
+    },
+    "packet_loss_dataset": {
+      "rows": 41362,
+      "cols": 92
+    },
+    "throughputs_dataset": {
+      "rows": 41362,
+      "cols": 92
+    }
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "command": "env-check",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:28:41.615247+00:00",
+  "finished_utc": "2026-12-03T15:28:41.615476+00:00",
+  "git_commit": "unknown",
+  "git_dirty": true,
+  "allow_dirty": true,
+  "claim_generating": false,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "cfaf701c8ca2649044c24dc315923b047136be8c4f44496b40a0c187af744d05",
+  "inputs": [],
+  "outputs": [],
+  "notes": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.14",
+    "cpu_count": 8,
+    "data_root": "/Volumes/SAMSUNG/decision-aware-data",
+    "chip": "Apple M3",
+    "ram_gb": 24.0,
+    "macos": "26.6.2",
+    "data_root_mount": "/Volumes/SAMSUNG",
+    "data_root_filesystem": "APFS",
+    "free_gb_data_root": 753.0,
+    "free_gb_repo_disk": 10.2
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

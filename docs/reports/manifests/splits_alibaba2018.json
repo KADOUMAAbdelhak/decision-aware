@@ -1,0 +1,40 @@
+{
+  "command": "splits alibaba2018",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:48:03.388021+00:00",
+  "finished_utc": "2026-12-03T15:48:04.678475+00:00",
+  "git_commit": "97c78f1b69c0546212becbad89bf27b58ef28d1b",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "splits.json",
+      "bytes": 122868,
+      "sha256": "52008fe9ef1eb2aa6ffa33decec6afe5ed1b92aa8834f8a6601ce33a10f79261"
+    }
+  ],
+  "notes": {},
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

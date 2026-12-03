@@ -1,0 +1,40 @@
+{
+  "command": "diagnostics alibaba2018",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:48:10.130349+00:00",
+  "finished_utc": "2026-12-03T15:48:31.369715+00:00",
+  "git_commit": "355be69f27c485f035ddce53263293ea3039fbbf",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "characterisation.parquet",
+      "bytes": 129650,
+      "sha256": "f2be13997c542e7e66d7e8b8f77539e3d29e625dbd6506c27fbc418d94844b0b"
+    }
+  ],
+  "notes": {},
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

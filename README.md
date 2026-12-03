@@ -13,7 +13,7 @@ every design decision is logged in [`docs/design/DECISIONS.md`](docs/design/DECI
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Scaffold, pre-registration draft | done |
-| 1 | Data acquisition, timeline audit, hierarchies, splits, naive diagnostics | see `docs/reports/PHASE1_REPORT.md` |
+| 1 | Data acquisition, timeline audit, hierarchies, splits, naive diagnostics | done — awaiting review (`docs/reports/PHASE1_REPORT.md`) |
 | 2–5 | Models, reconciliation, decision layer, selector | not started |
 
 ## Setup

@@ -1,0 +1,73 @@
+{
+  "command": "hierarchy build alibaba2018",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:47:42.888518+00:00",
+  "finished_utc": "2026-12-03T15:47:51.085383+00:00",
+  "git_commit": "ca40b9392475260c82224e224fe533824a0ca559",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "hierarchy_cpu.json",
+      "bytes": 13934,
+      "sha256": "903016ebd40f8d0deb05e208ec243f84e4416d540a0fd7b1fcaa1e94dca45030"
+    },
+    {
+      "path": "hierarchy_cpu.parquet",
+      "bytes": 111698,
+      "sha256": "aeaed03ba64b0f3bc4593e6d4785bf3a61a5c32d6935cae7cef71586483f585e"
+    },
+    {
+      "path": "hierarchy_mem.json",
+      "bytes": 14153,
+      "sha256": "f9b1034794eba3e40b22165459dfcdeb1b289318c586cd3d727265a128084dac"
+    },
+    {
+      "path": "hierarchy_mem.parquet",
+      "bytes": 111698,
+      "sha256": "aeaed03ba64b0f3bc4593e6d4785bf3a61a5c32d6935cae7cef71586483f585e"
+    },
+    {
+      "path": "panel_cpu.parquet",
+      "bytes": 3356351,
+      "sha256": "ca1670340810b8583983557a5b1468f8b66018336218b06d9ab4e543cf0fc9c3"
+    },
+    {
+      "path": "panel_mem.parquet",
+      "bytes": 2545594,
+      "sha256": "830ed04090e55704f7eaefb07836d4a774fa93af7abfd3baa21271cfc8f59945"
+    },
+    {
+      "path": "selection.json",
+      "bytes": 2309,
+      "sha256": "e3758d6fa02571ee0423d9a6e683618db54317660f2467dba98d09c60f743f21"
+    }
+  ],
+  "notes": {
+    "n_machines": 205,
+    "n_domains": 14
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

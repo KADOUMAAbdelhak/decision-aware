@@ -1,0 +1,65 @@
+{
+  "command": "download timetrack",
+  "status": "ok",
+  "started_utc": "2026-12-03T15:57:26.074299+00:00",
+  "finished_utc": "2026-12-03T15:58:12.878925+00:00",
+  "git_commit": "c5a6a39751d93bcd2d0be27b350bcdf015d8b5f5",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "compute_dataset.csv",
+      "bytes": 26942966,
+      "sha256": "9204c25fe1079a18982f811131910d03f60d075aea29353f4198e434ecbe8904"
+    },
+    {
+      "path": "detailed_cpu_cores_dataset.csv",
+      "bytes": 331354469,
+      "sha256": "8630691e51d926269ebdc4f1df5c6848e2e879eafb67aa68958b5667713f708c"
+    },
+    {
+      "path": "disk_dataset.csv",
+      "bytes": 8425241,
+      "sha256": "2e4dcc1e2a79380dbba876422e42a6741a08da5cb55c15d29fb63a610d24aa6f"
+    },
+    {
+      "path": "network_dataset.csv",
+      "bytes": 2932318,
+      "sha256": "75ffdd7fc260010ad3a4549af3b3978eb1aa7657e5f992969b0c5a58e4fcf1d2"
+    },
+    {
+      "path": "packet-loss-dataset.csv",
+      "bytes": 12389830,
+      "sha256": "e586455adbb3561795ad6309c71ea3d8fb650251ec68c19c85ba08d2b4a5eb37"
+    },
+    {
+      "path": "throughputs_dataset.csv",
+      "bytes": 40993889,
+      "sha256": "22739d4527c56a15ba11ebf4090dc44138bc5549cea88d0eddc126a70053393f"
+    }
+  ],
+  "notes": {},
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}

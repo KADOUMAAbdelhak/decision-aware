@@ -1,0 +1,70 @@
+{
+  "command": "audit timetrack",
+  "status": "ok",
+  "started_utc": "2026-12-03T16:01:58.839866+00:00",
+  "finished_utc": "2026-12-03T16:01:59.540861+00:00",
+  "git_commit": "0d6102693a952bcd3b90a7b4adebcfbb56fee804",
+  "git_dirty": false,
+  "allow_dirty": false,
+  "claim_generating": true,
+  "config_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "config": {},
+  "uv_lock_sha256": "66aa8d0ce9d6098c7b1c2f0c20b7171fd4fa005746cd334e9974765bf908369a",
+  "inputs": [
+    {
+      "path": "compute_dataset.parquet",
+      "bytes": 8036423,
+      "sha256": "90c36614a95ad35c02d8045bf4bd5e3fb2e855225aad61ae5100375945d79e85"
+    },
+    {
+      "path": "detailed_cpu_cores_dataset.parquet",
+      "bytes": 23930964,
+      "sha256": "fd75c8fa7666279de5c6ed93f4aa9b7e1c5c1715e2c12953ef2d68f446f3163c"
+    },
+    {
+      "path": "disk_dataset.parquet",
+      "bytes": 3023041,
+      "sha256": "57da79c1e48331a1b7cf5e6a3f6d175095587c6c107c8fb84ae9d5dc8e6f6c2c"
+    },
+    {
+      "path": "network_dataset.parquet",
+      "bytes": 1005079,
+      "sha256": "d171abca359570d63fad3342e4069be092ea27f4af06a8d837185e26027af1be"
+    },
+    {
+      "path": "packet_loss_dataset.parquet",
+      "bytes": 773227,
+      "sha256": "2ed6f3cd0a80b301a0907e02e317840d1c47efb2498c957ade663767511ed78b"
+    },
+    {
+      "path": "throughputs_dataset.parquet",
+      "bytes": 5020071,
+      "sha256": "1331779a4f3b96a155f824704e31f6bc7275d4417a089b1801bbf1d59b23ce2d"
+    }
+  ],
+  "outputs": [],
+  "notes": {
+    "median_interval": 42.28516602516174,
+    "n_gaps": 2,
+    "n_segments": 3,
+    "first": 1719236226.164306
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "statsforecast": "2.1.1",
+    "hierarchicalforecast": "1.5.3"
+  },
+  "platform": {
+    "python": "3.11.14",
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  }
+}
