@@ -18,6 +18,10 @@ families:
   patchtst:
     input_minutes: [60, 240]
     seeds: [0, 1, 2]
+    # D-025 (option B): size reduction forced by the M3 runtime gate; library defaults are
+    # hidden 128, 3 layers, 16 heads, linear_hidden 256, batch 1024 windows
+    architecture: {hidden_size: 64, encoder_layers: 2, n_heads: 8, linear_hidden_size: 128}
+    batch_windows: 256
   itransformer:
     input_minutes: [60, 240]
     seeds: [0, 1, 2]

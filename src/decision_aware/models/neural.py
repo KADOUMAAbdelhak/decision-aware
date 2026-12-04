@@ -76,6 +76,9 @@ class NeuralForecaster(Forecaster):
     model_cls_name: ClassVar[str]
     multivariate: ClassVar[bool] = False
     batch_windows: ClassVar[int] = 1024
+    # architecture overrides of the library defaults, from configs/models.yaml
+    # (prereg v1.0 §6: forced size reductions are logged; PatchTST D-025)
+    size_overrides: ClassVar[dict[str, Any]] = {}
 
     def _make(self, L: int, H: int, n_series: int, seed: int):
         import neuralforecast.models as nfm
@@ -84,6 +87,7 @@ class NeuralForecaster(Forecaster):
         kw: dict[str, Any] = {"h": H, "input_size": L, "random_seed": seed}
         if self.multivariate:
             kw["n_series"] = n_series
+        kw.update(self.size_overrides)
         m = cls(**kw)
         lr = inspect.signature(cls.__init__).parameters["learning_rate"].default
         return m, float(lr)
@@ -249,6 +253,8 @@ class NeuralForecaster(Forecaster):
         leads = config["leads"]
         H = max(leads)
         sizes = config["input_sizes"]  # steps, e.g. [60 min, 4 h]
+        self.size_overrides = dict(config.get("architecture", {}))
+        self.batch_windows = int(config.get("batch_windows", type(self).batch_windows))
         device = pick_device(config.get("device"))
         scores, models, infos = {}, {}, {}
         o = val.origins
