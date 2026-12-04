@@ -263,6 +263,14 @@ def forecast_check() -> None:
     check_store(write=True)
 
 
+@forecast_app.command("hyperparams")
+def forecast_hyperparams() -> None:
+    """Write PHASE2_HYPERPARAMS.md from the validation choices stored in partition manifests."""
+    from decision_aware.models.hyperparams import write_report
+
+    write_report()
+
+
 @app.command("eval")
 def eval_phase2(force: bool = Force) -> None:
     """Phase 2 evaluation of independent base forecasts (metrics, DM, MCS, figures)."""
