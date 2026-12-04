@@ -115,3 +115,38 @@ iTransformer (≈ 8.0 h) sits at the family limit with an approximate projection
 re-measured at 220 channels before the run if wanted. `chronos-bolt-base` was not
 benchmarked; under every option the primary `chronos-bolt-small` (≈ 2.4 h) is used and base
 is not added.
+
+## Addendum 2026-12-04 — re-benchmark after D-025 (option B chosen)
+
+PatchTST now runs at hidden 64, 2 encoder layers, 8 heads, linear_hidden 128, 256 windows per
+step (`configs/models.yaml`). Re-measured on fold 1, seed 0: D1 with all 8 nodes via
+`da forecast bench`; D2 with **all 220 nodes** (fit + val/test prediction, no extrapolation
+over nodes). iTransformer was re-measured on D2 with all 220 channels at the same time.
+
+| Family | Run | Fit (s) | Predict (s) | Chosen input | Steps run (60 min / 4 h) |
+|---|---|---:|---:|---|---|
+| PatchTST | D1 cpu | 93 | ≈ 1 | 4 h | 2000 / 2000 |
+| PatchTST | D1 mem | 87 | ≈ 1 | 4 h | 2000 / 2000 |
+| PatchTST | D1 disk | 87 | ≈ 1 | 4 h | 2000 / 2000 |
+| PatchTST | D2 cpu (220 nodes) | 134 | 5 | 60 min | 2000 / 1500 |
+| PatchTST | D2 mem (220 nodes) | 166 | 23 | 4 h | 2000 / 2000 |
+| iTransformer | D2 cpu (220 channels) | 1,278 | 8 | 60 min | 1100 / 2000 |
+| iTransformer | D2 mem (220 channels) | 1,366 | 8 | 4 h | 1200 / 2000 |
+
+**Projections** (× folds × 3 seeds; neural training has a fixed step budget, so it does not
+scale with training length):
+
+| Family | D1 | D2 | Total |
+|---|---:|---:|---:|
+| PatchTST (reduced) | 1.8 h | 0.8 h | **2.6 h** (was ≈ 30 h) |
+| iTransformer | 1.65 h | 6.65 h | **8.3 h** (was ≈ 8.0 h, approximate) |
+| All other families | | | ≈ 6 h |
+| **Total** | | | **≈ 17 h** |
+
+Total is within the 30 h gate. **iTransformer is now measured (not extrapolated) at ≈ 8.3 h,
+4 % above the 8 h family limit**, so the gate rule is still formally triggered for that family.
+
+Quality cost of the PatchTST reduction (fold-1 validation MAE, chosen input, D1):
+cpu 1.167 vs 1.110 (+5.1 %), mem 5.45e8 vs 5.08e8 (+7.3 %), disk 1.08e9 vs 1.02e9 (+6.1 %).
+The best checkpoint is at the last step (2000) for every D1 run, so the smaller model is still
+improving at the pre-registered step cap. This is reported as a limitation, not tuned away.
