@@ -311,3 +311,22 @@ def test_ets_matches_statsforecast_forecast_at_end() -> None:
         ).fit(x)
         ref = mdl.predict(3)["mean"]
     np.testing.assert_allclose(f, ref, rtol=1e-6)
+
+
+def test_invert_ma_gives_invertible_equivalent_polynomial():
+    from decision_aware.models.statespace import invert_ma
+
+    ma = np.array([-1.0063])
+    out, inv = invert_ma(ma)
+    assert inv
+    assert np.allclose(out, [-1 / 1.0063])
+    # same autocorrelation at lag 1: θ / (1 + θ²)
+    assert np.isclose(ma[0] / (1 + ma[0] ** 2), out[0] / (1 + out[0] ** 2))
+    ma2 = np.array([-1.75, 0.625])  # (1 - z/0.8)(1 - z/2): one root inside the unit circle
+    out2, inv2 = invert_ma(ma2)
+    assert inv2
+    assert np.allclose(out2, [-(0.8 + 0.5), 0.8 * 0.5])  # (1 - 0.8z)(1 - z/2)
+    assert np.all(np.abs(np.roots(np.r_[1.0, out2][::-1])) >= 1.0 - 1e-12)
+    assert not invert_ma(np.array([-1.1367, 0.1483]))[1]  # fold-1 fit, already invertible
+    keep, inv3 = invert_ma(np.array([0.3]))
+    assert not inv3 and np.allclose(keep, [0.3])

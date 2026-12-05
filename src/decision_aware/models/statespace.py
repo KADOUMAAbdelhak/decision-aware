@@ -193,6 +193,27 @@ def _arima_forecast(x, seg, origins, leads_max, ar, ma, d, mu):  # pragma: no co
     return out
 
 
+def invert_ma(ma: np.ndarray) -> tuple[np.ndarray, bool]:
+    """Invertible representation of an MA polynomial 1 + θ1 z + … + θq z^q (D-028).
+
+    Roots inside the unit circle are replaced by their reciprocals and the polynomial is
+    renormalised to a unit constant term; the process has the same autocovariances (an
+    observationally equivalent Gaussian model) but the CSS residual recursion used by
+    ``_arima_forecast`` is stable. statsforecast may return non-invertible MA estimates;
+    its own Kalman forecast tolerates them, a long fixed-coefficient CSS filter does not.
+    """
+    if ma.size == 0:
+        return ma, False
+    roots = np.roots(np.r_[1.0, ma][::-1])
+    bad = np.abs(roots) < 1.0
+    if not bad.any():
+        return ma, False
+    roots = np.where(bad, 1.0 / np.conj(roots), roots)
+    poly = np.real(np.poly(roots))[::-1]  # coefficients of prod (z - r), ascending powers
+    poly = poly / poly[0]
+    return poly[1:].astype("float64"), True
+
+
 def _fit_arima_node(x: np.ndarray) -> dict[str, Any]:
     from statsforecast.models import AutoARIMA
 
@@ -204,6 +225,7 @@ def _fit_arima_node(x: np.ndarray) -> dict[str, Any]:
     coef = {k: float(v) for k, v in md["coef"].items()}
     ar = np.array([coef.get(f"ar{i}", 0.0) for i in range(1, p + 1)])
     ma = np.array([coef.get(f"ma{i}", 0.0) for i in range(1, q + 1)])
+    ma, inverted = invert_ma(ma)
     mu = coef.get("intercept", 0.0) if d == 0 else (coef.get("drift", 0.0) if d == 1 else 0.0)
     return {
         "p": p,
@@ -214,6 +236,7 @@ def _fit_arima_node(x: np.ndarray) -> dict[str, Any]:
         "mu": mu,
         "order": f"({p},{d},{q})",
         "has_drift": "drift" in coef,
+        "ma_inverted": inverted,
     }
 
 
@@ -234,6 +257,7 @@ class ARIMA(Forecaster):
         for prm in self.params:
             orders[prm["order"]] = orders.get(prm["order"], 0) + 1
         self.info["orders"] = orders
+        self.info["ma_inverted"] = int(sum(prm["ma_inverted"] for prm in self.params))
         self.chosen = {"selection": "AutoARIMA stepwise (AICc) per node, non-seasonal"}
         return self
 
