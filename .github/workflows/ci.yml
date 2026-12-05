@@ -15,6 +15,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.11"
+      - name: OpenMP runtime for LightGBM (macOS runners ship without libomp)
+        if: runner.os == 'macOS'
+        run: brew install libomp
       - name: Install (core + stats + ml + dev; no dl, no data)
         run: uv sync --locked --extra stats --extra ml
       - name: Ruff
