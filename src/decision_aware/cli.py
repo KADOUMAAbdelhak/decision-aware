@@ -358,6 +358,24 @@ def reconcile_run(
         console.print(f"{r.dataset}/{r.metric}/{r.model}/{r.variant} f{r.fold} s{r.seed}: {tag}")
 
 
+@reconcile_app.command("check")
+def reconcile_check() -> None:
+    """C1 completeness: expected vs present reconciliation partitions; not-estimable cells."""
+    from decision_aware.eval.phase3 import inventory
+
+    inv = inventory()
+    console.print(f"{int(inv.present.sum())}/{len(inv)} reconciliation partitions present")
+
+
+@reconcile_app.command("eval")
+def reconcile_eval() -> None:
+    """C2-C4: Phase 3 metrics, statistics, analyses and figures."""
+    from decision_aware.eval.phase3 import run
+
+    out = run()
+    console.print(f"figures: {out['figures']}")
+
+
 @app.command("eval")
 def eval_phase2(force: bool = Force) -> None:
     """Phase 2 evaluation of independent base forecasts (metrics, DM, MCS, figures)."""
