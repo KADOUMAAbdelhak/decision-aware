@@ -68,3 +68,26 @@ def test_node_metrics_mase_and_peaks() -> None:
     assert m.mae == 1.0 and m.mase == 0.5
     assert m.q90_n_high == 2 and m.q90_precision == 1.0 and m.q90_recall == 0.5
     assert m.q95_bias == 1.0
+
+
+def test_zero_scale_node_excluded_from_scaled_losses():
+    import pandas as pd
+
+    from decision_aware.eval.metrics import per_origin_scaled_loss
+
+    df = pd.DataFrame(
+        {
+            "split": "test",
+            "level": "machine",
+            "node_id": ["a", "b"],
+            "lead": 1,
+            "origin_idx": 0,
+            "origin_ts": 0.0,
+            "y_hat": [1.0, 4.0001],
+            "y_true": [2.0, 4.0],
+        }
+    )
+    sc = pd.DataFrame({"node_id": ["a", "b"], "lead": [1, 1], "scale_mae": [0.5, 0.0]})
+    out = per_origin_scaled_loss(df, sc)
+    assert np.isfinite(out.loss).all()
+    assert out.loss.item() == 2.0

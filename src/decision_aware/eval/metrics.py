@@ -82,8 +82,10 @@ def node_metrics(df: pd.DataFrame, scales: pd.DataFrame) -> pd.DataFrame:
         scale_mse=("scale_mse", "first"),
         mean_level=("y_true", lambda s: float(np.mean(np.abs(s)))),
     ).reset_index()
-    out["mase"] = out.mae / out.scale_mae
-    out["rmsse"] = np.sqrt(out.mse / out.scale_mse)
+    # D-027: a node whose outer-train naive scale is 0 (constant series) has no defined
+    # scaled error; it is excluded from MASE/RMSSE (NaN, skipped by level means) only.
+    out["mase"] = (out.mae / out.scale_mae).where(out.scale_mae > 0)
+    out["rmsse"] = np.sqrt(out.mse / out.scale_mse).where(out.scale_mse > 0)
     # peak metrics
     pk = []
     for (split, node, lead), gg in d.groupby(["split", "node_id", "lead"]):
@@ -148,6 +150,7 @@ def per_origin_scaled_loss(df: pd.DataFrame, scales: pd.DataFrame) -> pd.DataFra
     """Per (split, level, lead, origin): mean over the level's nodes of |e| / scale_mae
     (loss series for DM / MCS)."""
     d = df.merge(scales[["node_id", "lead", "scale_mae"]], on=["node_id", "lead"])
+    d = d[d.scale_mae > 0]  # D-027: zero-scale nodes excluded from scaled losses
     d["sl"] = (d.y_hat - d.y_true).abs() / d.scale_mae
     return d.groupby(["split", "level", "lead", "origin_idx"], as_index=False).agg(
         origin_ts=("origin_ts", "first"), loss=("sl", "mean")
