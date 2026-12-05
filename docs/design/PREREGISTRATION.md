@@ -2,14 +2,164 @@
 
 | | |
 |---|---|
-| Version | **1.0 (frozen)** — git tag `prereg-v1.0`. Every later change is a logged deviation (§13). |
+| Version | **1.1 (amendment, frozen)** — git tag `prereg-v1.1`. v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelog below. |
 | Author | Abdelhak Kadouma, University of Vaasa |
 | Drafted | 2026-12-03 (v0.9 before any data-derived quantity; v1.0 after the Phase 1 review, **before any forecasting model was fitted**) |
-| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. |
+| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). |
 
 Thesis alignment: RQ1/WP1 (forecasting runtime resource parameters), WP2 (consistency of
 predictive profile fields across levels), RQ3/WP5 (operational value of dynamic versus static
 profiles, *in simulation*). Thesis RQ2 (incremental retraining) is out of scope.
+
+---
+
+## Amendment v1.1 — changelog (2026-12-05)
+
+**Status.** Written after Phase 2 test results had been seen. Every change below is therefore
+(i) a general rule applied to all families alike, (ii) triggered only by **validation-side**
+diagnostics (validation selections and training logs), (iii) logged as a deviation in
+`DECISIONS.md` (D-029…D-031), and (iv) accompanied by the frozen-v1.0 version as a
+pre-registered **sensitivity analysis**. Nothing here uses test-period data or test results.
+Sections of v1.0 that a change touches are marked "(v1.1: Cn)".
+
+### C1. Ridge at the upper α boundary → general grid-boundary rule (C3)
+
+*What.* No Ridge-specific change; the general rule C3 applies. Reporting adds a closeness
+diagnostic: for a Δ-target Ridge, α → ∞ shrinks every coefficient to 0, so the forecast tends
+to y_t + (mean training Δ_h), i.e. persistence plus the mean change. Per dataset × metric ×
+level × lead (validation and test) we report the correlation of Ridge and persistence
+forecasts and mean |ŷ_Ridge − ŷ_persist| divided by the persistence MAE.
+*Why.* α = 1000 (grid edge) was selected in 23 of 30 v1.0 runs; the diagnostic tells whether
+"Ridge is best on D2" means "lightly adjusted persistence is best on D2". This is a finding,
+not a defect.
+
+### C2. Global LightGBM scaling — unchanged
+
+*What.* The v1.0 mean-level scaling (§6) is kept. The failure mode on near-constant series
+(e.g. D1 memory `machine06`) is reported as a finding about global models across
+heterogeneous hierarchy levels. Global LightGBM stays in the route set; the Phase 5 selector
+(validation only) will reject it where it is bad on validation.
+*Why.* Changing the scaling after test results were seen would be test-informed tuning.
+
+### C3. Grid-boundary rule (all tuned families)
+
+*What.* For each family × dataset × metric: if the validation-selected value of a tuned
+hyperparameter equals an endpoint of its pre-declared grid in ≥ 50 % of runs, the grid is
+extended **once** by three further values beyond that endpoint at the same spacing, and the
+value is re-selected on validation (same rule as §6). If the selection is still at the new
+boundary it is kept and reported. A *run* is one partition (fold; × seed for neural models):
+hyperparameters are chosen once per partition on validation MAE averaged over leads and nodes
+(§6), so there is no separate per-lead choice. **Two-point grids are exempt** (LightGBM
+num_leaves {15, 31}; neural input size {60 min, 4 h}): every selection on a two-point grid is
+an endpoint, so the rule carries no information; their choice frequencies are reported.
+(Upward extension of the input size would also exceed the 512-step common context of §5.)
+*Outcome (v1.0 manifests, `PHASE3_RERUN_PLAN.md`).* Ridge triggers at the upper edge on
+D2 cpu (3/3 folds), D2 mem (3/3), D1 mem (8/8) and D1 disk (6/8); D1 cpu does not (3/8).
+The Ridge grid for those cells becomes {1e-2, …, 1e3, **1e4, 1e5, 1e6**}.
+*Why.* An edge selection means the grid, not the data, limited the choice. The exemption of
+two-point grids is an author decision (2026-12-05, D-029).
+
+### C4. Training-budget rule (all neural families)
+
+*What.* For each neural family × dataset × metric: if early stopping did not trigger before
+the 2,000-step cap (selected input size ran all 2,000 steps) in ≥ 50 % of runs (folds × seeds),
+that family is re-run on that dataset × metric **once** with the cap raised to **6,000 steps**,
+same patience (10 checks of 100 steps), same seeds {0, 1, 2}, same input-size grid (both sizes
+re-trained, re-selected on validation).
+*Outcome.* DLinear and PatchTST trigger on all 5 dataset × metric cells, iTransformer on 4
+(not D1 mem, 46 %). Projected rerun time 15.5–32.3 h (central 18.9 h; iTransformer 10.1–21.5 h),
+above the A3 gate at the high bound; the author decided to run the literal rule (D-029).
+*Why.* An undertrained modern baseline invites a fairness objection; the rule is the same for
+every neural family and uses only training logs.
+
+### C5. Primary and sensitivity variants of base forecasts
+
+*What.* Re-runs under C3/C4 are stored as variant `prereg_v1.1` and become the **primary**
+base forecasts of the affected cells; the original runs stay in the store as variant
+`prereg_v1.0` and are reported as a **sensitivity analysis** (route accuracy in Phase 3, and
+decision results in Phases 4–5, under both versions). Unaffected cells have one run, valid
+under both versions.
+
+### C6. Contrast cases
+
+*What.* D1 disk is labelled a **contrast case** in reporting, together with D2 memory. Both
+keep identical treatment in every analysis (methods, decision layer, selector); no
+metric-specific handling.
+
+### C7. Zero-scale nodes (D-027 made explicit)
+
+*What.* A node whose outer-train naive scale is 0 (only D2 memory `m_3603`, constant at 4.0)
+stays in the hierarchy (S matrix, sums, reconciliation, absolute-scale metrics, coherence,
+peak metrics). It is excluded only from scaled metrics (MASE/RMSSE and the per-origin scaled
+losses used by DM-HLN and MCS) and, in Phase 4, from per-node cost normalisation.
+
+### C8. Cross-fitted reconciliation on validation (Phase 3–5)
+
+*What.* Reconciliation fitted on validation residuals and applied to the same validation
+forecasts is in-sample and optimistic (ERM most of all). Therefore:
+* **Test forecasts:** each reconciliation is fitted on the full validation block of the fold.
+* **Validation forecasts:** the validation origins (time-ordered) are split at the median
+  origin index c into V1 = {o < c} and V2 = {o ≥ c + H}, H = max lead in steps (D1 43, D2 30),
+  so that no V1 target time is at or after a V2 target time. Fit on V1 → apply to V2; fit on
+  V2 → apply to V1; the union is the out-of-sample reconciled validation set. Origins in
+  [c, c + H) are embargoed: not scored on validation for any route (independent included),
+  so all validation comparisons use one common origin set. Counts per fold: D1 38–43 of
+  1,839–1,888; D2 30 of 1,395–1,410 (`PHASE3_REPORT.md`).
+* Methods without fitted parameters (independent, bottom-up, top-down and middle-out with
+  forecast proportions, OLS, WLS-struct) are unaffected; top-down historical proportions use
+  outer-train means only, so they are unaffected as well.
+
+### C9. Reconciliation details (Phase 3; completes §7)
+
+* Fitted per dataset × metric × base model × variant × fold × seed × lead; residuals
+  e = y − ŷ at a lead come from validation forecasts at that lead; float64 throughout.
+* **OLS** W = I; **WLS-struct** W = diag(S·1); **WLS-var** W = diag of the uncentred mean
+  squared residual; **MinT-sample** W = centred sample covariance (ddof 1), used only where it
+  is full rank with condition number < 1e10, otherwise the cell is recorded "not estimable"
+  (no fallback); **MinT-shrink** Schäfer–Strimmer: centred sample covariance (ddof 1) shrunk
+  towards its diagonal with λ = Σ_{i≠j} Var̂(r_ij) / Σ_{i≠j} r_ij², clipped to [0, 1]; series
+  with zero residual variance get zero correlations; no ridge term. **Robust MinT** = MinT-shrink
+  on residuals winsorised per series at their 1st/99th percentiles (of the fitting set).
+  Projections use G = (S′W⁻¹S)⁻¹S′W⁻¹ evaluated in the equivalent form
+  P = S·G = I − W·U(U′WU)⁻¹U′ (U′ = [I, −S_agg]), which does not invert W.
+* **Non-negative** OLS, WLS-var, MinT-shrink: argmin_b (ŷ − Sb)′W⁻¹(ŷ − Sb) s.t. b ≥ 0, solved
+  per origin; base forecasts are **not** clipped beforehand. Where the unconstrained solution
+  is already non-negative it is the constrained solution and is used unchanged. Series with
+  zero residual variance (a perfectly forecast constant series) enter as the limit W_ii → 0,
+  i.e. the equality ỹ_i = ŷ_i — the same limit the projection form above gives.
+* **Top-down, historical proportions:** p_j = mean(y_j) / mean(y_top) over the outer-train
+  block (joint-observed points); bottom = p_j·ŷ_top. **Top-down, forecast proportions:** from
+  the top down, each child's reconciled value = parent reconciled value × child base /
+  Σ siblings' base (Athanasopoulos et al. 2009). **Middle-out** (D2, middle = fd1): fd1 base
+  forecasts; below fd1 top-down forecast proportions; above fd1 bottom-up.
+* **ERM** (Ben Taieb & Koo 2019): hierarchicalforecast `ERM(method="closed")` (the
+  unregularised closed form) fitted on the full fitting set. The lasso variants (`reg`,
+  `reg_bu`) build a dense design of size (n·T) × (m·n) (D2 ≈ 308,000 × 45,100, ≈ 110 GB) and
+  are infeasible here.
+* Neural seeds: each seed is reconciled separately; a route's metric is the mean over seeds of
+  the per-seed metric, with the seed std reported; no seed ensembling in the primary analysis.
+
+### C10. Pre-declared Holm families for Phase 3 (completes §2 A2 and §11)
+
+Per-origin scaled losses (mean over the nodes of a level), test origins of all folds pooled in
+time order, DM-HLN per lead, as in Phase 2.
+* **F-REC:** every reconciliation method vs independent, same base model; one family per base
+  model × dataset × metric × level × lead.
+* **F-BU:** MinT-shrink vs bottom-up, same base model; one family per dataset × metric ×
+  level × lead (over base models). The key test of whether optimal combination adds anything
+  beyond summation.
+* **F-TD:** bottom-up vs top-down (historical proportions), same base model; one family per
+  dataset × metric × level × lead (over base models).
+* MCS (10 %) over all routes (base model × reconciliation method) per dataset × metric ×
+  level × lead; relative effects with moving-block bootstrap CIs (block rule of §11) and the
+  5 % practical-relevance threshold.
+
+### C11. Evaluation caching
+
+*What.* Evaluation caches are keyed on the content hash (SHA-256) of the input forecast
+partition (and, for reconciled forecasts, of every input artefact), not only on the
+configuration; every evaluation output records its own content hash in a manifest.
+*Why.* Phase 2 found a stale-cache defect (cache keyed on configuration only).
 
 ---
 
@@ -153,17 +303,17 @@ retained. Lag-model features use `L` = 60 min of steps (D1 85, D2 60).
 | Seasonal naive | D2 CPU only (Phase 1 rule), period 1 day = 1440 steps: ŷ_{t+h} = y_{t+h−1440} |
 | ETS | statsforecast `AutoETS`, additive error, no seasonality, trend ∈ {none, additive damped}: both fitted per node on train, choice by AICc (AutoETS rule). Parameters then **held fixed**; the state is filtered through validation and test and h-step forecasts are made at every origin; no refit per origin. |
 | AutoARIMA | **Conditional on the runtime gate.** statsforecast `AutoARIMA` (non-seasonal, stepwise) per node on train; coefficients held fixed; h-step forecasts at every origin from the filtered (conditional-sum-of-squares) residuals. If infeasible: dropped, reason logged as a deviation (direct Ridge-AR covers linear AR). |
-| Ridge (local) | Target Δ_h = y_{t+h} − y_t; features: lags 1…L of y_t-relative values (y_{t−j} − y_t), y_t, rolling mean/std/min/max over ≈ 5/15/60 min, and for D2 CPU the lag-1-day value y_{t+h−1440} − y_t; standardised on train; α ∈ {1e-2, 1e-1, 1, 10, 100, 1000}. Training rows lacking the lag-1-day value are dropped. |
+| Ridge (local) (v1.1: C3) | Target Δ_h = y_{t+h} − y_t; features: lags 1…L of y_t-relative values (y_{t−j} − y_t), y_t, rolling mean/std/min/max over ≈ 5/15/60 min, and for D2 CPU the lag-1-day value y_{t+h−1440} − y_t; standardised on train; α ∈ {1e-2, 1e-1, 1, 10, 100, 1000}. Training rows lacking the lag-1-day value are dropped. |
 | LightGBM (local) | Same target and features; num_leaves ∈ {15, 31}, learning_rate 0.05, min_data_in_leaf 50, feature_fraction 0.9, n_estimators by early stopping on validation (max 2000, patience 100); `deterministic=True`, bagging off → declared deterministic (1 run). |
 | LightGBM (global) | One model per dataset × metric × fold × lead over all nodes of all levels; targets and level-type features divided by each series' outer-train mean absolute level; categorical **level** feature; no series id. Same grid as local. |
-| DLinear, PatchTST, iTransformer | neuralforecast 3.4 model modules (library-default architecture sizes and learning rates), global across nodes, trained with the study's own window sampler: input_size ∈ {60 min, 4 h} of steps (D1 85/340, D2 60/240); horizon = max lead; per-window instance normalisation (standardise each input window by its own mean and std; outputs de-normalised), plus each model's own RevIN/use_norm; MAE loss on the normalised scale; Adam, batch 1024 windows (iTransformer: 32 multivariate windows); max_steps 2000, validation MAE checked every 100 steps, early stopping with patience 10 checks, best checkpoint kept; seeds {0, 1, 2}. iTransformer is multivariate: one model per dataset × metric with all nodes as channels. Any forced size reduction is logged. |
+| DLinear, PatchTST, iTransformer (v1.1: C4) | neuralforecast 3.4 model modules (library-default architecture sizes and learning rates), global across nodes, trained with the study's own window sampler: input_size ∈ {60 min, 4 h} of steps (D1 85/340, D2 60/240); horizon = max lead; per-window instance normalisation (standardise each input window by its own mean and std; outputs de-normalised), plus each model's own RevIN/use_norm; MAE loss on the normalised scale; Adam, batch 1024 windows (iTransformer: 32 multivariate windows); max_steps 2000, validation MAE checked every 100 steps, early stopping with patience 10 checks, best checkpoint kept; seeds {0, 1, 2}. iTransformer is multivariate: one model per dataset × metric with all nodes as channels. Any forced size reduction is logged. |
 | Chronos-Bolt | Zero-shot `amazon/chronos-bolt-small` (primary); `chronos-bolt-base` only if the runtime gate allows; context 512 steps; median (q = 0.5) as point forecast; deterministic (1 run). |
 
 Gaps: inputs forward-filled ≤ 2 steps; ETS/ARIMA filters restart (level = first value, trend 0,
 ARMA residuals 0) at the start of every gap segment; neural training windows never cross a
 gap (each segment is a separate training series).
 
-## 7. Reconciliation (Phase 3)
+## 7. Reconciliation (Phase 3) (v1.1: C8, C9)
 
 Methods, applied to every metric and dataset and to every base model:
 
@@ -178,7 +328,7 @@ Methods, applied to every metric and dataset and to every base model:
 * **ERM reconciliation** (Ben Taieb & Koo 2019) as implemented in Nixtla hierarchicalforecast,
   fitted on validation.
 
-All matrices use validation residuals of the same model, fold and lead.
+All matrices use validation residuals of the same model, fold and lead (v1.1: cross-fitted on validation, C8).
 
 ## 8. Decision layer (Phase 4)
 
@@ -211,7 +361,7 @@ All matrices use validation residuals of the same model, fold and lead.
 ## 10. Metrics
 
 MAE, RMSE; MASE and RMSSE scaled by the outer-train in-sample naive forecast at the same lead
-(per series, fold); coherence residual |ŷ_parent − Σ ŷ_children| (absolute and relative to the
+(per series, fold; zero-scale nodes excluded, v1.1: C7); coherence residual |ŷ_parent − Σ ŷ_children| (absolute and relative to the
 parent level); peak metrics at outer-train q90/q95 thresholds (high-load MAE, precision,
 recall, F1, false alarms per day, signed bias); decision metrics of §8.
 
@@ -227,7 +377,7 @@ is handled by the tests, the threshold expresses operational relevance only. Per
 are averaged over the nodes of a level before testing; test origins of all folds are pooled in
 time order.
 
-## 12. Seeds, robustness and sensitivity analyses
+## 12. Seeds, robustness and sensitivity analyses (v1.1: C5)
 
 Three seeds {0, 1, 2} for neural models; LightGBM (deterministic, no bagging), ETS, ARIMA,
 Ridge, Chronos-Bolt (median, deterministic) are run once and declared deterministic.
