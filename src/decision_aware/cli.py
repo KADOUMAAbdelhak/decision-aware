@@ -300,6 +300,64 @@ def forecast_hyperparams() -> None:
     write_report()
 
 
+reconcile_app = typer.Typer(help="Phase 3 reconciliation layer.")
+app.add_typer(reconcile_app, name="reconcile")
+
+
+@reconcile_app.command("crosscheck")
+def reconcile_crosscheck(n: int = typer.Option(50, help="cells per dataset")) -> None:
+    """B3: compare OLS/WLS/MinT-shrink with hierarchicalforecast on sampled real cells."""
+    from decision_aware.reconcile.crosscheck import run, write_report
+
+    df = run(n)
+    write_report(df)
+    console.print(f"{int(df.ok.sum())}/{len(df)} agree; worst {df.max_rel_diff.max():.2e}")
+    if not df.ok.all():
+        raise typer.Exit(1)
+
+
+@reconcile_app.command("bench")
+def reconcile_bench() -> None:
+    """B4: time every method on D2 (fold 1) and project the full run."""
+    from decision_aware.reconcile.bench import run, write_report
+
+    r = write_report(run())
+    console.print(r)
+
+
+@reconcile_app.command("run")
+def reconcile_run(
+    dataset: str = typer.Option("all"),
+    metric: str = typer.Option("all"),
+    model: str = typer.Option("all"),
+    variant: str = typer.Option("all"),
+    folds: str = typer.Option("all"),
+    force: bool = Force,
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """C1: reconcile every requested complete base partition (resumable)."""
+    import time as _time
+
+    from decision_aware.models.completeness import check_store
+    from decision_aware.reconcile.runner import run_partition
+
+    st = check_store()
+    sel = st[st.ok]
+    for col, val in (("dataset", dataset), ("metric", metric), ("model", model),
+                     ("variant", variant)):  # fmt: skip
+        if val != "all":
+            sel = sel[sel[col].isin(val.split(","))]
+    if folds != "all":
+        sel = sel[sel.fold.isin([int(x) for x in folds.split(",")])]
+    for r in sel.itertuples():
+        t0 = _time.time()
+        res = run_partition(
+            r.dataset, r.metric, r.model, r.variant, r.fold, r.seed, force, allow_dirty
+        )
+        tag = "skip" if res.get("skipped") else f"{_time.time() - t0:.0f}s"
+        console.print(f"{r.dataset}/{r.metric}/{r.model}/{r.variant} f{r.fold} s{r.seed}: {tag}")
+
+
 @app.command("eval")
 def eval_phase2(force: bool = Force) -> None:
     """Phase 2 evaluation of independent base forecasts (metrics, DM, MCS, figures)."""
