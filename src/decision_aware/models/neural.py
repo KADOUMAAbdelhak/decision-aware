@@ -26,7 +26,7 @@ from decision_aware.models.data import SeriesView
 
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
-MAX_STEPS = 2000
+MAX_STEPS = 2000  # v1.0 cap; amendment v1.1 raises it per cell via config["max_steps"]
 VAL_EVERY = 100
 PATIENCE = 10
 VAL_ES_MAX_ORIGINS = 400  # early-stopping checks use <= 400 evenly spaced val origins
@@ -138,7 +138,14 @@ class NeuralForecaster(Forecaster):
 
     # ---- training ------------------------------------------------------------------------
     def _train_one(
-        self, train: SeriesView, val: SeriesView, L: int, H: int, seed: int, device: str
+        self,
+        train: SeriesView,
+        val: SeriesView,
+        L: int,
+        H: int,
+        seed: int,
+        device: str,
+        max_steps: int = MAX_STEPS,
     ) -> tuple[Any, dict[str, Any]]:
         torch = _torch()
         torch.manual_seed(seed)
@@ -159,7 +166,7 @@ class NeuralForecaster(Forecaster):
         hist = []
         t0 = time.time()
         step = 0
-        for step in range(1, MAX_STEPS + 1):
+        for step in range(1, max_steps + 1):
             model.train()
             if self.multivariate:
                 o = rng.choice(tr_o, size=self.batch_windows)
@@ -190,6 +197,7 @@ class NeuralForecaster(Forecaster):
             "best_step": best[1],
             "best_val_loss": best[0],
             "steps_run": step,
+            "max_steps": max_steps,
             "train_windows": int(tr_o.size),
             "train_seconds": time.time() - t0,
             "val_curve": hist,
@@ -256,17 +264,18 @@ class NeuralForecaster(Forecaster):
         self.size_overrides = dict(config.get("architecture", {}))
         self.batch_windows = int(config.get("batch_windows", type(self).batch_windows))
         device = pick_device(config.get("device"))
+        max_steps = int(config.get("max_steps", MAX_STEPS))
         scores, models, infos = {}, {}, {}
         o = val.origins
         T = np.stack([val.y[o + h] for h in leads], axis=1)
         for L in sizes:
             try:
-                model, info = self._train_one(train, val, L, H, seed, device)
+                model, info = self._train_one(train, val, L, H, seed, device, max_steps)
                 used = device
             except FloatingPointError:
                 if device == "cpu":
                     raise
-                model, info = self._train_one(train, val, L, H, seed, "cpu")
+                model, info = self._train_one(train, val, L, H, seed, "cpu", max_steps)
                 used = "cpu"
                 info["mps_fallback"] = True
             P = self._predict(model, val, o, leads, L, used)

@@ -26,3 +26,22 @@ families:
     input_minutes: [60, 240]
     seeds: [0, 1, 2]
   chronos_bolt_small: {}
+
+# Pre-registration amendment v1.1 (A2 rules, D-029). Cells were derived by
+# `da forecast amend-plan` from the v1.0 manifests (validation only); the command fails if this
+# list and the rules disagree. Each listed cell gets a second store variant `prereg_v1.1`
+# (the primary base forecast); the v1.0 runs stay as the sensitivity variant.
+amendments:
+  prereg_v1.1:
+    ridge:  # grid-boundary rule: alpha at the upper edge in >= 50 % of folds
+      cells: [[alibaba2018, cpu], [alibaba2018, mem], [timetrack, disk], [timetrack, mem]]
+      set: {alpha: [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0]}
+    dlinear:  # training-budget rule: no early stop before 2,000 steps in >= 50 % of runs
+      cells: [[alibaba2018, cpu], [alibaba2018, mem], [timetrack, cpu], [timetrack, disk], [timetrack, mem]]
+      set: {max_steps: 6000}
+    patchtst:
+      cells: [[alibaba2018, cpu], [alibaba2018, mem], [timetrack, cpu], [timetrack, disk], [timetrack, mem]]
+      set: {max_steps: 6000}
+    itransformer:
+      cells: [[alibaba2018, cpu], [alibaba2018, mem], [timetrack, cpu], [timetrack, disk]]
+      set: {max_steps: 6000}

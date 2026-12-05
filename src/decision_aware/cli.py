@@ -230,6 +230,7 @@ def forecast_run(
     model: str = typer.Option(..., help="model family name"),
     folds: str = typer.Option("all", help="comma-separated fold numbers or 'all'"),
     seeds: str = typer.Option("config", help="comma-separated seeds or 'config'"),
+    variant: str = typer.Option("prereg_v1.0", help="store variant (prereg_v1.0 | prereg_v1.1)"),
     force: bool = Force,
     allow_dirty: bool = AllowDirty,
 ) -> None:
@@ -250,9 +251,13 @@ def forecast_run(
     for k in ks:
         for s in ss:
             t0 = _time.time()
-            res = run_partition(ds, metric, model, k, s, force=force, allow_dirty=allow_dirty)
+            res = run_partition(
+                ds, metric, model, k, s, force=force, allow_dirty=allow_dirty, variant=variant
+            )
             tag = "skip" if res.get("skipped") else f"{_time.time() - t0:.0f}s"
-            console.print(f"{ds}/{metric}/{model} fold {k} seed {s}: {tag} {res.get('chosen', '')}")
+            console.print(
+                f"{ds}/{metric}/{model}/{variant} fold {k} seed {s}: {tag} {res.get('chosen', '')}"
+            )
 
 
 @forecast_app.command("check")
@@ -261,6 +266,30 @@ def forecast_check() -> None:
     from decision_aware.models.completeness import check_store
 
     check_store(write=True)
+
+
+@forecast_app.command("migrate-variants")
+def forecast_migrate_variants() -> None:
+    """One-off (D-029): move v1.0 partitions under ``variant=prereg_v1.0/``. Idempotent."""
+    from decision_aware.models.store import migrate_to_variants
+
+    console.print(f"moved {migrate_to_variants()} fold directories")
+
+
+@forecast_app.command("amend-plan")
+def forecast_amend_plan() -> None:
+    """Amendment v1.1 A2/A3: compute rule triggers from v1.0 manifests, write
+    PHASE3_RERUN_PLAN.md, and fail if configs/models.yaml disagrees with the rules."""
+    from decision_aware.models.amend import check_config, plan, write_report
+
+    p = plan()
+    write_report(p)
+    errs = check_config(p)
+    for e in errs:
+        console.print(f"[red]{e}[/red]")
+    if errs:
+        raise typer.Exit(1)
+    console.print("amendment cells match the rules")
 
 
 @forecast_app.command("hyperparams")

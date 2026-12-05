@@ -42,7 +42,7 @@ def evaluate_store(force: bool = False) -> dict[str, pd.DataFrame]:
     st = check_store()
     parts: dict[str, list[pd.DataFrame]] = {"nodes": [], "coherence": [], "origin_loss": []}
     for r in st[st.ok].itertuples():
-        d = partition_dir(r.dataset, r.metric, r.model, r.fold, r.seed)
+        d = partition_dir(r.dataset, r.metric, r.model, r.fold, r.seed, r.variant)
         man = json.loads((d / "manifest.json").read_text())
         # config hash + finish time: a forced re-run (e.g. D-028) invalidates the cache
         h = f"{man['config_hash']}:{man.get('finished_utc', '')}"

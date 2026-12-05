@@ -23,13 +23,15 @@ from decision_aware.manifest import (
 )
 from decision_aware.models.data import FoldData, load_fold
 from decision_aware.models.registry import family_config, model_classes, models_config
-from decision_aware.models.store import is_done, partition_dir, write_partition
+from decision_aware.models.store import V10, is_done, partition_dir, write_partition
 from decision_aware.settings import data_paths
 
 console = Console()
 
 
-def config_hash(fd: FoldData, model: str, cfg: dict[str, Any], seed: int) -> str:
+def config_hash(
+    fd: FoldData, model: str, cfg: dict[str, Any], seed: int, variant: str = V10
+) -> str:
     panel = data_paths().processed / fd.full.dataset / f"panel_{fd.full.metric}.parquet"
     payload = {
         "model": model,
@@ -40,6 +42,8 @@ def config_hash(fd: FoldData, model: str, cfg: dict[str, Any], seed: int) -> str
         "panel_sha256": sha256_file(panel),
         "store_version": models_config()["store_version"],
     }
+    if variant != V10:  # v1.0 hashes stay valid after the variant level was added (D-029)
+        payload["variant"] = variant
     return sha256_bytes(json.dumps(payload, sort_keys=True, default=str).encode())
 
 
@@ -89,12 +93,15 @@ def run_partition(
     overrides: dict[str, Any] | None = None,
     fd: FoldData | None = None,
     write: bool = True,
+    variant: str = V10,
 ) -> dict[str, Any]:
     fd = fd or load_fold(ds, metric, fold)
-    cfg = family_config(model, fd.full.dt, fd.leads)
+    cfg = family_config(model, fd.full.dt, fd.leads, ds, metric, variant)
     cfg.update(overrides or {})
-    h = config_hash(fd, model, {k: v for k, v in cfg.items() if k not in ("n_jobs",)}, seed)
-    d = partition_dir(ds, metric, model, fold, seed)
+    h = config_hash(
+        fd, model, {k: v for k, v in cfg.items() if k not in ("n_jobs",)}, seed, variant
+    )
+    d = partition_dir(ds, metric, model, fold, seed, variant)
     if write and not force and is_done(d, h):
         return {"skipped": True, "dir": str(d)}
     commit, dirty = git_state()
@@ -121,6 +128,7 @@ def run_partition(
         "model": model,
         "fold": fold,
         "seed": seed,
+        "variant": variant,
         "config_hash": h,
         "config": cfg,
         "chosen": mdl.chosen,

@@ -22,13 +22,15 @@ from decision_aware.settings import DOCS_REPORTS
 def collect() -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
     for e in expected_partitions():
-        m = partition_dir(e["dataset"], e["metric"], e["model"], e["fold"], e["seed"])
+        m = partition_dir(e["dataset"], e["metric"], e["model"], e["fold"], e["seed"], e["variant"])
         p = m / "manifest.json"
         if not p.exists():
             continue
         man = json.loads(p.read_text())
         info, chosen = man.get("info", {}), man.get("chosen", {})
-        r: dict[str, Any] = {k: e[k] for k in ("dataset", "metric", "model", "fold", "seed")}
+        r: dict[str, Any] = {
+            k: e[k] for k in ("dataset", "metric", "model", "variant", "fold", "seed")
+        }
         if "alpha" in chosen:
             r["choice"] = f"alpha={chosen['alpha']:g}"
         elif "num_leaves" in chosen:
