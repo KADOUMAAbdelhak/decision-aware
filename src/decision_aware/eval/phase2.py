@@ -17,10 +17,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from decision_aware.eval.cache import cached, input_key, write_output
 from decision_aware.eval.metrics import summarise_partition
 from decision_aware.eval.stats import block_length, dm_hln, holm, mcs
 from decision_aware.models.completeness import check_store
-from decision_aware.models.store import partition_dir
+from decision_aware.models.store import V10, forecasts_root, partition_dir
 from decision_aware.settings import DOCS_FIGURES, data_paths
 
 CLASSICAL = ["persistence", "snaive", "ets", "arima"]
@@ -34,34 +35,31 @@ def eval_dir() -> Path:
     return d
 
 
-def evaluate_store(force: bool = False) -> dict[str, pd.DataFrame]:
-    """Per-partition metrics for every complete partition (cached per partition by its
-    config hash)."""
+def evaluate_store(
+    force: bool = False, variants: tuple[str, ...] = (V10,), prefix: str = "phase2"
+) -> dict[str, pd.DataFrame]:
+    """Per-partition metrics for every complete partition of the given variants. Cached per
+    partition on the SHA-256 of its forecast file (C11); outputs carry content-hash manifests."""
     cache = eval_dir() / "partitions"
-    cache.mkdir(exist_ok=True)
-    st = check_store()
+    st = check_store(variants=variants)
     parts: dict[str, list[pd.DataFrame]] = {"nodes": [], "coherence": [], "origin_loss": []}
+    inputs: dict[str, str] = {}
     for r in st[st.ok].itertuples():
         d = partition_dir(r.dataset, r.metric, r.model, r.fold, r.seed, r.variant)
-        man = json.loads((d / "manifest.json").read_text())
-        # config hash + finish time: a forced re-run (e.g. D-028) invalidates the cache
-        h = f"{man['config_hash']}:{man.get('finished_utc', '')}"
-        stem = f"{r.dataset}__{r.metric}__{r.model}__{r.fold}__{r.seed}"
-        paths = {k: cache / f"{stem}__{k}.parquet" for k in parts}
-        stamp = cache / f"{stem}.hash"
-        if force or not (
-            stamp.exists() and stamp.read_text() == h and all(p.exists() for p in paths.values())
-        ):
-            df = pd.read_parquet(d / "part.parquet")
-            res = summarise_partition(r.dataset, r.metric, r.model, r.fold, r.seed, df)
-            for k, p in paths.items():
-                res[k].to_parquet(p)
-            stamp.write_text(h)
-        for k, p in paths.items():
-            parts[k].append(pd.read_parquet(p))
+        part = d / "part.parquet"
+        stem = cache / f"{r.dataset}__{r.metric}__{r.model}__{r.variant}__{r.fold}__{r.seed}"
+
+        def compute(r=r, part=part) -> dict[str, pd.DataFrame]:
+            df = pd.read_parquet(part)
+            return summarise_partition(r.dataset, r.metric, r.model, r.fold, r.seed, df)
+
+        res, _ = cached(stem, [part], compute, list(parts), force=force)
+        for k in parts:
+            parts[k].append(res[k].assign(variant=r.variant))
+        inputs[str(part.relative_to(forecasts_root()))] = input_key([part])
     out = {k: pd.concat(v, ignore_index=True) for k, v in parts.items() if v}
     for k, v in out.items():
-        v.to_parquet(eval_dir() / f"phase2_{k}.parquet")
+        write_output(v, eval_dir() / f"{prefix}_{k}.parquet", inputs)
     return out
 
 
@@ -209,8 +207,14 @@ def run(force: bool = False) -> dict[str, Any]:
     max_lead = {ds: max(s["leads_steps"].values()) for ds, s in sp.items()}
     t = model_table(nodes)
     dm, mc = statistics(nodes, ol, max_lead)
+    src = {
+        f"phase2_{k}.parquet": json.loads((eval_dir() / f"phase2_{k}.manifest.json").read_text())[
+            "sha256"
+        ]
+        for k in ("nodes", "origin_loss")
+    }
     for k, v in (("mase_table", t), ("dm", dm), ("mcs", mc)):
-        v.to_parquet(eval_dir() / f"phase2_{k}.parquet")
+        write_output(v, eval_dir() / f"phase2_{k}.parquet", src)
     figs = {
         (ds, m): figure(t, ds, m)
         for ds, m in t[["dataset", "metric"]].drop_duplicates().itertuples(index=False)
