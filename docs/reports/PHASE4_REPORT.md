@@ -389,6 +389,6 @@ In the other 11 scenarios 1.0–2.8 % of routes change by more than 5 %. **No he
   | `e7bf2de` | D-036 correction and figures |
   | This report | — |
 
-- **CI:** GitHub Actions on the pushed report commit — see the run for that commit (it is not referenced by hash here because the hash changes when this line is written).
+- **CI:** GitHub Actions run 47719171324 on report commit `53451cc`: **success**.
 
 Phase 4 stops here. Phase 5 (selector) has not been started.
