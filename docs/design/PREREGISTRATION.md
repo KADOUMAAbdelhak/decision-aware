@@ -2,16 +2,149 @@
 
 | | |
 |---|---|
-| Version | **1.1 (amendment, frozen)** — git tag `prereg-v1.1`. v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelog below. |
+| Version | **1.2 (amendment, frozen)** — git tag `prereg-v1.2`. v1.1 is git tag `prereg-v1.1`, v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelogs below. |
 | Author | Abdelhak Kadouma, University of Vaasa |
 | Drafted | 2026-12-03 (v0.9 before any data-derived quantity; v1.0 after the Phase 1 review, **before any forecasting model was fitted**) |
-| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). |
+| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). v1.2 (2026-12-06): Phase 3 review decisions and the complete Phase 4 decision-layer protocol, before any decision quantity was computed (D-034…). |
 
 Thesis alignment: RQ1/WP1 (forecasting runtime resource parameters), WP2 (consistency of
 predictive profile fields across levels), RQ3/WP5 (operational value of dynamic versus static
 profiles, *in simulation*). Thesis RQ2 (incremental retraining) is out of scope.
 
 ---
+
+## Amendment v1.2 — changelog (2026-12-06)
+
+**Status.** Written after the Phase 3 review and **before any decision-layer quantity was
+computed** (no margin, reservation or cost has been evaluated on any split). Items E1–E4 answer
+the Phase 3 open questions; E5–E14 complete §8 (decision layer) and §11 for Phase 4. Logged as
+D-034 onward. Sections of v1.1 that a change touches are marked "(v1.2: En)".
+
+### E1. ERM — unchanged
+The pre-registered unregularised closed form is kept; no regularised ERM is added (that would be
+a new method chosen after test results). Its out-of-sample failure (overfitting with nearly
+collinear regressors; worse than independent on cross-fitted validation and on test) is a
+finding. ERM stays in the route set; the validation-only selector (Phase 5) may reject it.
+
+### E2. D1 CPU cluster gain — exploratory incoherence analysis
+Not framed as "reconciliation repairs a constructed hierarchy": the D2 hierarchy is also
+constructed and shows no gain. Candidate explanation: the size of the base-forecast incoherence
+on validation. Tested as an **exploratory** analysis (Phase 4 report C4.6), in no Holm family:
+across all dataset × metric × level × base model × lead cells (parent levels), Spearman ρ
+between the validation incoherence of the independent forecasts — mean |ŷ_parent − Σ ŷ_children|
+over parents and origins of the level divided by the mean |y_parent| — and the Phase 3 test rel
+(%) of BU and of MinT-shrink at that level; scatter coloured by dataset. Measured / constructed
+stays a descriptive label.
+
+### E3. BU ≈ MinT-shrink — all routes kept
+Every pre-registered route is kept. That summation of bottom forecasts captures essentially all
+of the projection gain where any gain exists is reported as a finding.
+
+### E4. Reduced PatchTST on D1 — limitation
+Kept and reported as a limitation; the bias is conservative (PatchTST still enters the D1 memory
+MCS at leads 7–43).
+
+### E5. Reservations and margin rules (completes §8)
+Route = (base model, reconciliation method incl. independent, margin policy). Reservation at
+node i, origin t, lead h: R = ŷ + m, ŷ the route's point forecast (reconciled or independent).
+Residuals e = y − ŷ. Quantiles: linear interpolation (Hyndman–Fan type 7, `numpy` default).
+* **SLA rule** (pre-registered; primary family): m = q_{1−τ}(e), τ ∈ {1 %, 5 %}, per node,
+  route and lead.
+* **Cost-matched rule** (new in v1.2; secondary family): m = q_{r/(1+r)}(e), the newsvendor
+  service level for r = c_under/c_over: r = 1, 5, 10, 20 → 0.5, 0.8333, 0.9091, 0.9524.
+* Neural seeds: margins, reservations and costs are computed per seed; a route's metric is the
+  mean over seeds of the per-seed metric (as C9).
+
+### E6. Margin policies (exact definitions)
+* **M-IND:** R_i = ŷ_i + m_i at every node. Reservations may be incoherent even when ŷ is.
+* **M-BU:** bottom R_b = ŷ_b + m_b; every parent R = Σ of its children's R (recursively on D2:
+  machine → domain → cluster).
+* **M-TD:** the top node keeps its own margin m_top; each parent's (allocated) margin a_p is
+  allocated to its children in proportion to the children's own margins,
+  a_c = a_p · m_c / Σ_siblings m; if Σ_siblings m ≤ 0, in proportion to the children's
+  outer-train mean levels (the td_hist means); recursively from the top. Bottom R_b = ŷ_b + a_b.
+* **Construction for M-BU and M-TD (author decision 2026-12-06, D-034):** reservations are built
+  **from the bottom nodes**: R = S·R_bottom. For a coherent route this equals ŷ + a at every
+  node exactly (M-TD: R_top = ŷ_top + m_top). For the independent route, the parent point part
+  is therefore the bottom-up sum; M-BU and M-TD are coherent for every route, and F-DEC1 includes
+  the independent route.
+* **No clipping** of reservations at 0 or at capacity (clipping breaks coherence). Reported:
+  count of negative reservations; share of reservations above physical capacity where capacity
+  is known — D1 CPU: machine core counts (36, 48, 36, 36, 20, 36, 24; cluster 236); D2 CPU:
+  96 cores per machine; D2 memory: 100 normalised units per machine; domain/cluster capacity =
+  Σ of their machines. D1 memory and disk (bytes) have no documented capacity: not reported.
+
+### E7. Margin calibration data (no in-sample optimism on the evaluated split)
+Calibration origins exclude the C8 embargo [c, c + H) for every route.
+* **Test evaluation:** margins from the route's validation residuals on V1 ∪ V2 — cross-fitted
+  for reconciled routes (Phase 3 V1/V2 outputs), raw base residuals for the independent route.
+* **Validation evaluation** (selector input, Phase 5): to evaluate on V2, the reconciler is
+  fitted on V1, the margins are quantiles of V1 residuals of that same V1-fitted reconciler,
+  and both are applied to V2; to evaluate on V1, swap V1 and V2. Methods without fitted
+  parameters (independent, BU, TD, MO, OLS, WLS-struct) use their own residuals on the
+  calibration half. Stated limitation: reusing V1 for both reconciliation and margins is
+  slightly optimistic about the margins; the evaluated half is never used for either.
+* **Static-profile baselines** (thesis RQ3): fixed R per node, constant over origins and leads,
+  = outer-train p95 or p99 of y (joint-observed train points). Independent variant: every node
+  its own quantile. Coherent variant: bottom nodes their own quantile, parents = Σ children.
+  Evaluated on the same origin and target sets as the dynamic routes at every lead and split.
+
+### E8. Cost scenarios and primary scenario
+c_over = 1, c_under = r ∈ {1, 5, 10, 20}; per-origin cost = max(R − y, 0) + r·max(y − R, 0).
+Scenario = (margin rule and level, r): SLA τ ∈ {1 %, 5 %} × r ∈ {1, 5, 10, 20} (8) and
+cost-matched at each r (4): **12 scenarios**. **Primary scenario: SLA rule, τ = 5 %, r = 10.**
+All others are robustness checks. A headline claim must hold in the same direction in ≥ 75 %
+of the 12 scenarios (≥ 9); the report states it whenever it does not.
+
+### E9. Normalisation (completes §8)
+Reactive reference = persistence + independent + M-IND under the same margin rule and level, in
+the same scenario, lead, split, fold and evaluated origin set. Per node: normalised cost = route
+cost / reactive cost (each the mean over the evaluated origins); per-origin normalised cost =
+cost_{i,o} / mean_o(reactive cost_i). Average within each level over nodes, then equal weight
+across levels. Zero-scale nodes (D-027) and nodes with zero reactive cost are excluded from
+normalised averages but stay in every sum (M-BU / M-TD parents, absolute costs).
+
+### E10. Decision metrics
+Per dataset × metric × level × lead × route × scenario, on validation and test: normalised and
+absolute cost; violation rate P(y > R) against the target (τ, or 1 − r/(1+r)); mean
+over-provisioning max(R − y, 0), absolute and relative to the mean level of the node; reservation
+conflict |R_parent − Σ R_children| per parent, absolute and relative to |R_parent|; pooling gap
+at each parent = (R^{M-BU} − R^{M-TD}) / mean level of the parent.
+
+### E11. Pre-declared Holm families for Phase 4 (completes §2 B2/B3 and §11)
+DM-HLN on per-origin normalised cost differentials (mean over the nodes of a level), per lead
+and level, test origins of all folds pooled in time order, seeds averaged per origin; block
+length by the §11 rule on validation cost differentials.
+* **F-DEC1:** M-BU vs M-IND and M-TD vs M-IND, same base model and method; one family per base
+  model × dataset × metric × level × lead (over methods × 2 policies).
+* **F-DEC2 (thesis RQ3):** for each base model, its best-validation-MASE route — the method
+  (independent included) with the lowest validation MASE (cross-fitted, equal level weights) per
+  dataset × metric × lead — with M-TD and with M-BU, vs static p95 and p99, each in its coherent
+  and independent variant (8 comparisons per base model); one family per dataset × metric ×
+  level × lead (over base models × comparisons).
+* **F-DEC3:** reconciled route (MinT-shrink, BU) vs independent, same base model, margin policy
+  M-IND; one family per dataset × metric × level × lead (over base models × 2 methods).
+* **MCS (10 %)** over all routes (base model × method × policy) and the static baselines, on
+  normalised cost, per dataset × metric × level × lead, in the primary scenario.
+* Relative effects: moving-block bootstrap CIs; 5 % practical-relevance threshold (§11).
+
+### E12. Accuracy–decision agreement (RQ-B, descriptive)
+Per dataset × metric × level × lead × scenario and per margin policy: Kendall τ-b between the
+ranking of the (base model × method) routes by test MASE and by test normalised cost, with a
+moving-block bootstrap CI over test origins. Also: how often the best-MASE (model, method) route
+differs from the best-cost route (model, method, policy).
+
+### E13. Runs, sensitivity and storage
+Primary base-forecast set (C5): all scenarios, validation halves and test. v1.0 sensitivity set:
+primary scenario only. Robustness: full scenario grid, fold-wise, seeds, D2 hour-181 exclusion,
+v1.0 set. Stored: aggregates for every cell; per-origin level-mean cost series only where needed
+(F-DEC1–3 and the MCS on test; validation, all routes, primary and each cost-matched scenario
+for the Phase 5 selector). Storage budget ≤ 100 GB; runtime gate 10 h (B3), above either →
+stop and ask.
+
+### E14. Phase 4 caching
+Decision outputs are keyed on the content hashes of every input (base partition, reconciliation
+partition outputs) and the decision-code version (C11).
 
 ## Amendment v1.1 — changelog (2026-12-05)
 
@@ -330,7 +463,7 @@ Methods, applied to every metric and dataset and to every base model:
 
 All matrices use validation residuals of the same model, fold and lead (v1.1: cross-fitted on validation, C8).
 
-## 8. Decision layer (Phase 4)
+## 8. Decision layer (Phase 4) (v1.2: E5–E14)
 
 * Reservation R = point forecast + margin; margin = validation-residual quantile at the target
   under-provisioning rate τ ∈ {1 %, 5 %}, per node, route and lead.
