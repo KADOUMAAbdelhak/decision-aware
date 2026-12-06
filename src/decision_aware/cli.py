@@ -406,3 +406,60 @@ def decision_bench() -> None:
     tab, hours, gb = project(meas)
     console.print(write_report(meas, tab, hours, gb))
     console.print(f"projected {hours:.2f} h, {gb:.1f} GB")
+
+
+@decision_app.command("run")
+def decision_run(
+    dataset: str = typer.Option("all"),
+    metric: str = typer.Option("all"),
+    model: str = typer.Option("all"),
+    force: bool = Force,
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """C1: decision layer for every expected base partition and the static profiles
+    (resumable; content-hash keyed)."""
+    import time
+
+    from decision_aware.decision import runner as dr
+    from decision_aware.eval.phase4 import inventory
+
+    inv = inventory()
+    for k, v in (("dataset", dataset), ("metric", metric), ("model", model)):
+        if v != "all":
+            inv = inv[inv[k] == v]
+    for _, e in inv.iterrows():
+        t0 = time.time()
+        if e.model == "static":
+            r = dr.run_static(e.dataset, e.metric, int(e.fold), force, allow_dirty)
+        else:
+            r = dr.run_partition(e.dataset, e.metric, e.model, e.variant, int(e.fold),
+                                 int(e.seed), force, allow_dirty)  # fmt: skip
+        tag = "cached" if r.get("skipped") else f"{time.time() - t0:.0f}s"
+        console.print(f"{e.dataset}/{e.metric}/{e.model}/{e.variant} f{e.fold} s{e.seed}: {tag}")
+
+
+@decision_app.command("check")
+def decision_check() -> None:
+    """C1 completeness: expected vs present decision partitions, commit and coherence."""
+    from decision_aware.eval.phase4 import inventory
+
+    inv = inventory()
+    ok = inv.present
+    console.print(f"{int(ok.sum())}/{len(inv)} decision partitions present")
+    commits = inv[ok].git_commit.value_counts().to_dict()
+    dirty = int(inv[ok].git_dirty.fillna(False).sum())
+    worst = inv[ok].max_res_incoh.max()
+    console.print(f"commits: {commits}; dirty: {dirty}; max coherent-reservation incoherence "
+                  f"{worst:.2e}")  # fmt: skip
+    if not ok.all():
+        console.print(inv[~ok][["dataset", "metric", "model", "variant", "fold", "seed"]])
+        raise typer.Exit(1)
+
+
+@decision_app.command("eval")
+def decision_eval() -> None:
+    """C2-C4: decision metrics, F-DEC1-3, MCS, agreement, analyses and figures."""
+    from decision_aware.eval.phase4 import run
+
+    outs = run()
+    console.print(f"figures: {outs['figures']}")
