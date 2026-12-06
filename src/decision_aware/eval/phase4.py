@@ -8,6 +8,8 @@ outputs written by ``decision.runner``.
 * Statistics: F-DEC1–3 (DM-HLN + Holm + moving-block bootstrap CIs) and the MCS (10 %) over
   all routes and the static profiles, on per-origin normalised cost, primary scenario.
 * Analyses C4.1–C4.9 and figures.
+* D-036 sensitivity: M-TD under the registered allocation rule (store
+  ``artifacts/decision_td_registered``) vs the amended positive-part rule, test split.
 """
 
 from __future__ import annotations
@@ -582,6 +584,28 @@ def incoherence_figure(ig: pd.DataFrame) -> str:
 # ------------------------------------------------------------------------------------ run
 
 
+TD_REGISTERED = "decision_td_registered"
+
+
+def td_sensitivity(inv: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
+    """D-036: route-level M-TD normalised cost and violation rate (test split, all scenarios)
+    under the registered allocation rule vs the amended rule; empty if the store is absent."""
+    art = data_paths().artifacts
+    root = art / TD_REGISTERED
+    if not root.exists():
+        return pd.DataFrame()
+    parts = []
+    for _, r in inv[inv.model != "static"].iterrows():
+        rr = r.copy()
+        rr["dir"] = str(root / Path(r["dir"]).relative_to(art / "decision"))
+        lt = level_table(rr)
+        parts.append(lt[(lt.policy == "m_td") & (lt.split == "test")])
+    old = route_table(tag_sets(pd.concat(parts, ignore_index=True), inv))
+    new = t[(t.policy == "m_td") & (t.split == "test")]
+    cols = ["cost_norm", "viol"]
+    return new[[*KEY, *cols]].merge(old[[*KEY, *cols]], on=KEY, suffixes=("", "_registered"))
+
+
 def run() -> dict[str, Any]:
     inv = inventory()
     miss = inv[~inv.present]
@@ -621,10 +645,18 @@ def run() -> dict[str, Any]:
     outs["incoherence_gain"] = incoherence_gain()
     outs["directions"], outs["direction_summary"] = scenario_directions(t, outs["dm"])
     outs["best_dynamic"] = best_dynamic(t)
+    outs["td_sensitivity"] = td_sensitivity(inv, t)
     outs["inventory"] = inv.drop(columns=["dir"])
     src = {Path(d).relative_to(data_paths().artifacts).as_posix(): json.loads(
         (Path(d) / "manifest.json").read_text())["outputs_sha256"]["nodes.parquet"]
         for d in inv["dir"]}  # fmt: skip
+    reg = data_paths().artifacts / TD_REGISTERED
+    for d in inv.loc[inv.model != "static", "dir"]:
+        rd = reg / Path(d).relative_to(data_paths().artifacts / "decision")
+        if (rd / "manifest.json").exists():
+            src[rd.relative_to(data_paths().artifacts).as_posix()] = json.loads(
+                (rd / "manifest.json").read_text()
+            )["outputs_sha256"]["nodes.parquet"]
     for k, v in outs.items():
         write_output(v, e / f"phase4_{k}.parquet", src)
     outs["figures"] = [*figures(t), incoherence_figure(outs["incoherence_gain"])]

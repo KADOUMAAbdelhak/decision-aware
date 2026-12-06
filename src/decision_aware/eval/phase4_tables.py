@@ -16,6 +16,7 @@ import pandas as pd
 from scipy import stats as st
 
 from decision_aware.decision import core
+from decision_aware.eval.phase3 import PRACTICAL
 from decision_aware.settings import DOCS_REPORTS
 
 PRIMARY = core.PRIMARY
@@ -512,8 +513,44 @@ def sections(d: Path) -> list[tuple[str, Callable[[], str]]]:
             ]
         ).to_markdown(index=False)
 
+    def t20() -> str:
+        x = _load(d, "td_sensitivity")
+        if x.empty:
+            return "_registered-rule store absent_"
+        x = x[x.set == "primary"]
+        x["ratio"] = x.cost_norm_registered / x.cost_norm
+        prim = x[x.scenario == PRIMARY]
+        a = prim.groupby(["dataset", "metric", "level"], observed=True).agg(
+            amended=("cost_norm", "median"),
+            registered=("cost_norm_registered", "median"),
+            ratio_median=("ratio", "median"),
+            ratio_max=("ratio", "max"),
+            viol_amended=("viol", "mean"),
+            viol_registered=("viol_registered", "mean"),
+        )
+        b = x.groupby("scenario", observed=True).agg(
+            ratio_median=("ratio", "median"),
+            ratio_p99=("ratio", lambda v: v.quantile(0.99)),
+            ratio_max=("ratio", "max"),
+            routes_changed_5pct=("ratio", lambda v: 100 * ((v - 1).abs() > PRACTICAL).mean()),
+        )
+        return (
+            "Primary scenario, median over model × method × lead routes of M-TD normalised "
+            "cost (registered / amended ratio):\n\n"
+            + _md(a.reset_index())
+            + "\n\nAll 12 scenarios (ratio of registered to amended M-TD normalised cost; "
+            "share of routes changed by more than 5 %):\n\n" + _md(b.reset_index(), ".3g")
+        )
+
     out.append(
         ("T19. Completeness, coherence of M-BU / M-TD / coherent static reservations, runtime", t19)
+    )
+    out.append(
+        (
+            "T20 (D-036). M-TD sensitivity: registered allocation rule (shares m_c / Σ m_c) "
+            "vs amended positive-part rule",
+            t20,
+        )
     )
     return out
 
