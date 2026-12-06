@@ -463,3 +463,12 @@ def decision_eval() -> None:
 
     outs = run()
     console.print(f"figures: {outs['figures']}")
+
+
+@decision_app.command("tables")
+def decision_tables() -> None:
+    """C5: write PHASE4_TABLES.md from the Phase 4 evaluation outputs."""
+    from decision_aware.eval.phase3 import eval_dir
+    from decision_aware.eval.phase4_tables import write
+
+    console.print(write(eval_dir()))
