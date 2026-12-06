@@ -394,7 +394,7 @@ Spearman ρ between the base model's independent MASE and rel, across base model
 
 **CI**
 - GitHub Actions has been red since `d8a78ab`: `test_amend.py` built partition paths through `DA_DATA_ROOT`, which runners do not set.
-- Fixed in `5f6104b` (monkeypatched store root). The result of the push is recorded in the commit that adds this report.
+- Fixed in `5f6104b` (monkeypatched store root). CI passes on `1707f55` (ubuntu + macOS), the commit that added this report.
 
 **Evaluation outputs** (`$DA_DATA_ROOT/artifacts/eval/`)
 - Files: `phase3_route_table`, `phase3_rel`, `phase3_dm`, `phase3_mcs`, `phase3_bu_share`, `phase3_lead_rank`, `phase3_lead_tau`, `phase3_interaction`, `phase3_fold_table`, `phase3_hour181`, `phase3_coherence`, `phase3_ridge_closeness`, `phase3_blocks`, `phase3_inventory`.
