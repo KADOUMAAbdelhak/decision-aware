@@ -376,6 +376,15 @@ def reconcile_eval() -> None:
     console.print(f"figures: {out['figures']}")
 
 
+@reconcile_app.command("tables")
+def reconcile_tables() -> None:
+    """C5: write PHASE3_TABLES.md from the Phase 3 evaluation outputs."""
+    from decision_aware.eval.phase3_tables import write
+
+    write()
+    console.print("wrote PHASE3_TABLES.md")
+
+
 @app.command("eval")
 def eval_phase2(force: bool = Force) -> None:
     """Phase 2 evaluation of independent base forecasts (metrics, DM, MCS, figures)."""

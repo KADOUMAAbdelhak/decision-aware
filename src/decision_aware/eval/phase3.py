@@ -345,9 +345,12 @@ def rel_figures(rel: pd.DataFrame) -> list[str]:
     sel = rel[(rel.split == "test") & (rel.set == "primary") & (rel.method != "independent")]
     names = []
     DOCS_FIGURES.mkdir(parents=True, exist_ok=True)
+    meths = sorted(sel.method.unique())
+    cmap = plt.get_cmap("tab20")
+    style = {m: (cmap(i % 20), "-" if i < 10 else "--") for i, m in enumerate(meths)}
     for (ds, m), g in sel.groupby(["dataset", "metric"], observed=True):
         levels = sorted(g.level.unique(), key=lambda x: LEVEL_ORDER.get(x, 9))
-        fig, axes = plt.subplots(1, len(levels), figsize=(4.4 * len(levels), 3.4), dpi=90,
+        fig, axes = plt.subplots(1, len(levels), figsize=(4.4 * len(levels) + 1.4, 3.4), dpi=90,
                                  sharey=True)  # fmt: skip
         axes = np.atleast_1d(axes)
         for ax, lvl in zip(axes, levels, strict=True):
@@ -360,20 +363,24 @@ def rel_figures(rel: pd.DataFrame) -> list[str]:
             )
             for meth, gg in q.groupby("method", observed=True):
                 gg = gg.sort_values("lead")
-                (ln,) = ax.plot(gg.lead, 100 * gg[0.5], marker="o", ms=3, lw=1, label=meth)
-                ax.fill_between(gg.lead, 100 * gg[0.25], 100 * gg[0.75], alpha=0.08,
-                                color=ln.get_color())  # fmt: skip
+                col, ls = style[meth]
+                ax.plot(gg.lead, 100 * gg[0.5], marker="o", ms=3, lw=1, ls=ls, color=col,
+                        label=meth)  # fmt: skip
+                ax.fill_between(gg.lead, 100 * gg[0.25], 100 * gg[0.75], alpha=0.06,
+                                color=col)  # fmt: skip
             ax.axhline(0, color="k", lw=0.6)
             for y in (-5, 5):
                 ax.axhline(y, color="grey", lw=0.5, ls=":")
             ax.set_xscale("log")
+            ax.set_yscale("symlog", linthresh=5)  # linear inside ±5 %, log beyond
             ax.set_title(lvl, fontsize=9)
             ax.set_xlabel("lead (steps)")
-        axes[0].set_ylabel("test MASE change vs independent (%)")
-        axes[-1].legend(fontsize=5.5, ncol=2, loc="best")
+        axes[0].set_ylabel("test MASE change vs independent (%, symlog)")
+        hs, ls_ = axes[0].get_legend_handles_labels()
+        fig.legend(hs, ls_, fontsize=6.5, loc="center right", frameon=False)
         fig.suptitle(f"{ds} · {m} — median over base models (band: IQR); ±5 % dotted",
                      fontsize=9)  # fmt: skip
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, 0, 0.87, 1))
         p = DOCS_FIGURES / f"phase3_rel_{ds}_{m}.png"
         fig.savefig(p)
         plt.close(fig)

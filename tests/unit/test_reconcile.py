@@ -193,6 +193,29 @@ def test_erm_closed_form_reproduces_least_squares() -> None:
     np.testing.assert_allclose(r.P, h.S @ G, rtol=1e-6, atol=1e-8)
 
 
+def test_erm_coherent_when_ill_conditioned() -> None:
+    """D-033: nearly coherent base forecasts make the ERM regressors nearly collinear, so G
+    has huge cancelling coefficients (~1e9 here); computing each row of ŷ Pᵀ separately then
+    breaks coherence (~6e-7, as on D2 mem DLinear). Applying via the bottoms must meet B3."""
+    h = hier3()
+    Y, _ = data(h, T=300)
+    rng = np.random.default_rng(3)
+
+    def near_coherent():
+        b = Y[:, h.n_agg :] + rng.normal(size=(300, h.m))
+        return b @ h.S.T + 1e-10 * rng.normal(size=Y.shape)
+
+    r = fit("erm", h, Y, near_coherent())
+    X = near_coherent()
+    out = r.apply(X)
+    assert np.abs(r.P).max() > 1e8  # the ill-conditioned regime is actually exercised
+    for p, ch in h.children.items():
+        assert np.all(
+            np.abs(out[:, p] - out[:, ch].sum(1)) <= 1e-8 * np.maximum(1, np.abs(out[:, p]))
+        )
+    np.testing.assert_allclose(out, X @ r.P.T, rtol=1e-5, atol=1e-5 * np.abs(out).max())
+
+
 def test_mint_shrink_beats_independent_on_noisy_top_in_expectation() -> None:
     """Known noisy base forecasts at the top: MinT-shrink lowers top-level MSE on average
     over 200 simulations."""

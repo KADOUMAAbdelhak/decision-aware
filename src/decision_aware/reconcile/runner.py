@@ -40,12 +40,13 @@ from decision_aware.reconcile.methods import (
     METHODS,
     Hier,
     NotEstimableError,
+    apply_via_bottom,
     make,
     methods_for,
 )
 from decision_aware.settings import data_paths
 
-RECON_VERSION = "1.0"
+RECON_VERSION = "1.1"  # 1.1: ERM applied via bottoms (D-033)
 MIDDLE_LEVEL = "domain"
 
 
@@ -291,13 +292,17 @@ def load_reconciled(
     else:
         P = np.load(d / "proj.npz")
         fs = "full" if f"{tag}__V1" not in P else None
+
+        def ap(Y: np.ndarray, M: np.ndarray) -> np.ndarray:
+            return apply_via_bottom(Y, M, h.S) if method == "erm" else Y @ M.T
+
         if split == "test" or fs == "full":
-            F = base["yhat"] @ P[f"{tag}__full"].T
+            F = ap(base["yhat"], P[f"{tag}__full"])
         else:
             v1, v2, _ = halves(base["origin_idx"], H)
             F = np.full_like(base["yhat"], np.nan)
-            F[v2] = base["yhat"][v2] @ P[f"{tag}__V1"].T
-            F[v1] = base["yhat"][v1] @ P[f"{tag}__V2"].T
+            F[v2] = ap(base["yhat"][v2], P[f"{tag}__V1"])
+            F[v1] = ap(base["yhat"][v1], P[f"{tag}__V2"])
         Q = np.load(d / "qp.npz")
         for k in ("test",) if split == "test" else ("val_V1", "val_V2"):
             if f"{tag}__{k}__rows" in Q:

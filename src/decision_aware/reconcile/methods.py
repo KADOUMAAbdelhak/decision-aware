@@ -323,6 +323,19 @@ class ERM(Reconciler):
         )
         self.P = self.S @ np.asarray(G, dtype=np.float64)
 
+    def apply(self, yhat: np.ndarray) -> np.ndarray:
+        assert self.P is not None
+        return apply_via_bottom(yhat, self.P, self.S)
+
+
+def apply_via_bottom(yhat: np.ndarray, P: np.ndarray, S: np.ndarray) -> np.ndarray:
+    """ỹ = S (P_bottom ŷ): mathematically ŷ Pᵀ for any P = S G, but the aggregates are exact
+    sums of the reconciled bottoms. Used for ERM, whose unregularised G can have large,
+    nearly cancelling coefficients, so that computing every row of ŷ Pᵀ separately leaves
+    incoherence above the B3 tolerance (D-033)."""
+    m = S.shape[1]
+    return (np.asarray(yhat, dtype=np.float64) @ P[-m:].T) @ S.T
+
 
 class NonNegative(Reconciler):
     """argmin_b (ŷ − Sb)′W⁻¹(ŷ − Sb), b ≥ 0, per origin; base forecasts not clipped.
