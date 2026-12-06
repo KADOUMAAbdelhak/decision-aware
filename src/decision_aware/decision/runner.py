@@ -48,7 +48,7 @@ from decision_aware.reconcile.runner import (
 )
 from decision_aware.settings import data_paths
 
-DECISION_VERSION = "1.0"
+DECISION_VERSION = "1.1"  # 1.1: positive-part M-TD allocation (D-036)
 VAL_SCEN = ("sla5_r10", "cm_r1", "cm_r5", "cm_r10", "cm_r20")
 TEST_SCEN = ("sla5_r10",)
 

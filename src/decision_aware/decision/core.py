@@ -59,17 +59,26 @@ def quantile_margins(E: np.ndarray, qs: np.ndarray = QS) -> np.ndarray:
 
 
 def td_allocate(
-    m: np.ndarray, top: int, children: dict[int, list[int]], fallback: np.ndarray
+    m: np.ndarray,
+    top: int,
+    children: dict[int, list[int]],
+    fallback: np.ndarray,
+    registered: bool = False,
 ) -> np.ndarray:
-    """M-TD allocation (E6): the top node keeps its own margin; each parent's allocated margin
-    goes to its children in proportion to their own margins, or — when the children's own
-    margins sum to ≤ 0 — in proportion to ``fallback`` (outer-train mean levels). Recursive
-    from the top (``children`` is ordered top level first). m: (k, n) → allocated a: (k, n)."""
+    """M-TD allocation (E6 as amended by D-036): the top node keeps its own margin; each
+    parent's allocated margin goes to its children in proportion to the **positive parts** of
+    their own margins, max(m_c, 0), or — when every child margin is ≤ 0 — in proportion to
+    ``fallback`` (outer-train mean levels). Shares are therefore in [0, 1]. Recursive from the
+    top (``children`` is ordered top level first). m: (k, n) → allocated a: (k, n).
+
+    The registered rule (shares m_c / Σ m_c, fallback only when Σ m_c ≤ 0) is kept as
+    ``registered=True`` for the D-036 sensitivity analysis: with mixed-sign child margins
+    and a small positive sum its shares are unbounded."""
     m = np.asarray(m, dtype=np.float64)
     a = np.full_like(m, np.nan)
     a[:, top] = m[:, top]
     for p, ch in children.items():
-        mc = m[:, ch]
+        mc = m[:, ch] if registered else np.maximum(m[:, ch], 0.0)
         s = mc.sum(axis=1, keepdims=True)
         fb = np.asarray(fallback, dtype=np.float64)[ch]
         fb = fb / fb.sum() if fb.sum() > 0 else np.full(len(ch), 1 / len(ch))

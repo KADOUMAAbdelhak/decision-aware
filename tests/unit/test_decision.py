@@ -80,17 +80,30 @@ def test_td_children_sum_to_parent_margin() -> None:
         assert np.allclose(a[:, ch].sum(axis=1), a[:, p], rtol=0, atol=1e-12)
 
 
-def test_td_fallback_only_when_child_margins_sum_nonpositive() -> None:
-    # 2-level: top 0 with children 1, 2
+def test_td_positive_part_and_fallback() -> None:
+    # D-036: shares from max(m_c, 0); fallback only when every child margin is <= 0
     children = {0: [1, 2]}
     fb = np.array([0.0, 3.0, 1.0])
-    m = np.array([[4.0, -1.0, 3.0],  # sum 2 > 0: own margins (mixed sign allowed)
-                  [4.0, -2.0, 1.0],  # sum -1 <= 0: fallback 3:1
-                  [4.0, 0.0, 0.0]])  # sum 0: fallback  # fmt: skip
+    m = np.array([[4.0, -1.0, 3.0],  # positive parts 0, 3: all to child 2
+                  [4.0, -2.0, 1.0],  # positive parts 0, 1: all to child 2 (registered: fallback)
+                  [4.0, 0.0, 0.0],   # all <= 0: fallback 3:1
+                  [4.0, -1.0, -5.0],  # all <= 0: fallback 3:1
+                  [4.0, 1.0, 3.0]])  # all positive: 1:3  # fmt: skip
     a = core.td_allocate(m, 0, children, fb)
-    assert np.allclose(a[0, 1:], [4 * -1 / 2, 4 * 3 / 2])
-    assert np.allclose(a[1, 1:], [3.0, 1.0])
-    assert np.allclose(a[2, 1:], [3.0, 1.0])
+    assert np.allclose(a[:, 1:], [[0.0, 4.0], [0.0, 4.0], [3.0, 1.0], [3.0, 1.0], [1.0, 3.0]])
+    assert (a[:, 1:] >= 0).all()
+
+
+def test_td_registered_rule_is_unbounded_with_mixed_signs() -> None:
+    # the registered rule (kept for the D-036 sensitivity analysis) explodes when mixed-sign
+    # child margins have a small positive sum; the amended rule stays within [0, parent]
+    children = {0: [1, 2]}
+    m = np.array([[1.0, -1.0, 1.0 + 1e-9]])
+    reg = core.td_allocate(m, 0, children, np.ones(3), registered=True)
+    assert np.abs(reg[0, 1:]).max() > 1e8
+    assert np.allclose(reg[0, 1:].sum(), 1.0, atol=1e-6)
+    new = core.td_allocate(m, 0, children, np.ones(3))
+    assert np.allclose(new[0, 1:], [0.0, 1.0])
 
 
 def test_td_recursive_three_levels_by_hand() -> None:
