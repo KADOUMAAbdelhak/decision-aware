@@ -58,6 +58,8 @@ def collect() -> pd.DataFrame:
             r["extra"] = "best_iter " + ", ".join(f"h{h}:{v}" for h, v in info["best_iter"].items())
         elif "train" in info:
             tr = info["train"].get(str(chosen.get("input_size")), {})
+            r["steps_run"], r["best_step"] = tr.get("steps_run"), tr.get("best_step")
+            r["max_steps"] = tr.get("max_steps")
             r["extra"] = (
                 f"best step {tr.get('best_step')}/{tr.get('steps_run')}, "
                 f"{man.get('device')}{' (MPS→CPU fallback)' if tr.get('mps_fallback') else ''}"
@@ -74,6 +76,56 @@ def _md(df: pd.DataFrame) -> str:
     out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     out += ["| " + " | ".join(str(v) for v in r) + " |" for r in df.itertuples(index=False)]
     return "\n".join(out)
+
+
+def v11_section(df: pd.DataFrame) -> list[str]:
+    """Amendment v1.1 outcomes (C1-C3): re-selected Ridge α on the extended grid, and
+    whether early stopping now triggers before the 6,000-step cap. Under the v1.1 rules each
+    rule is applied once; cells still at the edge / cap are kept and reported."""
+    v = df[df["variant"] == "prereg_v1.1"]
+    if v.empty:
+        return []
+    out = ["## Amendment v1.1 reruns", ""]
+    r = v[v["model"] == "ridge"].copy()
+    if len(r):
+        r["alpha"] = r["choice"].str.removeprefix("alpha=").astype(float)
+        g = (
+            r.groupby(["dataset", "metric"])
+            .agg(runs=("alpha", "size"), share_at_1e6=("alpha", lambda a: (a >= 1e6).mean()),
+                 choices=("alpha", lambda a: ", ".join(
+                     f"{k:g}×{n}" for k, n in a.value_counts().sort_index().items())))
+            .reset_index()
+        )  # fmt: skip
+        g["still_at_edge"] = g["share_at_1e6"] >= 0.5
+        out += [
+            "Ridge, extended grid (…, 1000, 1e4, 1e5, 1e6). Still at the new upper edge in",
+            "≥ 50 % of runs → kept and reported (no second extension).",
+            "",
+            _md(g.round(2)),
+            "",
+        ]
+    n = v[v["steps_run"].notna()].copy() if "steps_run" in v else v.iloc[0:0]
+    if len(n):
+        n["no_early_stop"] = n["steps_run"] >= n["max_steps"]
+        n["best_at_cap"] = n["best_step"] >= n["max_steps"]
+        g = (
+            n.groupby(["model", "dataset", "metric"])
+            .agg(runs=("no_early_stop", "size"), cap=("max_steps", "max"),
+                 share_no_early_stop=("no_early_stop", "mean"),
+                 share_best_at_cap=("best_at_cap", "mean"),
+                 median_steps=("steps_run", "median"), median_best=("best_step", "median"))
+            .reset_index()
+        )  # fmt: skip
+        g["still_at_cap"] = g["share_no_early_stop"] >= 0.5
+        out += [
+            "Neural models, cap 6,000 steps (same patience and seeds). Shares refer to the",
+            "validation-selected input size. Still at the cap in ≥ 50 % of runs → kept and",
+            "reported (no second increase).",
+            "",
+            _md(g.round(2)),
+            "",
+        ]
+    return out
 
 
 def write_report() -> str:
@@ -99,18 +151,23 @@ def write_report() -> str:
     tuned = df[df["choice"].str.contains("=", regex=False)]
     if len(tuned):
         freq = (
-            tuned.groupby(["dataset", "metric", "model", "choice"]).size().rename("n").reset_index()
+            tuned.groupby(["dataset", "metric", "model", "variant", "choice"])
+            .size()
+            .rename("n")
+            .reset_index()
         )
         lines.append(_md(freq))
-    edge = df[(df["model"] == "ridge") & (df["choice"] == "alpha=1000")]
-    n_r = int((df["model"] == "ridge").sum())
+    v10 = df[df["variant"] == "prereg_v1.0"]
+    edge = v10[(v10["model"] == "ridge") & (v10["choice"] == "alpha=1000")]
+    n_r = int((v10["model"] == "ridge").sum())
     lines += [
         "",
-        f"Ridge chose the upper grid edge α = 1000 in {len(edge)} of {n_r} partitions.",
+        f"v1.0: Ridge chose the upper grid edge α = 1000 in {len(edge)} of {n_r} partitions.",
         "",
+        *v11_section(df),
         "## All partitions",
         "",
-        _md(df),
+        _md(df.drop(columns=["steps_run", "best_step", "max_steps"], errors="ignore")),
         "",
     ]
     text = "\n".join(lines)
