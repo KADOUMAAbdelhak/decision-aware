@@ -25,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import FuncFormatter, NullFormatter
 from scipy import stats as st
 
 from decision_aware.decision import core
@@ -546,6 +547,9 @@ def figures(t: pd.DataFrame) -> list[str]:
         ax.axvline(5, color="grey", lw=0.6, ls=":")
         ax.set_xscale("log")
         ax.set_yscale("log")
+        for axis in (ax.xaxis, ax.yaxis):  # plain labels on decades only (no overlap)
+            axis.set_minor_formatter(NullFormatter())
+            axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         ax.set_title(f"{ds} · {m}", fontsize=8)
         ax.set_xlabel("violation rate (%)")
     np.atleast_1d(axes)[0].set_ylabel("over-provisioning (% of level)")
