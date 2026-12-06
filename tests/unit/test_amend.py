@@ -8,7 +8,8 @@ import pytest
 from decision_aware.models import amend, registry, store
 
 
-def test_partition_dir_has_variant_level_and_rejects_unknown() -> None:
+def test_partition_dir_has_variant_level_and_rejects_unknown(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(store, "forecasts_root", lambda: tmp_path)  # no data root needed (CI)
     d = store.partition_dir("timetrack", "cpu", "ridge", 1, 0)
     assert d.parts[-3] == "variant=prereg_v1.0"
     assert store.partition_dir("timetrack", "cpu", "ridge", 1, 0, store.V11).parts[-3] == (
