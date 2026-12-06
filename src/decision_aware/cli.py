@@ -391,3 +391,18 @@ def eval_phase2(force: bool = Force) -> None:
     from decision_aware.eval.phase2 import run
 
     run(force)
+
+
+decision_app = typer.Typer(help="Phase 4 decision layer.")
+app.add_typer(decision_app, name="decision")
+
+
+@decision_app.command("bench")
+def decision_bench() -> None:
+    """B3: run every base model (seed 0) on D2 CPU fold 1 and D1 CPU fold 1; project."""
+    from decision_aware.decision.bench import bench, project, write_report
+
+    meas = bench([("alibaba2018", "cpu", 1), ("timetrack", "cpu", 1)])
+    tab, hours, gb = project(meas)
+    console.print(write_report(meas, tab, hours, gb))
+    console.print(f"projected {hours:.2f} h, {gb:.1f} GB")
