@@ -408,6 +408,17 @@ def decision_bench() -> None:
     console.print(f"projected {hours:.2f} h, {gb:.1f} GB")
 
 
+@decision_app.command("pcr-bench")
+def decision_pcr_bench() -> None:
+    """Phase 5 B3: PCR on every D2 CPU fold-1 partition and D1 CPU fold 1; project; gate."""
+    from decision_aware.decision.pcr_bench import bench, project, write_report
+
+    meas = bench()
+    tab, hours, gb = project(meas)
+    console.print(write_report(meas, tab, hours, gb))
+    console.print(f"projected {hours:.2f} h, {gb:.1f} GB")
+
+
 @decision_app.command("run")
 def decision_run(
     dataset: str = typer.Option("all"),
