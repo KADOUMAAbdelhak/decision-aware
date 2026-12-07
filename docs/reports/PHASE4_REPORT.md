@@ -151,7 +151,7 @@ All tables cited as **T*n*** are in [`PHASE4_TABLES.md`](PHASE4_TABLES.md), whic
   | D2 machines | **10–16 %** |
   | D1 machines | 5.5–8.3 % |
 
-- At the top node M-TD keeps the node's own margin, so it equals M-IND there by construction.
+- At the top node M-TD keeps the node's own margin, so for **coherent** routes it equals M-IND there by construction. *(Corrected 2026-12-07, PHASE4_CHECK2 / D-040: for the incoherent `independent` route the M-TD top reservation is Σ ŷ_bottom + m_top while M-IND's is ŷ_top + m_top, so the two differ at the top. Its margin m_top is calibrated on residuals of ŷ_top, not of Σ ŷ_bottom; see [`PHASE4_CHECK2.md`](PHASE4_CHECK2.md).)*
 
 **Against M-IND, M-TD is mixed.** F-DEC1:
 
@@ -293,7 +293,7 @@ Each headline contrast is the median over routes × leads per dataset × metric 
 | M-TD cheaper than M-BU at parents | **7/7** |
 | Best dynamic (M-TD/M-BU) cheaper than static p99 (coh, ind) | **24/24** level cells |
 | Best dynamic cheaper than static p95 (coh, ind) | **18/24**. Fails at D1 CPU (cluster and machine) and the D1 memory cluster: the same direction in only 8 of 12 scenarios (0.67). |
-| M-TD vs M-IND (non-top levels; equal at the top by construction) | **1/7.** Holds only at D1 CPU machines (0.75). Elsewhere the sign flips across scenarios. |
+| M-TD vs M-IND (non-top levels; equal at the top by construction for coherent routes only, see D-040) | **1/7.** Holds only at D1 CPU machines (0.75). Elsewhere the sign flips across scenarios. |
 | BU vs independent (M-IND) | **12/12** (tiny effects, median ≤ 1.4 %) |
 | MinT-shrink vs independent (M-IND) | **6/12** (sign unstable; effects ≤ 0.6 %) |
 
