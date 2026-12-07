@@ -40,19 +40,35 @@ def _pcr_one(row: pd.Series) -> pd.DataFrame:
     s = pd.read_parquet(d / "score.parquet")
     for c in ("method", "kind", "split", "scenario", "level"):
         s[c] = s[c].astype(str)
-    s = s.assign(policy=s.kind.map(KIND_POLICY), over_rel=np.nan).drop(columns=["kind"])
+    # test over-provisioning per level (Phase 4 convention: mean over nodes of Σover / Σ|y|)
+    n = pd.read_parquet(d / "nodes.parquet", columns=["lead", "method", "kind", "scenario",
+                                                      "level", "over", "absy"])  # fmt: skip
+    for c in ("method", "kind", "scenario", "level"):
+        n[c] = n[c].astype(str)
+    n["over_rel"] = np.where(n.absy > 0, n.over / n.absy.where(n.absy > 0, 1.0), np.nan)
+    ov = n.groupby(["lead", "method", "kind", "scenario", "level"], as_index=False).over_rel.mean()
+    s = s.merge(ov.assign(split="test"), on=["split", "lead", "method", "kind", "scenario",
+                                             "level"], how="left")  # fmt: skip
+    s = s.assign(policy=s.kind.map(KIND_POLICY)).drop(columns=["kind"])
     return s[["split", "lead", "method", "policy", "level", "scenario", *LVALS]].assign(
         dataset=row.dataset, metric=row.metric, model=row.model, variant=row.variant,
         fold=int(row.fold), seed=int(row.seed))  # fmt: skip
 
 
-def _seed_mean(parts: list[pd.DataFrame], inv: pd.DataFrame) -> pd.DataFrame:
+def _seed_mean(parts: list[pd.DataFrame], inv: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Seed mean per level and fold; also writes the per-seed level-equal test cost of the
+    primary scenario (seed sensitivity, F9) to ``phase5_{name}_seeds.parquet``."""
     from decision_aware.eval.phase4 import tag_sets
 
     lv = pd.concat(parts, ignore_index=True)
     for c in ("split", "method", "policy", "level", "scenario"):
         lv[c] = lv[c].astype(str)
     lv = tag_sets(lv, inv)
+    ps = lv[(lv.split == "test") & (lv.scenario == core.PRIMARY)]
+    ps = ps.groupby([*LKEY, "seed"], as_index=False, observed=True).cost_norm.mean()
+    k = [c for c in LKEY if c != "level"]
+    ps.groupby([*k, "seed"], as_index=False, observed=True).cost_norm.mean().to_parquet(
+        eval_dir() / f"phase5_{name}_seeds.parquet")  # fmt: skip
     out = lv.groupby(LKEY, as_index=False, observed=True)[LVALS].mean()
     out["target"] = out.scenario.map(TARGET)
     for c in ("set", "dataset", "metric", "model", "method", "policy", "split", "level",
@@ -68,7 +84,7 @@ def p4_levels(workers: int = 4) -> pd.DataFrame:
     inv = inv[inv.present & (inv.primary | inv.sens_v10)]
     with ProcessPoolExecutor(workers) as ex:
         parts = list(ex.map(_p4_one, [r for _, r in inv.iterrows()], chunksize=4))
-    out = _seed_mean(parts, inv)
+    out = _seed_mean(parts, inv, "p4")
     out.to_parquet(eval_dir() / "phase5_p4_levels.parquet")
     return out
 
@@ -89,7 +105,7 @@ def pcr_levels(workers: int = 4) -> pd.DataFrame:
         raise RuntimeError(f"{(~inv.pcr_present).sum()} PCR partitions missing")
     with ProcessPoolExecutor(workers) as ex:
         parts = list(ex.map(_pcr_one, [r for _, r in inv.iterrows()], chunksize=4))
-    out = _seed_mean(parts, inv)
+    out = _seed_mean(parts, inv, "pcr")
     out.to_parquet(eval_dir() / "phase5_pcr_levels.parquet")
     return out
 
