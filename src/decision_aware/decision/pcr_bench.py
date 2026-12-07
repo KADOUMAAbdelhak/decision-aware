@@ -54,13 +54,15 @@ def bench() -> pd.DataFrame:
             print(rows[-1], flush=True)
     finally:
         pcr.ROOT_OVERRIDE = None
-    return pd.DataFrame(rows)
+    meas = pd.DataFrame(rows)
+    meas.to_parquet(data_paths().artifacts / "bench" / "pcr_bench.parquet")
+    return meas
 
 
 def project(meas: pd.DataFrame) -> tuple[pd.DataFrame, float, float]:
     inv = jobs()
     rate = meas.groupby(["dataset", "model"])[["seconds", "bytes"]].mean()
-    j = inv.join(rate, on=["dataset", "model"])
+    j = inv.drop(columns=["seconds"], errors="ignore").join(rate, on=["dataset", "model"])
     if j.seconds.isna().any():
         raise RuntimeError("models without a measured rate: " + str(j[j.seconds.isna()]))
     tab = j.groupby(["dataset", "model"]).agg(
