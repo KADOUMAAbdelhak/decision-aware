@@ -36,8 +36,8 @@ def test_endpoints_equal_m_bu_and_m_td_synthetic(seed) -> None:
     td = core.reservations(F, m, "m_td", h.S, a)
     for qi in range(len(core.QS)):
         R = pcr.pcr_reservations(Fc, m[qi], a[qi], h.S)
-        assert np.abs(R[-1] - bu[qi]).max() <= 1e-10
-        assert np.abs(R[0] - td[qi]).max() <= 1e-10
+        assert np.array_equal(R[-1], bu[qi])  # bit for bit (same arithmetic order)
+        assert np.array_equal(R[0], td[qi])
 
 
 def test_all_lambdas_coherent() -> None:
@@ -183,7 +183,8 @@ def test_reference_route_normalises_to_one() -> None:
 
 
 PARTS = [("timetrack", "cpu", "ridge", "prereg_v1.0", 1, 0),
-         ("alibaba2018", "cpu", "ridge", "prereg_v1.1", 1, 0)]  # fmt: skip
+         ("alibaba2018", "cpu", "ridge", "prereg_v1.1", 1, 0),
+         ("alibaba2018", "cpu", "snaive", "prereg_v1.0", 1, 0)]  # ties  # fmt: skip
 
 
 def _has(part) -> bool:
@@ -194,7 +195,7 @@ def _has(part) -> bool:
         return False
 
 
-@pytest.mark.parametrize("part", PARTS, ids=["D1", "D2"])
+@pytest.mark.parametrize("part", PARTS, ids=["D1", "D2", "D2-ties"])
 def test_endpoints_on_real_partitions(part) -> None:
     if not _has(part):
         pytest.skip("decision stores not available")

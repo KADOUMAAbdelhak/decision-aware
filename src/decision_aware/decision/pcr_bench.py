@@ -26,6 +26,11 @@ def _size(d: Path) -> int:
     return sum(p.stat().st_size for p in d.glob("*") if p.is_file())
 
 
+def _worst(man: dict) -> str:
+    bm = man["endpoint_by_method"].get("m_td", {})
+    return max(bm.items(), key=lambda kv: kv[1])[0] if bm else "-"
+
+
 def jobs() -> pd.DataFrame:
     from decision_aware.eval.phase4 import inventory
 
@@ -50,7 +55,10 @@ def bench() -> pd.DataFrame:
                          "seconds": time.time() - t0, "bytes": _size(pcr.pcr_dir(*a)),
                          "max_incoh": man["max_reservation_incoherence"],
                          **{f"endpoint_{k}": v
-                            for k, v in man["endpoint_max_rel_diff"].items()}})  # fmt: skip
+                            for k, v in man["endpoint_max_rel_diff"].items()},
+                         **{f"viol_{k}": v
+                            for k, v in man["endpoint_viol_max_rel_diff"].items()},
+                         "td_worst_method": _worst(man)})  # fmt: skip
             print(rows[-1], flush=True)
     finally:
         pcr.ROOT_OVERRIDE = None
@@ -77,6 +85,7 @@ def write_report(meas: pd.DataFrame, tab: pd.DataFrame, hours: float, gb: float,
                  workers: int = 4) -> Path:  # fmt: skip
     passed = hours <= GATE_HOURS and gb <= GATE_GB
     ep = meas.filter(like="endpoint_").max()
+    vi = meas.filter(like="viol_").max()
     lines = [
         "# Phase 5 — PCR runtime and storage check (B3)",
         "",
@@ -94,11 +103,13 @@ def write_report(meas: pd.DataFrame, tab: pd.DataFrame, hours: float, gb: float,
         meas.to_markdown(index=False, floatfmt=".3g"),
         "",
         "Verification on the benchmark partitions (max over partitions): coherence "
-        f"{meas.max_incoh.max():.1e}; endpoint λ = 1 vs stored M-BU "
-        f"{ep.get('endpoint_m_bu', 0):.1e}; "
-        f"λ = 0 vs stored M-TD {ep.get('endpoint_m_td', 0):.1e}; λ = 0 vs the D-040 variant "
-        f"(`independent`) {ep.get('endpoint_m_td_d040', float('nan')):.1e} (relative node-sum "
-        "differences).",
+        f"{meas.max_incoh.max():.1e}. Endpoints, relative differences of the test node sums "
+        "of over- and under-provisioning (cost): λ = 1 vs stored M-BU "
+        f"{ep.get('endpoint_m_bu', 0):.1e}; λ = 0 vs stored M-TD (coherent routes) "
+        f"{ep.get('endpoint_m_td', 0):.1e}; λ = 0 vs the D-040 variant (`independent`) "
+        f"{ep.get('endpoint_m_td_d040', float('nan')):.1e}. Violation counts, same measure: "
+        f"M-BU {vi.get('viol_m_bu', 0):.1e}; M-TD {vi.get('viol_m_td', 0):.1e}; D-040 "
+        f"{vi.get('viol_m_td_d040', float('nan')):.1e}. See D-042 for the M-TD exceptions.",
         "",
         "## Projection",
         "",

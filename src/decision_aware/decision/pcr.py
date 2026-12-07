@@ -43,7 +43,7 @@ from decision_aware.reconcile.methods import Hier
 from decision_aware.reconcile.runner import halves, hier_of, recon_dir, to_arrays, train_means
 from decision_aware.settings import data_paths
 
-PCR_VERSION = "1.0"
+PCR_VERSION = "1.1"  # 1.1: R(λ) = (ŷ_b + m_b(λ))·Sᵀ in core.reservations order
 LAMBDAS = np.round(np.linspace(0.0, 1.0, 11), 10)
 I_HALF = 5  # LAMBDAS[5] == 0.5 (PCR-0.5 ablation)
 TIE_RTOL = 1e-9
@@ -73,8 +73,12 @@ def node_margins(m: np.ndarray, a: np.ndarray, S: np.ndarray, lam: np.ndarray) -
 
 def pcr_reservations(Fc: np.ndarray, m: np.ndarray, a: np.ndarray, S: np.ndarray,
                      lam: np.ndarray = LAMBDAS) -> np.ndarray:  # fmt: skip
-    """R(λ) (L, T, n) for coherent points Fc (T, n) and one margin level's m, a (n,)."""
-    return Fc[None, :, :] + node_margins(m, a, S, lam)[:, None, :]
+    """R(λ) (L, T, n) = (ŷ_b + m_b(λ)) · Sᵀ, exactly as F2.6 and in the same floating-point
+    order as ``core.reservations`` (so λ = 1 / λ = 0 reproduce M-BU / M-TD bit for bit on the
+    same inputs, including y = R ties). Only the bottom columns of Fc (T, n) are used."""
+    nb = S.shape[1]
+    mb = lam[:, None] * m[None, -nb:] + (1.0 - lam)[:, None] * a[None, -nb:]
+    return (Fc[None, :, -nb:] + mb[:, None, :]) @ S.T
 
 
 def select_lambda(cost: np.ndarray, lam: np.ndarray = LAMBDAS) -> int:
@@ -283,13 +287,14 @@ def _stored(ddir: Path, policies: list[str]) -> pd.DataFrame:
                     policy=d.policy.astype(str))  # fmt: skip
 
 
-def _endpoint_diff(st: pd.DataFrame, t: dict[str, np.ndarray], li: int, n: int) -> float:
-    """Max relative difference (|Δ| / max(1, |stored|)) of node over/under/viol sums, test."""
+def _endpoint_diff(st: pd.DataFrame, t: dict[str, np.ndarray], li: int, n: int,
+                   cols: tuple[str, ...] = ("over", "under", "viol")) -> float:  # fmt: skip
+    """Max relative difference (|Δ| / max(1, |stored|)) of node sums, test split."""
     s = st.sort_values(["qidx", "node"])
     if len(s) != len(core.QS) * n:
         raise RuntimeError("stored endpoint rows incomplete")
     d = 0.0
-    for c in ("over", "under", "viol"):
+    for c in cols:
         ref = s[c].to_numpy().reshape(len(core.QS), n)
         d = max(d, float((np.abs(t[c][:, li, :] - ref) / np.maximum(1.0, np.abs(ref))).max()))
     return d
@@ -340,8 +345,19 @@ def run_partition(ds: str, metric: str, model: str, variant: str, fold: int, see
     pri = SCEN[core.PRIMARY]
     L = len(LAMBDAS)
 
-    def upd(k: str, v: float) -> None:
+    by_method: dict[str, dict[str, float]] = {}
+
+    viol_diff: dict[str, float] = {}
+
+    def upd(k: str, st_: pd.DataFrame, li: int, method: str) -> None:
+        """Endpoint check: cost sums (over, under) relative; violation counts separately
+        (they can flip at exact y = R ties when inputs differ by rounding, D-042)."""
+        v = _endpoint_diff(st_, gs["test"], li, h.n, ("over", "under"))
         endpoint[k] = max(endpoint[k] or 0.0, v)
+        bm = by_method.setdefault(k, {})
+        bm[method] = max(bm.get(method, 0.0), v)
+        vc = _endpoint_diff(st_, gs["test"], li, h.n, ("viol",))
+        viol_diff[k] = max(viol_diff.get(k, 0.0), vc)
 
     for lead in sorted({k[1] for k in arr}):
         base = {"val": arr[("val", lead)], "test": arr[("test", lead)]}
@@ -357,12 +373,12 @@ def run_partition(ds: str, metric: str, model: str, variant: str, fold: int, see
             # --- endpoints vs the Phase 4 / D-040 stores (test node sums, all margin levels)
             if len(st4):
                 st = st4[(st4.method == method) & (st4.lead == lead)]
-                upd("m_bu", _endpoint_diff(st[st.policy == "m_bu"], gs["test"], L - 1, h.n))
+                upd("m_bu", st[st.policy == "m_bu"], L - 1, method)
                 if method != INCOHERENT:
-                    upd("m_td", _endpoint_diff(st[st.policy == "m_td"], gs["test"], 0, h.n))
+                    upd("m_td", st[st.policy == "m_td"], 0, method)
             if method == INCOHERENT and len(st40):
                 s40 = st40[(st40.method == method) & (st40.lead == lead)]
-                upd(D040_POLICY, _endpoint_diff(s40, gs["test"], 0, h.n))
+                upd(D040_POLICY, s40, 0, method)
             # --- coherence of every λ and margin level, test
             for qi in range(len(core.QS)):
                 max_inc = max(max_inc, max_incoherence(rowset_res(inp, "test", qi, h), h))
@@ -460,7 +476,8 @@ def run_partition(ds: str, metric: str, model: str, variant: str, fold: int, see
            "fold": fold, "seed": seed, "key": key, "seconds": time.time() - t0,
            "seconds_by_method": secs, "git_commit": commit, "git_dirty": dirty,
            "pcr_version": PCR_VERSION, "max_reservation_incoherence": max_inc,
-           "endpoint_max_rel_diff": endpoint,
+           "endpoint_max_rel_diff": endpoint, "endpoint_by_method": by_method,
+           "endpoint_viol_max_rel_diff": viol_diff,
            "outputs_sha256": {p.name: sha256_file(p)
                               for p in sorted(out.glob("*.parquet"))}}  # fmt: skip
     (out / "manifest.json").write_text(json.dumps(man, indent=1))
