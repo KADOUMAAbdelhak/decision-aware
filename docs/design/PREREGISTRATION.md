@@ -2,16 +2,173 @@
 
 | | |
 |---|---|
-| Version | **1.2 (amendment, frozen)** — git tag `prereg-v1.2`. v1.1 is git tag `prereg-v1.1`, v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelogs below. |
+| Version | **1.3 (amendment, frozen)** — git tag `prereg-v1.3`. v1.2 is git tag `prereg-v1.2`, v1.1 is git tag `prereg-v1.1`, v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelogs below. |
 | Author | Abdelhak Kadouma, University of Vaasa |
 | Drafted | 2026-12-03 (v0.9 before any data-derived quantity; v1.0 after the Phase 1 review, **before any forecasting model was fitted**) |
-| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). v1.2 (2026-12-06): Phase 3 review decisions and the complete Phase 4 decision-layer protocol, before any decision quantity was computed (D-034…). |
+| History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). v1.2 (2026-12-06): Phase 3 review decisions and the complete Phase 4 decision-layer protocol, before any decision quantity was computed (D-034…). v1.3 (2026-12-07): PCR (proposed after the Phase 4 results, F0) and the complete Phase 5 selector protocol, before any PCR or selector quantity was computed (D-041). |
 
 Thesis alignment: RQ1/WP1 (forecasting runtime resource parameters), WP2 (consistency of
 predictive profile fields across levels), RQ3/WP5 (operational value of dynamic versus static
 profiles, *in simulation*). Thesis RQ2 (incremental retraining) is out of scope.
 
 ---
+
+## Amendment v1.3 — changelog (2026-12-07)
+
+**Status.** Written after the Phase 4 review, the Phase 4 follow-up (D-037–D-039) and
+PHASE4_CHECK2 (D-040), and **before any PCR or selector quantity was computed**: no PCR
+margin, λ, reservation or cost and no selector choice has been evaluated on any split. Items
+F0–F11 add one proposed decision policy (PCR) and complete §9 (selector) for Phase 5. Logged as
+D-041. Every Phase 4 object is unchanged; "M-TD" below always means the Phase 4 primary M-TD
+(E6 with the amended positive-part allocation, D-036/D-037; margins on the route's own
+residuals, D-040).
+
+### F0. Honesty statement
+PCR (pooling-calibrated coherent reservation) was proposed **after** the Phase 4 test results
+showed a coherence dilemma: M-BU over-provisions parents because it ignores risk pooling (D2
+parents violate 1.5–3.3 % against a 5 % target and cost 12–26 % more than M-IND), while M-TD
+under-provisions children (D2 machines 10–16 % violations against 5 %). PCR is specified
+completely in F2–F3 **before any of its numbers are computed** and is evaluated **once**, under
+the unchanged frozen protocol: the same splits, cross-fitting, scenarios, normalisation (E9),
+≥ 75 % scenario rule (E8) and 5 % practical-relevance threshold (§11). The paper will state
+that the method was motivated by the Phase 4 findings.
+
+### F1. Part 0 outcome (PHASE4_CHECK2, D-040)
+Only the `independent` route is incoherent (all others ≤ 1.7e-10). Phase 4 calibrates every
+margin on residuals of the route's own forecast; for `independent`, M-TD's parent margins
+therefore come from ŷ_parent residuals while its point part is S·ŷ_bottom. A residual-
+consistent variant changes M-TD cost by a median −0.8 % to +1.7 % per cell (no cell ≥ 5 %);
+primary Phase 4 results are unchanged. **PCR always calibrates every margin on residuals of the
+coherent point it uses, S·ŷ_bottom (F2–F3)**, whatever the route.
+
+### F2. PCR definition
+For a route (base model, reconciliation method), lead h and margin level q (from the scenario's
+rule, E5):
+1. **Coherent point:** ŷᶜ = S·ŷ_bottom, from the route's bottom forecasts. For coherent routes
+   ŷᶜ = ŷ (to the stored tolerance); for `independent` the parents become bottom-up sums.
+2. **Residuals:** e_i = y_i − ŷᶜ_i at every node, on the calibration data of F3.
+3. **Own margins:** m_i = type-7 quantile of e_i at level q, every node.
+4. **Pooled top-down allocation** a: the top node keeps m_top; each parent's allocated margin
+   goes to its children in proportion to max(m_c, 0) / Σ_siblings max(m_c′, 0), with the
+   outer-train mean-level fallback when every child margin is ≤ 0 (D-036/D-037), recursively
+   level by level (D2: cluster → fd1 domains → machines). Bottom allocated margins a_b.
+5. **Blend:** m_b(λ) = λ·m_b + (1 − λ)·a_b, λ ∈ Λ = {0, 0.1, …, 1.0} (11 values).
+6. **Reservation:** R(λ) = S·(ŷ_bottom + m_b(λ)), coherent by construction.
+   λ = 1 reproduces Phase 4 M-BU exactly for every route (bottom margins are residuals of
+   ŷ_bottom in both). λ = 0 reproduces Phase 4 M-TD exactly for coherent routes, and the D-040
+   residual-consistent M-TD variant for `independent`.
+7. **One λ per hierarchy:** per dataset × metric × route × fold × seed × lead × scenario, the same
+   λ at every node and level. No level-specific λ in any primary analysis.
+8. Not-estimable reconciliation cells (MinT-sample, C9) are skipped as in Phase 4.
+
+### F3. Calibration and λ selection (no test information; honest validation scores)
+Validation halves V1, V2 and the embargo follow C8/E7. ŷᶜ_cross: V2 rows from the V1-fitted
+reconciler and V1 rows from the V2-fitted one; ŷᶜ_in: each half from its own fit (methods
+without fitted parameters: the same forecasts). Both are made coherent by step F2.1.
+Cost of a candidate λ on a row set = the E9 normalised cost on those rows: per node, the sum of
+route cost over the rows divided by the sum of the reactive reference's cost over the same rows
+(reference as in Phase 4 for that split: on validation each half with the other half's
+margins), averaged over the valid nodes of each level, then with equal weight across levels.
+* **Test evaluation.** Margins (own and allocated) are quantiles of y − ŷᶜ_cross on V1 ∪ V2 (as
+  E7). λ*_test = argmin_λ of the Phase 4-style cross-fitted validation cost on V1 ∪ V2: V2 rows
+  use ŷᶜ_cross with margins from V1 residuals of ŷᶜ_in, V1 rows likewise with V1 and V2 swapped
+  (exactly the E7 validation evaluation, with PCR(λ)). The test reservation uses λ*_test.
+* **Validation score (selector input).** To score V2: margins are quantiles of the V1
+  in-half residuals (y − ŷᶜ_in on V1); λ_V1 = argmin_λ of the cost on V1 rows with ŷᶜ_in and
+  those margins (in-sample); then V2 is scored with ŷᶜ_cross, the V1 margins and λ_V1. Swap
+  for V1. PCR's validation cost = the node sums over the union of the two scored halves.
+  Declared limitation: λ selection on in-half margins is slightly optimistic; the scored half
+  is never used for any PCR quantity.
+* **Ties:** among λ whose cost is within 1e-9 relative of the minimum, the **largest λ**
+  (BU side, more conservative). Deterministic.
+* **PCR-0.5 (ablation, not a selector candidate):** λ fixed at 0.5, same margins.
+* Neural seeds: λ is chosen per seed; metrics are the mean over seeds of per-seed metrics (E5).
+
+### F4. Selector (RQ-C; completes §9)
+* **Candidates:** every (base model, method, policy) of the primary base-forecast set with
+  policy ∈ {M-IND, M-BU, M-TD, PCR(λ*)}, plus the four static profiles (D-039).
+* **Objective:** validation normalised cost (E9, level-equal) on V1 ∪ V2 as scored in E7 (PCR:
+  F3); neural routes scored as the mean over seeds.
+* **Per-fold selection (primary).** For each dataset × metric × lead × scenario and each outer
+  fold, the candidate with the lowest validation cost of that fold is selected and applied to
+  that fold's test block. Ties (within 1e-12 relative) broken by the lexical order of
+  (model, method, policy). The selector's test cost = the mean over folds of the selected
+  candidate's test normalised cost (seed-averaged).
+* **Rule table (readable output).** Per dataset × metric × lead × scenario, the candidate with
+  the lowest validation cost averaged over folds. Reported in full (appendix) and summarised by
+  policy, method and model family.
+* **Stability and simplicity:** number of distinct routes in the rule table (per dataset ×
+  metric, primary scenario over leads, and over all scenarios); fold-wise stability = share of
+  folds whose per-fold selected (method, policy) equals the modal per-fold (method, policy);
+  distribution of λ* per dataset × metric × lead.
+* **Comparators** (per fold, evaluated on test):
+  1. **Accuracy-aware two-stage:** the base model with the lowest validation MASE of its
+     independent base forecasts (level-equal mean of the level MASE, mean over seeds; Phase 3
+     per-fold table) per dataset × metric × lead × fold, then MinT-shrink + M-BU.
+  2. The same model with independent + M-IND.
+  3. The same model with BU + M-BU.
+  4. Static profiles: the best of the four on validation (per fold); p95-coherent and
+     p99-coherent also reported individually.
+  5. The selector without PCR (candidate set minus PCR).
+  6. The ex-post test oracle (per fold, lowest test cost), reference for regret only.
+* **Regret** = selector test cost − oracle test cost (absolute and relative to the oracle).
+
+### F5. Pre-declared Holm families (Phase 5)
+DM-HLN on per-origin normalised cost differentials, test origins of all folds pooled in time
+order, seeds averaged per origin; block length by the §11 rule on validation cost differentials
+(floored at the maximum lead); moving-block bootstrap CIs; primary scenario.
+* **F-PCR:** PCR(λ*) vs M-BU, vs M-TD and vs M-IND, same base model and method, per-origin
+  level-mean normalised cost; one family per dataset × metric × level × lead (over base models
+  × methods × 3 comparisons).
+* **F-SEL:** selector vs each of comparators 1–5, per-origin level-equal normalised cost (mean
+  over levels of the per-origin level costs; each fold's origins use that fold's selection); one
+  family per dataset × metric × lead (5 comparisons).
+* **MCS (10 %)** over all candidates including PCR(λ*), per dataset × metric × level × lead,
+  primary scenario (as E11, D-035 deduplication).
+
+### F6. Calibration error (new metric)
+CE = mean over levels of |violation rate − target|, target = τ (SLA rule) or 1 − q
+(cost-matched rule), per route and per selected policy, every scenario. PCR claim: CE(PCR) <
+CE(M-BU) and CE(PCR) < CE(M-TD), while staying coherent (max relative incoherence ≤ 1e-8).
+
+### F7. Headline claims and the scenario rule
+Unchanged rule: a headline claim needs the same direction in ≥ 75 % of the 12 scenarios
+(counting both rule families, E8); practical relevance = Holm-significant and |rel| > 5 %
+(primary scenario). Pre-declared headline contrasts (per dataset × metric, median over routes
+and leads where applicable): (H1) PCR CE below M-BU and below M-TD; (H2) PCR cost vs M-BU, vs
+M-TD and vs M-IND; (H3) selector vs comparator 1 (decision- vs accuracy-aware); (H4) selector vs
+comparator 5 (PCR's contribution); (H5) selector vs the best static profile. For the scenario
+grid, selection, λ* and comparators are recomputed per scenario. Every failure of the rule is
+stated plainly.
+
+### F8. Secondary analyses
+λ* distribution (interior 0 < λ* < 1 vs endpoints; by lead, dataset, cost ratio); PCR-0.5 vs
+PCR(λ*); rule stability and simplicity (F4); dynamic vs static via the selector (share of
+selections that are static, cost difference); contrast cases D1 disk and D2 memory reported
+separately. **Transfer (secondary):** the (method, policy) of one dataset's rule table, applied
+to the other dataset with that dataset's own accuracy-selected base model (comparator 1's
+model) per fold; leads matched by rank (shortest ↔ shortest); test cost vs that dataset's own
+selector, per metric pair (D1 cpu ↔ D2 cpu, D1 mem ↔ D2 mem; D1 disk to D2 cpu and mem).
+Missing combinations (not-estimable method) are reported as missing.
+
+### F9. Sensitivity
+v1.0 base-forecast set (primary scenario only); fold-wise; seeds; D2 hour-181 exclusion; the
+registered M-TD allocation (D-036: shares m_c / Σ m_c) inside PCR's allocation, primary scenario
+only.
+
+### F10. Runs, storage and runtime gate
+PCR (λ grid, λ*, PCR-0.5) for every route, fold, seed, lead and scenario, both validation
+protocols and test; primary set, plus the v1.0 set (primary scenario reported). Stored: per-λ
+level aggregates (normalised cost, violation rate, over-provisioning per level) for every split
+protocol; node sums and per-origin level-mean costs for λ* and PCR-0.5 (test, primary scenario;
+validation primary scenario for block lengths). Completeness and coherence checks over every
+stored PCR cell. Storage ≤ 60 GB additional; runtime gate 10 h on a benchmark of D2 CPU fold 1
+(above either → stop and ask). Caching keyed on input content hashes and the PCR code version
+(C11).
+
+### F11. What is not changed
+Splits, folds, leads, base forecasts, reconciliations, Phase 4 policies and results, the
+scenario grid, normalisation, block-length rule, practical threshold, Holm structure of Phase 4.
 
 ## Amendment v1.2 — changelog (2026-12-06)
 
@@ -478,7 +635,7 @@ All matrices use validation residuals of the same model, fold and lead (v1.1: cr
 * Normalisation: cost per node divided by the cost of persistence + M-IND at the same τ and
   ratio, so that levels are comparable.
 
-## 9. Selector (Phase 5)
+## 9. Selector (Phase 5) (v1.3: F2–F10)
 
 * Granularity: **one route per dataset × metric × lead**, applied to the whole hierarchy
   (corrects v0.9, where selection per level would break coherence).
