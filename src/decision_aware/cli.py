@@ -541,6 +541,22 @@ def decision_eval() -> None:
     console.print(f"figures: {outs['figures']}")
 
 
+@decision_app.command("pcr-eval")
+def decision_pcr_eval(
+    rebuild: bool = typer.Option(False, "--rebuild", help="rebuild the candidate level tables"),
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """Phase 5 C1-C3: selector, comparators, F-PCR, F-SEL, MCS, directions, analyses, figures."""
+    from decision_aware.eval.phase5 import run
+    from decision_aware.manifest import git_state
+
+    if git_state()[1] and not allow_dirty:
+        console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
+        raise typer.Exit(1)
+    outs = run(rebuild)
+    console.print(f"figures: {outs['figures']}")
+
+
 @decision_app.command("capacity")
 def decision_capacity(
     workers: int = typer.Option(4, help="parallel partitions"),
