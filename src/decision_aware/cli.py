@@ -557,6 +557,15 @@ def decision_pcr_eval(
     console.print(f"figures: {outs['figures']}")
 
 
+@decision_app.command("pcr-tables")
+def decision_pcr_tables() -> None:
+    """Phase 5: PHASE5_TABLES.md from the phase5_* evaluation outputs."""
+    from decision_aware.eval.phase3 import eval_dir
+    from decision_aware.eval.phase5_tables import write
+
+    console.print(write(eval_dir()))
+
+
 @decision_app.command("capacity")
 def decision_capacity(
     workers: int = typer.Option(4, help="parallel partitions"),
