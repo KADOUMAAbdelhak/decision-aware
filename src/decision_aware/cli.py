@@ -485,6 +485,27 @@ def decision_capacity(
                   f"{f.groupby(['metric', 'model', 'method', 'policy']).ngroups}")  # fmt: skip
 
 
+@decision_app.command("check2")
+def decision_check2(
+    workers: int = typer.Option(4, help="parallel partitions"),
+    allow_dirty: bool = typer.Option(False, "--allow-dirty"),
+) -> None:
+    """PHASE4_CHECK2 (D-040): residual-consistent M-TD for incoherent routes; C4.1 coherent-only."""
+    from decision_aware.eval import phase4_check2
+    from decision_aware.manifest import git_state
+
+    commit, dirty = git_state()
+    if dirty and not allow_dirty:
+        console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
+        raise typer.Exit(1)
+    out = phase4_check2.run(workers)
+    c41 = phase4_check2.coherent_c41()
+    par = c41[c41.level != "machine"]
+    console.print(f"commit {commit[:7]}; variant rows {len(out['check2_routes'])}; C4.1 parent "
+                  f"cells policy > recon: all {int(par.policy_larger_all.sum())}/{len(par)}, "
+                  f"coherent {int(par.policy_larger_coherent.sum())}/{len(par)}")  # fmt: skip
+
+
 @decision_app.command("tables")
 def decision_tables() -> None:
     """C5: write PHASE4_TABLES.md from the Phase 4 evaluation outputs."""

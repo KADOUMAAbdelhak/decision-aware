@@ -345,3 +345,28 @@ def test_d2_capacity_per_node(metric, per_machine) -> None:
     assert cap[0] == 205 * per_machine
     np.testing.assert_array_equal(cap, n_machines * per_machine)
     np.testing.assert_array_equal(cap[-h.m :], np.full(h.m, per_machine))
+
+
+def test_td_parent_margins_come_from_own_parent_residuals() -> None:
+    # PHASE4_CHECK2 / D-040: pins the primary Phase 4 behaviour. For an incoherent route the
+    # runner calibrates every margin on y − ŷ of the route's own forecasts (``route_margins``
+    # → ``calibrate``), so the M-TD top margin is a quantile of y_top − ŷ_top, while the M-TD
+    # point part at the top is Σ ŷ_bottom (R = S·R_bottom).
+    h = hier3()
+    rng = np.random.default_rng(3)
+    T = 400
+    yb = 10 + rng.normal(size=(T, h.m))
+    y = yb @ h.S.T
+    F = y + rng.normal(size=(T, h.n))  # incoherent forecasts, independent errors
+    F[:, 0] += 5.0  # the route's own top forecast is biased; Σ ŷ_bottom is not
+    v1 = np.arange(T) < T // 2
+    v2 = ~v1
+    m = dr.calibrate(y, F, F, v1, v2)["test"]
+    a = core.td_allocate(m, 0, h.children, np.ones(h.n))
+    R = core.reservations(F[:2], m, "m_td", h.S, a)
+    own = np.quantile(y[:, 0] - F[:, 0], core.QS)  # residuals of ŷ_top
+    coh = np.quantile(y[:, 0] - F[:, -h.m :].sum(axis=1), core.QS)  # residuals of Σ ŷ_bottom
+    np.testing.assert_allclose(m[:, 0], own, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(R[:, :, 0], F[:2, -h.m :].sum(axis=1)[None] + own[:, None],
+                               rtol=0, atol=1e-9)  # fmt: skip
+    assert np.abs(own - coh).min() > 3.0  # the mismatch is real here (top bias of 5)
