@@ -449,6 +449,71 @@ def decision_run(
         console.print(f"{e.dataset}/{e.metric}/{e.model}/{e.variant} f{e.fold} s{e.seed}: {tag}")
 
 
+def _pcr_job(a: tuple) -> str:
+    import time
+
+    from decision_aware.decision import pcr
+
+    t0 = time.time()
+    r = pcr.run_partition(*a)
+    tag = "cached" if r.get("skipped") else f"{time.time() - t0:.0f}s"
+    return f"{'/'.join(map(str, a[:6]))}: {tag}"
+
+
+@decision_app.command("pcr-run")
+def decision_pcr_run(
+    dataset: str = typer.Option("all"),
+    metric: str = typer.Option("all"),
+    workers: int = typer.Option(4),
+    force: bool = Force,
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """Phase 5 C1: PCR for every base partition of the primary and v1.0 sets (resumable;
+    content-hash keyed; D2 first)."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    from decision_aware.decision.pcr_bench import jobs
+    from decision_aware.manifest import git_state
+
+    if git_state()[1] and not allow_dirty:
+        raise typer.BadParameter("PCR runs are claim-generating: commit first")
+    inv = jobs()
+    for k, v in (("dataset", dataset), ("metric", metric)):
+        if v != "all":
+            inv = inv[inv[k] == v]
+    inv = inv.sort_values("dataset")  # alibaba2018 (slow) first
+    args = [(r.dataset, r.metric, r.model, r.variant, int(r.fold), int(r.seed), force,
+             allow_dirty) for _, r in inv.iterrows()]  # fmt: skip
+    with ProcessPoolExecutor(workers) as ex:
+        for i, msg in enumerate(ex.map(_pcr_job, args), 1):
+            console.print(f"[{i}/{len(args)}] {msg}")
+
+
+@decision_app.command("pcr-check")
+def decision_pcr_check() -> None:
+    """Phase 5 C1: PCR completeness, commits, coherence and endpoint checks."""
+    import json
+
+    from decision_aware.select.build import pcr_inventory
+
+    inv = pcr_inventory()
+    console.print(f"{int(inv.pcr_present.sum())}/{len(inv)} PCR partitions present")
+    mans = [
+        json.loads((Path(d) / "manifest.json").read_text()) for d in inv.pcr_dir[inv.pcr_present]
+    ]
+    inc = max(m["max_reservation_incoherence"] for m in mans)
+    ep = {k: max((m["endpoint_max_rel_diff"][k] or 0.0) for m in mans)
+          for k in mans[0]["endpoint_max_rel_diff"]} if mans else {}  # fmt: skip
+    from collections import Counter
+
+    commits = dict(Counter(m["git_commit"][:7] for m in mans))
+    dirty = sum(bool(m["git_dirty"]) for m in mans)
+    console.print(f"commits {commits}; dirty {dirty}; max incoherence {inc:.1e}; endpoints {ep}")
+    bad = inc > 1e-8 or any(v > 1e-10 for v in ep.values()) or not inv.pcr_present.all()
+    if bad:
+        raise typer.Exit(1)
+
+
 @decision_app.command("check")
 def decision_check() -> None:
     """C1 completeness: expected vs present decision partitions, commit and coherence."""
