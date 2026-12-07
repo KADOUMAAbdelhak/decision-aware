@@ -465,6 +465,26 @@ def decision_eval() -> None:
     console.print(f"figures: {outs['figures']}")
 
 
+@decision_app.command("capacity")
+def decision_capacity(
+    workers: int = typer.Option(4, help="parallel partitions"),
+    allow_dirty: bool = typer.Option(False, "--allow-dirty"),
+) -> None:
+    """Phase 4 follow-up: D2 capacity exceedances per route (point forecast vs margin)."""
+    from decision_aware.eval import phase4_capacity
+    from decision_aware.manifest import git_state
+
+    commit, dirty = git_state()
+    if dirty and not allow_dirty:
+        console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
+        raise typer.Exit(1)
+    out = phase4_capacity.run(workers)
+    f = out["capacity_flagged"]
+    console.print(f"commit {commit[:7]}; check rows {len(out['capacity_check'])} all equal; "
+                  f"routes flagged (> 5 % at any level): "
+                  f"{f.groupby(['metric', 'model', 'method', 'policy']).ngroups}")  # fmt: skip
+
+
 @decision_app.command("tables")
 def decision_tables() -> None:
     """C5: write PHASE4_TABLES.md from the Phase 4 evaluation outputs."""

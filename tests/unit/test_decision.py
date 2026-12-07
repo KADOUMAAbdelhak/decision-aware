@@ -311,3 +311,37 @@ def test_route_forecasts_match_phase3_store() -> None:
             ok = np.isfinite(ref).all(axis=1)
             assert np.allclose(F[k][ok], ref[ok], rtol=0, atol=1e-9), (meth, split)
         assert np.isfinite(F["in"][np.isfinite(ref).all(axis=1)]).all(), meth
+
+
+def _has_d2_hierarchy() -> bool:
+    try:
+        from decision_aware.settings import data_paths
+
+        return (data_paths().processed / "alibaba2018" / "hierarchy_cpu.json").exists()
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not _has_d2_hierarchy(), reason="D2 processed data not available")
+@pytest.mark.parametrize(("metric", "per_machine"), [("cpu", 96.0), ("mem", 100.0)])
+def test_d2_capacity_per_node(metric, per_machine) -> None:
+    # Phase 4 follow-up (T17): machine = 96 cores / 100 memory units; domain = n_machines ×
+    # that; cluster = 205 × that. The per-machine value must equal each selected machine's
+    # cpu_num / mem_size, the weight that turns util % into the panel's unit.
+    import json
+
+    from decision_aware.decision.runner import capacity
+    from decision_aware.reconcile.runner import hier_of
+    from decision_aware.settings import data_paths
+
+    h = hier_of("alibaba2018", metric)
+    meta = json.loads(
+        (data_paths().processed / "alibaba2018" / f"hierarchy_{metric}.json").read_text()
+    )
+    assert set(meta["weights"].values()) == {per_machine}
+    assert h.m == 205 and h.n == 220
+    cap = capacity("alibaba2018", metric)
+    n_machines = h.S.sum(axis=1)
+    assert cap[0] == 205 * per_machine
+    np.testing.assert_array_equal(cap, n_machines * per_machine)
+    np.testing.assert_array_equal(cap[-h.m :], np.full(h.m, per_machine))
