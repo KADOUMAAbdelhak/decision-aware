@@ -27,7 +27,6 @@ references:
     title: "TimeTrack: OAI CI/CD cluster TimeSeries dataset"
     authors:
       - family-names: Meliani
-        given-names: Abdelghani
     url: "https://www.kaggle.com/datasets/abdelghanimeliani/open-air-interface-cicd-timeseries-dataset"
     license: Apache-2.0
   - type: data
