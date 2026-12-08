@@ -1,9 +1,9 @@
 # decision-aware results archive — SHA-256 of every file (shasum -a 256 format)
 # paths without a prefix are relative to release/ (included in the archive);
 # paths prefixed data/ are relative to DA_DATA_ROOT, NOT included (hash only).
-# included: 2200 files, 792.7 MB; excluded (hash only): 17846 files, 63.3 GB
+# included: 2201 files, 792.7 MB; excluded (hash only): 17846 files, 63.3 GB
 77e46f47d10321a3fbaaca57c99eabc98e0c23b0cf6d890a060b293403006050  CITATION.cff
-0816c21b1f2fccebea7558d3f750c7d67e661950cf3d916eae72e2242cf73040  DATA.md
+8b03fd3af1b3da213a31285106cd7ef8c710a72620be58a214b9357a3731095f  DATA.md
 141341ad60e2d25682421445da18e20320541afd97655fcacd97f75d15262c33  DATA_LICENSES.md
 9b1ad48e6545371a0478faa5525d2cadd54ede98d4606ef7e4d6f9676ecd7ec8  LICENSE
 e87645dc6ceead6c2f6905f4afb43805277ac09570ba876d41f1cb710269cd78  REPRODUCING.md
@@ -19988,6 +19988,7 @@ e627c6625f517b53b9b7f441b2002f818648e2339cb05d834393d8f142b716bb  reports/PHASE5
 c0059f3aac8886be7dff9ca8874e6d133fe9434ccb1114e6a95c1e1d331cbc9c  reports/PHASE5_REPORT.md
 f99ef5a8a2f94a7e4a904d8e5e711f6aaccd5512459710323f8d08c2638342e8  reports/PHASE5_RUNTIME.md
 40723d426894cb98a816750e0ba0c173b6443bfeb150172e94274b53ae15cdab  reports/PHASE5_TABLES.md
+f68c972f6bed67abd0d2cf61e453a9034919edc36e329d85883b49bf173dd29d  reports/PHASE6_REPORT.md
 df2e1b74f4dc28346b2b498eaa4216b375333addbea3cabf4df2957c1a783e47  reports/SMOKE_REPRODUCTION.md
 0290da558a4ec5b41a6dbcaa5e8119a743214970a256d7033aab566b7d086c25  reports/alibaba2018_MANIFEST.json
 0484ca9933f5cd45934ac775d7f15b76bd39c05c2ccd1b260352458a678b2bcc  reports/alibaba2018_characterisation.md
