@@ -130,7 +130,7 @@ Where base forecasts are more incoherent, reconciliation lowers decision cost mo
 - **L10.** The M-TD allocation rule was amended to a positive-part rule (D-036) after the pre-registration was tagged. The registered rule is reported as a sensitivity analysis. *Evidence:* D-036; PHASE4_TABLES T20; PHASE5_TABLES T14.
 - **L11.** All runs used a single machine: a MacBook Air (Apple M3, 8 cores, 24 GB), run locally. There was no cluster and no GPU other than MPS. *Evidence:* PHASE1_REPORT; `docs/reports/ENVIRONMENT.md`.
 
-## Deviations (D-001 to D-048)
+## Deviations (D-001 to D-049)
 
 One line per logged decision. The full text, with reason and effect, is in [DECISIONS.md](../design/DECISIONS.md).
 
@@ -182,6 +182,7 @@ One line per logged decision. The full text, with reason and effect, is in [DECI
 - [D-046](../design/DECISIONS.md) Pre-registration v0.9 in the archive (user decision)
 - [D-047](../design/DECISIONS.md) D-043 zero rule applied to the Phase 4 ≥ 75 % counts (user decision)
 - [D-048](../design/DECISIONS.md) Phase 5 report erratum, λ* range (log only; no result changed)
+- [D-049](../design/DECISIONS.md) Smoke tolerances and the CI smoke variant (Phase 6 B2; set before any smoke run)
 
 ## Inputs
 
