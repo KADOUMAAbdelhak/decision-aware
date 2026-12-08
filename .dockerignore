@@ -1,0 +1,9 @@
+.venv
+.env
+.git
+artifacts
+release
+notebooks
+**/__pycache__
+**/._*
+.DS_Store
