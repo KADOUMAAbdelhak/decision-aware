@@ -53,6 +53,14 @@ REF_OF = {"test": "test", "cv_V1": "V1", "cv_V2": "V2", "in_V1": "V1", "in_V2": 
 SUMS = ("over", "under", "viol", "neg", "cap")
 INCOHERENT = "independent"  # the only route whose own output is not coherent (D-040)
 D040_POLICY = "m_td_d040"
+# D-042 (user decision 2026-12-08): inherited M-TD input tolerance of the reconciled routes and
+# the allocation-discontinuity partitions (D2 persistence: child margins at rounding noise
+# around 0 make the D-036 positive-part shares noise-driven). Used by pcr-check and T1.
+D042_TOL = 5e-9
+D042_DISCONTINUITY = frozenset({
+    ("alibaba2018", "cpu", "persistence", "prereg_v1.0", 3, 0),
+    ("alibaba2018", "mem", "persistence", "prereg_v1.0", 2, 0),
+})  # fmt: skip
 
 
 # ----------------------------------------------------------------------------- pure math

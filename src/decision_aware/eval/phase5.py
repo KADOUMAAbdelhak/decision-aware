@@ -360,6 +360,9 @@ def pcr_contrasts(eq: pd.DataFrame, level: bool = False) -> pd.DataFrame:
     return out.reset_index()
 
 
+ZERO_TOL = 1e-12
+
+
 def directions(pc: pd.DataFrame, summ: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """F7: per dataset × metric × scenario, the median over routes and leads (H1, H2) or over
     leads (H3–H5) of each headline contrast; share of scenarios with the primary's direction."""
@@ -390,12 +393,27 @@ def directions(pc: pd.DataFrame, summ: pd.DataFrame) -> tuple[pd.DataFrame, pd.D
     d = pd.DataFrame(rows)
     prim = d[d.scenario == PRIMARY][["claim", "dataset", "metric", "median"]]
     d = d.merge(prim.rename(columns={"median": "primary"}), on=["claim", "dataset", "metric"])
-    d["same_direction"] = np.sign(d["median"]) == np.sign(d.primary)
+    # a zero contrast has no direction (D-043): never "same", and a zero primary fails the rule
+    zero = lambda x: np.abs(x) <= ZERO_TOL  # noqa: E731
+    d["same_direction"] = (
+        (np.sign(d["median"]) == np.sign(d.primary)) & ~zero(d["median"]) & ~zero(d.primary)
+    )
     s = d.groupby(["claim", "dataset", "metric"], as_index=False).agg(
         primary=("primary", "first"), share_same=("same_direction", "mean"),
         n_scen=("scenario", "nunique"))  # fmt: skip
-    s["holds_75"] = s.share_same >= 0.75
+    s["direction"] = np.where(zero(s.primary), "none",
+                              np.where(s.primary < 0, "PCR/selector better", "worse"))  # fmt: skip
+    s["holds_75"] = (s.share_same >= 0.75) & ~zero(s.primary)
     return d, s
+
+
+def refresh_directions() -> pd.DataFrame:
+    """Recompute only the F7 direction tables from the saved contrast and selection outputs."""
+    pc, summ = pd.read_parquet(_out("pcr_contrasts")), pd.read_parquet(_out("selection_summary"))
+    d, s = directions(pc, summ)
+    d.to_parquet(_out("directions"))
+    s.to_parquet(_out("direction_summary"))
+    return s
 
 
 # -------------------------------------------------------------------------------- figures

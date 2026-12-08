@@ -489,22 +489,13 @@ def decision_pcr_run(
             console.print(f"[{i}/{len(args)}] {msg}")
 
 
-# D-042 (approved 2026-12-08): inherited M-TD input tolerance of the reconciled routes, and
-# the listed allocation-discontinuity partitions (D2 persistence; child margins at rounding
-# noise around 0 make the D-036 positive-part shares noise-driven).
-D042_TOL = 5e-9
-D042_DISCONTINUITY = {
-    ("alibaba2018", "cpu", "persistence", "prereg_v1.0", 3, 0),
-    ("alibaba2018", "mem", "persistence", "prereg_v1.0", 2, 0),
-}
-
-
 @decision_app.command("pcr-check")
 def decision_pcr_check() -> None:
     """Phase 5 C1: PCR completeness, commits, coherence and endpoint checks (D-042)."""
     import json
     from collections import Counter
 
+    from decision_aware.decision.pcr import D042_DISCONTINUITY, D042_TOL
     from decision_aware.select.build import pcr_inventory
 
     inv = pcr_inventory()
@@ -579,15 +570,21 @@ def decision_eval() -> None:
 @decision_app.command("pcr-eval")
 def decision_pcr_eval(
     rebuild: bool = typer.Option(False, "--rebuild", help="rebuild the candidate level tables"),
+    only: str = typer.Option("", "--only", help="'directions': recompute F7 tables only"),
     allow_dirty: bool = AllowDirty,
 ) -> None:
     """Phase 5 C1-C3: selector, comparators, F-PCR, F-SEL, MCS, directions, analyses, figures."""
-    from decision_aware.eval.phase5 import run
+    from decision_aware.eval.phase5 import refresh_directions, run
     from decision_aware.manifest import git_state
 
     if git_state()[1] and not allow_dirty:
         console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
         raise typer.Exit(1)
+    if only == "directions":
+        console.print(refresh_directions().to_string())
+        return
+    if only:
+        raise typer.BadParameter("--only accepts 'directions'")
     outs = run(rebuild)
     console.print(f"figures: {outs['figures']}")
 

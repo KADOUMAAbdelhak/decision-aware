@@ -83,6 +83,17 @@ def verification() -> str:
             for m in mans
         ]
     )
+    from decision_aware.decision.pcr import D042_DISCONTINUITY
+
+    pres = inv[inv.pcr_present]
+    td = pd.DataFrame([
+        {"v": v or 0.0, "disc": (r.dataset, r.metric, r.model, r.variant, int(r.fold),
+                                 int(r.seed)) in D042_DISCONTINUITY}
+        for (_, r), m in zip(pres.iterrows(), mans, strict=True)
+        for v in m["endpoint_by_method"].get("m_td", {}).values()
+    ])  # fmt: skip
+    vc = pd.DataFrame([{k: v or 0.0 for k, v in (m.get("endpoint_viol_max_rel_diff") or {}).items()}
+                       for m in mans]).reindex(columns=["m_bu", "m_td", "m_td_d040"])  # fmt: skip
     rows = [
         {
             "check": "PCR partitions present / expected",
@@ -93,7 +104,21 @@ def verification() -> str:
             "value": f"{max(m['max_reservation_incoherence'] for m in mans):.2e}",
         },
         {"check": "λ = 1 vs stored M-BU (max rel. node-sum diff)", "value": f"{ep.m_bu.max():.2e}"},
-        {"check": "λ = 0 vs stored M-TD, coherent routes", "value": f"{ep.m_td.max():.2e}"},
+        {
+            "check": "λ = 0 vs stored M-TD, reconciled routes (D-042 tolerance ≤ 5e-9)",
+            "value": f"{td.v[~td.disc].max():.2e} ({int((td.v[~td.disc] > 1e-10).sum())} route × "
+            f"partition cases > 1e-10)",
+        },
+        {
+            "check": "λ = 0 vs stored M-TD, D-042 allocation-discontinuity partitions (2, D2 "
+            "persistence v1.0)",
+            "value": f"{td.v[td.disc].max():.2e} "
+            f"({int((td.v[td.disc] > 1e-10).sum())} route cases)",
+        },
+        {
+            "check": "violation-count endpoint diff (rel.): M-BU / M-TD / D-040",
+            "value": " / ".join(f"{vc[k].max():.2e}" for k in ("m_bu", "m_td", "m_td_d040")),
+        },
         {
             "check": "λ = 0 vs D-040 variant, independent (primary set)",
             "value": f"{ep.m_td_d040.max():.2e} ({int(ep.m_td_d040.notna().sum())} partitions)",
@@ -471,7 +496,9 @@ def sections(d: Path) -> list[tuple[str, Callable[[], str]]]:
         return (
             "≥ 75 % rule (E8/F7): share of the 12 scenarios whose median contrast has the "
             "primary scenario's sign. H1 in percentage points of CE, H2–H5 in % relative "
-            "cost; negative = PCR / selector better.\n\n"
+            "cost; negative = PCR / selector better. A primary contrast of exactly 0 (e.g. "
+            "the selector picks the same route with and without PCR) has no direction: "
+            "`direction` = none and the rule is not met (D-043).\n\n"
             + s.sort_values(["claim", "dataset", "metric"]).to_markdown(index=False, floatfmt=".2f")
         )
 
