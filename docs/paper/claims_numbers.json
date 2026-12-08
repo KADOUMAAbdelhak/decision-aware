@@ -83,7 +83,32 @@
      97.1
     ]
    },
-   "other_cells_incoherence_max_pct": 1.6822722739532443
+   "machine_practical_better_any": 0,
+   "other_cells_incoherence_max_pct": 1.6822722739532443,
+   "other_cluster_gains": {
+    "D1 mem": {
+     "cells": 40,
+     "median_rel_pct": [
+      -1.7,
+      -1.5
+     ],
+     "practical_better": [
+      5.0,
+      6.0
+     ]
+    },
+    "D2 mem": {
+     "cells": 40,
+     "median_rel_pct": [
+      -0.9,
+      -0.1
+     ],
+     "practical_better": [
+      3.0,
+      4.0
+     ]
+    }
+   }
   },
   "c10": {
    "nonmodal": 83,

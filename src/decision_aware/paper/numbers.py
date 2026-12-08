@@ -69,6 +69,16 @@ def c1() -> dict[str, Any]:
         "d1cpu_cluster_median_rel_pct": {m: _f(d1c[m]) for m in
                                          ("bu", "mint_shrink", "wls_var", "nn_mint_shrink")},
         "d1cpu_cluster_practical_better": b5, "d1cpu_cluster_cells": cells,
+        "other_cluster_gains": {
+            f"{DS[ds]} {met}": {
+                "median_rel_pct": _rng(ms.loc[(ds, met, "cluster"), list(b5)]),
+                "practical_better": _rng(pd.Series([int(fc.loc[(ds, met, "cluster"), m]
+                                                        .split(" / ")[0]) for m in b5])),
+                "cells": int(fc.loc[(ds, met, "cluster"), "cells"])}
+            for ds, met in (("timetrack", "mem"), ("alibaba2018", "mem"))},
+        "machine_practical_better_any": int(sum(
+            int(fc.loc[k, m].split(" / ")[0]) for k in fc.index if k[2] == "machine"
+            for m in b5)),
         "d2cpu_parents_max_abs_median_rel_pct": _f(d2par.abs().max().max()),
         "d2cpu_machine_bu_wls_mint_max_abs_pct": _f(d2mach.abs().max().max()),
         "d2cpu_domain_td_hist_pct": _f(d2.loc["domain", "td_hist"]),

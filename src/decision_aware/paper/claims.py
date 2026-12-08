@@ -58,20 +58,30 @@ def claims(N: dict[str, Any]) -> list[dict[str, Any]]:
     rel = c1["d1cpu_cluster_median_rel_pct"]
     pb = c1["d1cpu_cluster_practical_better"]
     mr = c1["machine_median_rel_pct"]
+    og = c1["other_cluster_gains"]
+    nm = c1["machine_practical_better_any"]
+    mach = f"{nm} cells" if nm else "no cell"
     L.append(
         {
             "id": "C1",
             "title": "Reconciliation accuracy (RQ-A)",
             "status": "confirmatory (F-REC, Holm within base model)",
             "wording": (
-                "Point reconciliation improves accuracy only where the base forecasts are incoherent. "
+                "Point reconciliation helps accuracy only modestly, and mostly at the top level where "
+                "the base forecasts are strongly incoherent. "
                 f"At the D1 TimeTrack cpu cluster (base-forecast incoherence {r(c1['d1cpu_cluster_incoherence_pct'])}; "
                 f"elsewhere ≤ {p(c1['other_cells_incoherence_max_pct'])}), BU, MinT-shrink, WLS-var and NN-MinT-shrink "
                 f"lower the median test MASE by {p(-rel['bu'])}, {p(-rel['mint_shrink'])}, {p(-rel['wls_var'])} and "
                 f"{p(-rel['nn_mint_shrink'])}. Of {c1['d1cpu_cluster_cells']} model × lead cells, they are significantly "
                 f"better by > 5 % in {pb['bu']}, {pb['mint_shrink']}, {pb['wls_var']} and {pb['nn_mint_shrink']}. "
-                f"BU delivers the MinT gain there: the median BU share is {f(c1['bu_share_d1cpu_cluster'])} on cpu and "
-                f"{f(c1['bu_share_d1mem_cluster'])} on mem. On D2 Alibaba 2018 parents it is {r(c1['bu_share_d2_parents'], 2, unit='')}. "
+                f"Smaller gains also appear at the D1 mem cluster ({r(og['D1 mem']['median_rel_pct'])}; "
+                f"{r(og['D1 mem']['practical_better'], 0, unit='')} of {og['D1 mem']['cells']} cells better by > 5 %) and the "
+                f"D2 mem cluster ({r(og['D2 mem']['median_rel_pct'])}; {r(og['D2 mem']['practical_better'], 0, unit='')} of "
+                f"{og['D2 mem']['cells']}), where base incoherence is small. At the machine level, these four methods "
+                f"are significantly better by > 5 % in {mach}. "
+                f"At the D1 cpu and mem clusters, BU already delivers the MinT-shrink gain (median BU share "
+                f"{f(c1['bu_share_d1cpu_cluster'])} and {f(c1['bu_share_d1mem_cluster'])}); at D2 Alibaba 2018 parents "
+                f"the share is {r(c1['bu_share_d2_parents'], 2, unit='')}. "
                 f"On D2 cpu, BU, the WLS / MinT-shrink projections and NN-MinT-shrink change the median MASE by "
                 f"{p(c1['d2cpu_parents_max_abs_median_rel_pct'])} at parents and {p(c1['d2cpu_machine_bu_wls_mint_max_abs_pct'])} "
                 f"at machines. MinT-sample is worse by {r(c1['d2cpu_parents_mint_sample_pct'])} at parents. "
@@ -80,7 +90,7 @@ def claims(N: dict[str, Any]) -> list[dict[str, Any]]:
                 f"ERM is significantly worse in {c1['erm_frec']['worse']} of {c1['erm_frec']['cells']} F-REC cells "
                 f"and better in {c1['erm_frec']['better']}."
             ),
-            "scope": "Both datasets, primary base-forecast set, test split, top and middle levels; MASE.",
+            "scope": "Both datasets, all levels, primary base-forecast set, test split; MASE.",
             "evidence": "PHASE3_TABLES T1, T2, T5, T16a; PHASE3_REPORT §5.1–5.2.",
             "limits": "D1 cpu cluster is a constructed aggregate (L1). ERM fails out of sample (L6).",
         }

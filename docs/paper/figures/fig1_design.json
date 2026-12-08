@@ -1,0 +1,24 @@
+{
+ "figure": "fig1_design",
+ "inputs": {
+  "phase3_rel.parquet": "9ced282760c61deb5929fa21d98001beeb9b7265f4d6005c191c3149b7a1e7be",
+  "phase4_inventory.parquet": "9b43fa0fb1d9e32cb4da7fee1274d9824732973b1c1bb52e83db4d157b470481",
+  "phase4_route_table.parquet": "f6bc17ddddeb5eb5f511860f5422b8cf5db4a5547223eb60fb2bbe552cc3f8cc",
+  "phase5_selection_summary.parquet": "7d1d77b2a201553c1e9e6b5d7d07e7c07d7de744537ecae7d80c1be2700417e9"
+ },
+ "note": "Counts read from the stored inventory, Phase 3 / 4 / 5 outputs.",
+ "pdf_sha256": "c10dd400b44c5b0c432d1f952ea12321786f08267381635add71ade62b3dba2e",
+ "tables": {
+  "counts": [
+   {
+    "comparators": 5,
+    "folds_D1": 8,
+    "folds_D2": 3,
+    "methods": 15,
+    "models_D1": 10,
+    "models_D2": 11,
+    "scenarios": 12
+   }
+  ]
+ }
+}
