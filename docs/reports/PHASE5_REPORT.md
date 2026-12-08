@@ -94,6 +94,7 @@ The registered claim was that PCR's calibration error (CE) is below both M-BU an
 **Under the SLA rule:**
 - λ* is mostly 0, i.e. M-TD-like: 55–98 % at r ≤ 10.
 - D1 is bimodal, with 14–26 % at λ* = 1.
+- *Note (2026-12-08, D-048): the stored T6 gives 65–98 % at r ≤ 10 (55 % is D1 at r = 20); D1's λ* = 1 share is 14–17 % at r ≤ 10 and 26 % at r = 20.*
 
 **Under the cost-matched rule:**
 - λ* is mostly interior or 1, with medians 0.3–1.0.

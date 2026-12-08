@@ -396,6 +396,10 @@ def eval_phase2(force: bool = Force) -> None:
 decision_app = typer.Typer(help="Phase 4 decision layer.")
 app.add_typer(decision_app, name="decision")
 
+from decision_aware.paper.cli import paper_app  # noqa: E402
+
+app.add_typer(paper_app, name="paper")
+
 
 @decision_app.command("bench")
 def decision_bench() -> None:
