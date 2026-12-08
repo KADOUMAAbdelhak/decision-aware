@@ -294,8 +294,8 @@ Each headline contrast is the median over routes × leads per dataset × metric 
 | Best dynamic (M-TD/M-BU) cheaper than static p99 (coh, ind) | **24/24** level cells |
 | Best dynamic cheaper than static p95 (coh, ind) | **18/24**. Fails at D1 CPU (cluster and machine) and the D1 memory cluster: the same direction in only 8 of 12 scenarios (0.67). |
 | M-TD vs M-IND (non-top levels; equal at the top by construction for coherent routes only, see D-040) | **1/7.** Holds only at D1 CPU machines (0.75). Elsewhere the sign flips across scenarios. |
-| BU vs independent (M-IND) | **12/12** (tiny effects, median ≤ 1.4 %) |
-| MinT-shrink vs independent (M-IND) | **6/12** (sign unstable; effects ≤ 0.6 %) |
+| BU vs independent (M-IND) | **12/12** (tiny effects, median ≤ 1.4 %). *Corrected 2026-12-08 (D-047): 5 of these are machine cells where BU equals the independent forecast by construction (contrast exactly 0, no direction); with the D-043 zero rule the claim holds in **7 of 7** cells with a direction.* |
+| MinT-shrink vs independent (M-IND) | **6/12** (sign unstable; effects ≤ 0.6 %). *Corrected 2026-12-08 (D-047): 3 cells have a primary contrast ≤ 6e-15 (no direction); with the D-043 zero rule the claim holds in **5 of 9** cells with a direction.* |
 
 **Robust:**
 - M-BU over-provisions parents.
