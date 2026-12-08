@@ -44,3 +44,33 @@ def figures(
     for name in render(only):
         console.print(f"figure {name}")
     console.print(f"wrote {write_captions()}")
+
+
+@paper_app.command("tables")
+def tables(allow_dirty: bool = AllowDirty) -> None:
+    """Write the LaTeX (booktabs) tables to docs/paper/tables and their values to tables.json."""
+    from decision_aware.paper.tables import write
+
+    _clean_tree(allow_dirty)
+    for name in write():
+        console.print(f"table {name}")
+
+
+NoManifest = typer.Option(False, "--no-manifest", help="Skip the archive-manifest hash check.")
+
+
+@paper_app.command("check")
+def check(no_manifest: bool = NoManifest) -> None:
+    """Recompute every ledger number, figure sidecar and table; fail on any mismatch and on any
+    input hash that differs from release/MANIFEST.sha256."""
+    from decision_aware.paper.check import run
+
+    problems, info = run(manifest_check=not no_manifest)
+    console.print(f"inputs checked: {info['inputs']}; in archive manifest: "
+                  f"{info['inputs_in_manifest']}")  # fmt: skip
+    if problems:
+        for p in problems[:200]:
+            console.print(f"[red]MISMATCH[/red] {p}")
+        console.print(f"[red]{len(problems)} mismatch(es)[/red]")
+        raise typer.Exit(1)
+    console.print("[green]paper check passed: every number recomputed and identical[/green]")

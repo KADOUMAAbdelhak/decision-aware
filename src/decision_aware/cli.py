@@ -401,6 +401,15 @@ from decision_aware.paper.cli import paper_app  # noqa: E402
 app.add_typer(paper_app, name="paper")
 
 
+@app.command("release")
+def release_build(workers: int = typer.Option(6, help="hashing threads")) -> None:
+    """Stage the results archive in release/ and write release/MANIFEST.sha256 + SIZES.md
+    (nothing is uploaded; raw data and large stores are listed by hash only)."""
+    from decision_aware.release import build
+
+    console.print(build(workers))
+
+
 @decision_app.command("bench")
 def decision_bench() -> None:
     """B3: run every base model (seed 0) on D2 CPU fold 1 and D1 CPU fold 1; project."""

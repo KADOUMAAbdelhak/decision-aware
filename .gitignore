@@ -29,3 +29,9 @@ dist/
 .DS_Store
 # notebooks outputs
 .ipynb_checkpoints/
+
+# results archive staging (da release): only the manifest, sizes and README are committed
+/release/*
+!/release/MANIFEST.sha256
+!/release/SIZES.md
+!/release/README.md
