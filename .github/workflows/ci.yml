@@ -28,3 +28,7 @@ jobs:
         env:
           DA_OFFLINE: "1"
         run: uv run pytest
+      - name: Synthetic smoke (Phase 6 B2; no data, deterministic chain + invariants)
+        env:
+          DA_OFFLINE: "1"
+        run: uv run da reproduce --synthetic

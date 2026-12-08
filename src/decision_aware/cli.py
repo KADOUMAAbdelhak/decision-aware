@@ -401,6 +401,57 @@ from decision_aware.paper.cli import paper_app  # noqa: E402
 app.add_typer(paper_app, name="paper")
 
 
+@app.command("reproduce")
+def reproduce(
+    stage: str = typer.Option(None, "--stage", help="run only this stage"),
+    start: str = typer.Option(None, "--from", help="first stage"),
+    stop: str = typer.Option(None, "--to", help="last stage"),
+    smoke: bool = typer.Option(False, "--smoke", help="Phase 6 B2 smoke subset (≈ 1 h on M3)"),
+    smoke_root: str = typer.Option(None, help="scratch data root for --smoke"),
+    synthetic: bool = typer.Option(False, help="synthetic smoke (no data; the CI variant)"),
+    compare_only: bool = typer.Option(False, help="--smoke: compare an existing smoke run"),
+    dry_run: bool = typer.Option(False, help="report stage status only"),
+    force: bool = Force,
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """Rebuild the results stage by stage (data → splits → forecast → reconcile → decision →
+    pcr → select → eval → paper), skipping stages whose outputs match release/MANIFEST.sha256."""
+    from decision_aware.manifest import git_state
+
+    if synthetic:
+        from decision_aware.reproduce import synthetic as syn
+
+        res = syn.run()
+        for k, v in res["checks"].items():
+            console.print(f"{'[green]PASS' if v else '[red]FAIL'}[/] {k}")
+        console.print(
+            f"candidates {res['candidates']}, cells {res['cells']}, digest {res['digest']}"
+        )
+        if not all(res["checks"].values()):
+            raise typer.Exit(1)
+        return
+    if git_state()[1] and not allow_dirty and not dry_run:
+        console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
+        raise typer.Exit(1)
+    if smoke:
+        from decision_aware.reproduce import smoke as sm
+        from decision_aware.settings import DOCS_REPORTS
+
+        res = sm.run(Path(smoke_root) if smoke_root else None, allow_dirty, compare_only)
+        verdict = sm.write_report(res, DOCS_REPORTS / "SMOKE_REPRODUCTION.md")
+        for k, v in verdict.items():
+            console.print(f"{'[green]PASS' if v else '[red]FAIL'}[/] {k}")
+        if not all(verdict.values()):
+            raise typer.Exit(1)
+        return
+    from decision_aware.reproduce.stages import STAGES, run
+
+    for s in (stage, start, stop):
+        if s and s not in STAGES:
+            raise typer.BadParameter(f"stage must be one of {STAGES}")
+    run(stage, start, stop, allow_dirty, force, dry_run, log=console.print)
+
+
 @app.command("release")
 def release_build(workers: int = typer.Option(6, help="hashing threads")) -> None:
     """Stage the results archive in release/ and write release/MANIFEST.sha256 + SIZES.md

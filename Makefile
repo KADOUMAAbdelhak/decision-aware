@@ -1,0 +1,24 @@
+# Phase 6 reproduction targets. Data: see DATA.md; steps and runtimes: REPRODUCING.md.
+DA ?= .venv/bin/da
+
+.PHONY: reproduce smoke smoke-synthetic paper release check
+
+reproduce:        ## full pipeline, stage by stage (skips stages matching release/MANIFEST.sha256)
+	$(DA) reproduce
+
+smoke:            ## ≈ 1 h smoke subset vs stored results → docs/reports/SMOKE_REPRODUCTION.md
+	$(DA) reproduce --smoke
+
+smoke-synthetic:  ## seconds, no data (what CI runs)
+	$(DA) reproduce --synthetic
+
+paper:            ## claims ledger, tables, figures and captions from the stored evaluation outputs
+	$(DA) paper claims
+	$(DA) paper tables
+	$(DA) paper figures
+
+check:            ## recompute everything in docs/paper and verify input hashes
+	$(DA) paper check
+
+release:          ## stage release/ and write MANIFEST.sha256 + SIZES.md
+	$(DA) release

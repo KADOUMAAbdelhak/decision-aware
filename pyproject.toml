@@ -74,6 +74,8 @@ ignore = ["N803", "N806", "RUF001", "RUF002", "RUF003"]
 "src/decision_aware/paper/claims.py" = ["E501"]
 "src/decision_aware/paper/captions.py" = ["E501"]
 "src/decision_aware/paper/tables.py" = ["E501"]
+# report templates and stage tables (one row / one command per line)
+"src/decision_aware/reproduce/*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
