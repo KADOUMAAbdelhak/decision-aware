@@ -489,6 +489,10 @@ def decision_pcr_run(
             console.print(f"[{i}/{len(args)}] {msg}")
 
 
+D042_METHODS = ("mint_sample", "ols")
+D042_TOL = 1e-9
+
+
 @decision_app.command("pcr-check")
 def decision_pcr_check() -> None:
     """Phase 5 C1: PCR completeness, commits, coherence and endpoint checks."""
@@ -501,15 +505,36 @@ def decision_pcr_check() -> None:
     mans = [
         json.loads((Path(d) / "manifest.json").read_text()) for d in inv.pcr_dir[inv.pcr_present]
     ]
+    if not mans:
+        raise typer.Exit(1)
     inc = max(m["max_reservation_incoherence"] for m in mans)
-    ep = {k: max((m["endpoint_max_rel_diff"][k] or 0.0) for m in mans)
-          for k in mans[0]["endpoint_max_rel_diff"]} if mans else {}  # fmt: skip
     from collections import Counter
 
     commits = dict(Counter(m["git_commit"][:7] for m in mans))
     dirty = sum(bool(m["git_dirty"]) for m in mans)
-    console.print(f"commits {commits}; dirty {dirty}; max incoherence {inc:.1e}; endpoints {ep}")
-    bad = inc > 1e-8 or any(v > 1e-10 for v in ep.values()) or not inv.pcr_present.all()
+    console.print(f"commits {commits}; dirty {dirty}; max incoherence {inc:.1e}")
+    # D-042: cost endpoints per (endpoint, method); the inherited M-TD input tolerance of the
+    # coherent routes with stored incoherence (mint_sample, ols) is allowed up to D042_TOL and
+    # every exceedance of 1e-10 is listed; violation-count differences are reported only.
+    worst: dict[tuple[str, str], float] = {}
+    vio: dict[str, float] = {}
+    for m in mans:
+        for k, bm in m["endpoint_by_method"].items():
+            for meth, v in bm.items():
+                worst[(k, meth)] = max(worst.get((k, meth), 0.0), v or 0.0)
+        for k, v in (m.get("endpoint_viol_max_rel_diff") or {}).items():
+            vio[k] = max(vio.get(k, 0.0), v or 0.0)
+    bad = inc > 1e-8 or not inv.pcr_present.all()
+    for (k, meth), v in sorted(worst.items()):
+        if v <= 1e-10:
+            continue
+        allowed = k == "m_td" and meth in D042_METHODS and v <= D042_TOL
+        bad |= not allowed
+        console.print(f"endpoint {k} {meth}: {v:.2e} ({'D-042 exception' if allowed else 'FAIL'})")
+    for k in sorted({k for k, _ in worst}):
+        mx = max(v for (kk, _), v in worst.items() if kk == k)
+        vc = vio.get(k, 0.0)
+        console.print(f"endpoint {k}: max cost rel diff {mx:.2e}; violation-count {vc:.2e}")
     if bad:
         raise typer.Exit(1)
 
