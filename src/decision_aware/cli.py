@@ -589,6 +589,24 @@ def decision_pcr_eval(
     console.print(f"figures: {outs['figures']}")
 
 
+@decision_app.command("pcr-followup")
+def decision_pcr_followup(
+    margins: bool = typer.Option(True, "--margins/--no-margins", help="recompute margin pass"),
+    workers: int = typer.Option(4),
+    allow_dirty: bool = AllowDirty,
+) -> None:
+    """Phase 5 follow-up (descriptive): c2 tables, D-044 conditioning, quantile
+    non-additivity, rule-table stability."""
+    from decision_aware.eval.phase5_followup import run
+    from decision_aware.manifest import git_state
+
+    if git_state()[1] and not allow_dirty:
+        console.print("[red]claim-generating: commit first (or --allow-dirty)[/red]")
+        raise typer.Exit(1)
+    outs = run(margins, workers)
+    console.print(f"follow-up outputs: {sorted(outs)}")
+
+
 @decision_app.command("pcr-tables")
 def decision_pcr_tables() -> None:
     """Phase 5: PHASE5_TABLES.md from the phase5_* evaluation outputs."""
