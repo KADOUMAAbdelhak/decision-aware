@@ -420,6 +420,10 @@
    {
     "Decision": "Phase 5 report erratum, \u03bb* range (log only; no result changed)",
     "ID": "D-048"
+   },
+   {
+    "Decision": "Smoke tolerances and the CI smoke variant (Phase 6 B2; set before any smoke run)",
+    "ID": "D-049"
    }
   ]
  },
