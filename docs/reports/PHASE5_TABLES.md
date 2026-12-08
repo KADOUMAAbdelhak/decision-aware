@@ -693,6 +693,459 @@ By policy (all levels and leads):
 | H5 selector vs best static (c4)          | timetrack   | disk     |    -97.20 |         1.00 |       12 | PCR/selector better | True       |
 | H5 selector vs best static (c4)          | timetrack   | mem      |    -57.12 |         0.92 |       12 | PCR/selector better | True       |
 
+## FU1 (follow-up 2a). Comparator 2 as co-headline (descriptive)
+
+Selector vs comparator 2 (accuracy-selected model, independent + M-IND), descriptive co-headline (no new Holm family). Median over leads of selector / c2 − 1 (%), primary scenario; ≥ 75 % scenario rule with the D-043 zero convention; F-SEL (primary family) counts for c2 over the 4 leads.
+
+| dataset     | metric   |   primary_median_pct |   share_same | holds_75   | direction        |   fsel_cells |   sel_better |   sel_practically_better |   sel_worse |   sel_practically_worse |
+|:------------|:---------|---------------------:|-------------:|:-----------|:-----------------|-------------:|-------------:|-------------------------:|------------:|------------------------:|
+| alibaba2018 | cpu      |                -1.73 |         0.50 | False      | selector cheaper |            4 |            2 |                        0 |           0 |                       0 |
+| alibaba2018 | mem      |                 1.84 |         0.50 | False      | c2 cheaper       |            4 |            1 |                        0 |           2 |                       0 |
+| timetrack   | cpu      |               -12.31 |         1.00 | True       | selector cheaper |            4 |            4 |                        4 |           0 |                       0 |
+| timetrack   | disk     |                -3.05 |         0.83 | True       | selector cheaper |            4 |            3 |                        1 |           0 |                       0 |
+| timetrack   | mem      |               -11.72 |         1.00 | True       | selector cheaper |            4 |            3 |                        3 |           0 |                       0 |
+
+Per cell (F-SEL, selector vs c2; rel < 0: selector cheaper):
+
+| dataset     | metric   |   lead |    rel |   ci_lo |   ci_hi |   p_holm | significant   | practical   |
+|:------------|:---------|-------:|-------:|--------:|--------:|---------:|:--------------|:------------|
+| alibaba2018 | cpu      |      1 | -0.023 |  -0.033 |  -0.012 |    0.000 | True          | False       |
+| alibaba2018 | cpu      |      5 | -0.029 |  -0.058 |   0.003 |    0.023 | True          | False       |
+| alibaba2018 | cpu      |     10 |  0.004 |  -0.031 |   0.033 |    0.802 | False         | False       |
+| alibaba2018 | cpu      |     30 | -0.008 |  -0.022 |   0.010 |    0.322 | False         | False       |
+| alibaba2018 | mem      |      1 | -0.014 |  -0.032 |   0.005 |    0.000 | True          | False       |
+| alibaba2018 | mem      |      5 |  0.006 |  -0.013 |   0.026 |    0.530 | False         | False       |
+| alibaba2018 | mem      |     10 |  0.022 |   0.003 |   0.039 |    0.038 | True          | False       |
+| alibaba2018 | mem      |     30 |  0.040 |   0.012 |   0.077 |    0.014 | True          | False       |
+| timetrack   | cpu      |      1 | -0.110 |  -0.120 |  -0.098 |    0.000 | True          | True        |
+| timetrack   | cpu      |      7 | -0.170 |  -0.194 |  -0.146 |    0.000 | True          | True        |
+| timetrack   | cpu      |     14 | -0.137 |  -0.173 |  -0.103 |    0.000 | True          | True        |
+| timetrack   | cpu      |     43 | -0.059 |  -0.087 |  -0.031 |    0.000 | True          | True        |
+| timetrack   | disk     |      1 | -0.007 |  -0.025 |   0.011 |    0.341 | False         | False       |
+| timetrack   | disk     |      7 | -0.028 |  -0.059 |   0.004 |    0.024 | True          | False       |
+| timetrack   | disk     |     14 | -0.076 |  -0.100 |  -0.054 |    0.000 | True          | True        |
+| timetrack   | disk     |     43 | -0.033 |  -0.067 |   0.000 |    0.016 | True          | False       |
+| timetrack   | mem      |      1 | -0.173 |  -0.193 |  -0.154 |    0.000 | True          | True        |
+| timetrack   | mem      |      7 | -0.102 |  -0.127 |  -0.073 |    0.000 | True          | True        |
+| timetrack   | mem      |     14 | -0.133 |  -0.153 |  -0.114 |    0.000 | True          | True        |
+| timetrack   | mem      |     43 |  0.036 |  -0.039 |   0.130 |    0.470 | False         | False       |
+
+## FU2 (follow-up 2b). Selector gain over comparator 1, decomposed
+
+Decomposition of the selector's gain over comparator 1, primary scenario, test, in % of reactive cost: total = c1 − selector = (c1 − c2) [MinT-shrink + M-BU vs independent + M-IND, same accuracy-selected model] + (c2 − selector) [decision-aware selection].
+
+| dataset     | metric   |   lead |    c1 |    c2 |   selector |   gain_total_pct |   part_mint_bu_vs_ind_mind_pct |   part_selection_pct |
+|:------------|:---------|-------:|------:|------:|-----------:|-----------------:|-------------------------------:|---------------------:|
+| alibaba2018 | cpu      |      1 | 1.136 | 0.975 |      0.953 |           18.239 |                         16.093 |                2.146 |
+| alibaba2018 | cpu      |      5 | 1.016 | 0.927 |      0.902 |           11.444 |                          8.984 |                2.460 |
+| alibaba2018 | cpu      |     10 | 0.988 | 0.898 |      0.900 |            8.808 |                          8.983 |               -0.175 |
+| alibaba2018 | cpu      |     30 | 0.956 | 0.860 |      0.849 |           10.654 |                          9.578 |                1.076 |
+| alibaba2018 | mem      |      1 | 1.121 | 0.974 |      0.963 |           15.805 |                         14.778 |                1.027 |
+| alibaba2018 | mem      |      5 | 1.017 | 0.920 |      0.930 |            8.795 |                          9.746 |               -0.951 |
+| alibaba2018 | mem      |     10 | 0.995 | 0.880 |      0.904 |            9.117 |                         11.450 |               -2.332 |
+| alibaba2018 | mem      |     30 | 0.980 | 0.845 |      0.873 |           10.625 |                         13.498 |               -2.873 |
+| timetrack   | cpu      |      1 | 0.812 | 0.848 |      0.755 |            5.701 |                         -3.651 |                9.353 |
+| timetrack   | cpu      |      7 | 0.972 | 0.975 |      0.809 |           16.228 |                         -0.348 |               16.576 |
+| timetrack   | cpu      |     14 | 1.063 | 1.060 |      0.916 |           14.745 |                          0.343 |               14.403 |
+| timetrack   | cpu      |     43 | 0.998 | 1.003 |      0.944 |            5.389 |                         -0.528 |                5.917 |
+| timetrack   | disk     |      1 | 0.782 | 0.783 |      0.777 |            0.426 |                         -0.105 |                0.531 |
+| timetrack   | disk     |      7 | 1.073 | 1.019 |      0.990 |            8.271 |                          5.422 |                2.850 |
+| timetrack   | disk     |     14 | 1.104 | 1.057 |      0.977 |           12.690 |                          4.644 |                8.046 |
+| timetrack   | disk     |     43 | 1.070 | 1.016 |      0.983 |            8.722 |                          5.369 |                3.353 |
+| timetrack   | mem      |      1 | 0.999 | 0.996 |      0.823 |           17.613 |                          0.299 |               17.314 |
+| timetrack   | mem      |      7 | 0.932 | 0.917 |      0.824 |           10.812 |                          1.506 |                9.306 |
+| timetrack   | mem      |     14 | 0.946 | 0.919 |      0.797 |           14.902 |                          2.693 |               12.209 |
+| timetrack   | mem      |     43 | 0.951 | 0.918 |      0.952 |           -0.179 |                          3.258 |               -3.436 |
+
+## FU3 (follow-up 3, D-044). Allocation-rule conditioning
+
+D-044 allocation-rule conditioning (log only). Counts of partition × lead × route × parent (any margin level, any of the test / V1 / V2 margin sets) with tol = 1e-9 · max(1, |m_parent|): `literal` = Σ max(m_c, 0) < tol or every |m_c| ≤ tol (the brief's condition); `a_zero` = Σ max(m_c, 0) = 0 (all children ≤ 0: the well-defined fallback branch unless also near 0); `a_tiny` = 0 < Σ max(m_c, 0) < tol (shares decided by rounding-size positive parts); `b_near0` = every child margin within tol of 0; `ill` = a_tiny or b_near0. basis p4_m_td = Phase 4 M-TD margins (route's own forecast), pcr = PCR margins (S·ŷ_bottom).
+
+| basis   | dataset     | metric   |   literal |   a_zero |   a_tiny |   b_near0 |   ill |
+|:--------|:------------|:---------|----------:|---------:|---------:|----------:|------:|
+| p4_m_td | alibaba2018 | cpu      |     31076 |    30444 |      832 |         0 |   832 |
+| p4_m_td | alibaba2018 | mem      |      7221 |     6785 |      447 |       462 |   515 |
+| p4_m_td | timetrack   | cpu      |      4758 |     4728 |       30 |         0 |    30 |
+| p4_m_td | timetrack   | disk     |       630 |      630 |        0 |         0 |     0 |
+| p4_m_td | timetrack   | mem      |      1348 |     1348 |        0 |         0 |     0 |
+| pcr     | alibaba2018 | cpu      |     33173 |    32486 |      888 |         0 |   888 |
+| pcr     | alibaba2018 | mem      |      7929 |     7492 |      448 |       504 |   558 |
+| pcr     | timetrack   | cpu      |      4979 |     4946 |       33 |         0 |    33 |
+| pcr     | timetrack   | disk     |       713 |      713 |        0 |         0 |     0 |
+| pcr     | timetrack   | mem      |      1412 |     1412 |        0 |         0 |     0 |
+
+Routes with ill-conditioned cases (all at margin level q = 0.5):
+
+| basis   | dataset     | metric   | model              | method         |   literal |   a_zero |   a_tiny |   b_near0 |   ill |
+|:--------|:------------|:---------|:-------------------|:---------------|----------:|---------:|---------:|----------:|------:|
+| p4_m_td | alibaba2018 | cpu      | dlinear            | bu             |       373 |      351 |       22 |         0 |    22 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | mo             |       577 |      535 |       42 |         0 |    42 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | td_fcst        |       610 |      568 |       42 |         0 |    42 |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | bu             |       412 |      396 |       16 |         0 |    16 |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | mo             |       634 |      600 |       34 |         0 |    34 |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | td_fcst        |       660 |      622 |       38 |         0 |    38 |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | wls_var        |       440 |      438 |        2 |         0 |     2 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | bu             |       386 |      364 |       22 |         0 |    22 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | mo             |       646 |      608 |       38 |         0 |    38 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | td_fcst        |       673 |      633 |       40 |         0 |    40 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | bu             |       107 |      106 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | erm            |       124 |      122 |        3 |         0 |     3 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | mint_robust    |       107 |       77 |       51 |         0 |    51 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | mint_shrink    |       107 |       74 |       53 |         0 |    53 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | mo             |       107 |      103 |        6 |         0 |     6 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | nn_mint_shrink |       107 |       71 |       52 |         0 |    52 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | nn_ols         |       107 |       77 |       47 |         0 |    47 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | nn_wls_var     |       107 |       80 |       47 |         0 |    47 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | ols            |       107 |       78 |       52 |         0 |    52 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | td_fcst        |       107 |       81 |       42 |         0 |    42 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | wls_struct     |       107 |       97 |       15 |         0 |    15 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | wls_var        |       107 |       77 |       53 |         0 |    53 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | erm            |       124 |      124 |        9 |         0 |     9 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | mint_robust    |        58 |       53 |       11 |         0 |    11 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | mint_shrink    |        58 |       47 |       14 |         0 |    14 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | nn_mint_shrink |        58 |       47 |       11 |         0 |    11 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | nn_ols         |        58 |       45 |       13 |         0 |    13 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | nn_wls_var     |        58 |       51 |       11 |         0 |    11 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | ols            |        58 |       45 |       13 |         0 |    13 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | td_fcst        |        58 |       52 |       13 |         0 |    13 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | wls_struct     |        58 |       54 |        8 |         0 |     8 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | wls_var        |        58 |       50 |       11 |         0 |    11 |
+| p4_m_td | alibaba2018 | mem      | arima              | erm            |        32 |       30 |        2 |         0 |     2 |
+| p4_m_td | alibaba2018 | mem      | chronos_bolt_small | erm            |        26 |       24 |        2 |         0 |     2 |
+| p4_m_td | alibaba2018 | mem      | dlinear            | erm            |       235 |      225 |       10 |         0 |    10 |
+| p4_m_td | alibaba2018 | mem      | lgbm_local         | erm            |        21 |       20 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | erm            |       148 |      141 |        7 |         0 |     7 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | mint_robust    |       158 |      157 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | mint_shrink    |       146 |      145 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | nn_mint_shrink |       146 |      145 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | nn_wls_var     |       134 |      133 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | patchtst           | wls_var        |       134 |      133 |        1 |         0 |     1 |
+| p4_m_td | alibaba2018 | mem      | persistence        | bu             |        44 |       43 |        1 |        42 |    43 |
+| p4_m_td | alibaba2018 | mem      | persistence        | erm            |        26 |       23 |        4 |         0 |     4 |
+| p4_m_td | alibaba2018 | mem      | persistence        | mint_robust    |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | mint_shrink    |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | mo             |        44 |       36 |       18 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | nn_mint_shrink |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | nn_ols         |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | nn_wls_var     |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | ols            |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | td_fcst        |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | wls_struct     |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | persistence        | wls_var        |        44 |        0 |       44 |        42 |    44 |
+| p4_m_td | alibaba2018 | mem      | ridge              | erm            |        57 |       56 |        1 |         0 |     1 |
+| p4_m_td | timetrack   | cpu      | persistence        | bu             |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | mint_robust    |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | mint_shrink    |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | nn_mint_shrink |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | nn_ols         |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | nn_wls_var     |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | ols            |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | td_fcst        |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | wls_struct     |         5 |        2 |        3 |         0 |     3 |
+| p4_m_td | timetrack   | cpu      | persistence        | wls_var        |         5 |        2 |        3 |         0 |     3 |
+| pcr     | alibaba2018 | cpu      | dlinear            | bu             |       373 |      351 |       22 |         0 |    22 |
+| pcr     | alibaba2018 | cpu      | dlinear            | independent    |       373 |      351 |       22 |         0 |    22 |
+| pcr     | alibaba2018 | cpu      | dlinear            | mo             |       577 |      535 |       42 |         0 |    42 |
+| pcr     | alibaba2018 | cpu      | dlinear            | td_fcst        |       610 |      568 |       42 |         0 |    42 |
+| pcr     | alibaba2018 | cpu      | itransformer       | bu             |       412 |      396 |       16 |         0 |    16 |
+| pcr     | alibaba2018 | cpu      | itransformer       | independent    |       412 |      396 |       16 |         0 |    16 |
+| pcr     | alibaba2018 | cpu      | itransformer       | mo             |       634 |      600 |       34 |         0 |    34 |
+| pcr     | alibaba2018 | cpu      | itransformer       | td_fcst        |       660 |      622 |       38 |         0 |    38 |
+| pcr     | alibaba2018 | cpu      | itransformer       | wls_var        |       440 |      438 |        2 |         0 |     2 |
+| pcr     | alibaba2018 | cpu      | patchtst           | bu             |       386 |      364 |       22 |         0 |    22 |
+| pcr     | alibaba2018 | cpu      | patchtst           | independent    |       386 |      364 |       22 |         0 |    22 |
+| pcr     | alibaba2018 | cpu      | patchtst           | mo             |       646 |      608 |       38 |         0 |    38 |
+| pcr     | alibaba2018 | cpu      | patchtst           | td_fcst        |       673 |      633 |       40 |         0 |    40 |
+| pcr     | alibaba2018 | cpu      | persistence        | bu             |       107 |      106 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | cpu      | persistence        | erm            |       124 |      122 |        3 |         0 |     3 |
+| pcr     | alibaba2018 | cpu      | persistence        | independent    |       107 |      106 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | cpu      | persistence        | mint_robust    |       107 |       78 |       51 |         0 |    51 |
+| pcr     | alibaba2018 | cpu      | persistence        | mint_shrink    |       107 |       74 |       53 |         0 |    53 |
+| pcr     | alibaba2018 | cpu      | persistence        | mo             |       107 |      103 |        6 |         0 |     6 |
+| pcr     | alibaba2018 | cpu      | persistence        | nn_mint_shrink |       107 |       70 |       53 |         0 |    53 |
+| pcr     | alibaba2018 | cpu      | persistence        | nn_ols         |       107 |       79 |       45 |         0 |    45 |
+| pcr     | alibaba2018 | cpu      | persistence        | nn_wls_var     |       107 |       81 |       46 |         0 |    46 |
+| pcr     | alibaba2018 | cpu      | persistence        | ols            |       107 |       80 |       50 |         0 |    50 |
+| pcr     | alibaba2018 | cpu      | persistence        | td_fcst        |       107 |       81 |       42 |         0 |    42 |
+| pcr     | alibaba2018 | cpu      | persistence        | wls_struct     |       107 |       97 |       15 |         0 |    15 |
+| pcr     | alibaba2018 | cpu      | persistence        | wls_var        |       107 |       78 |       52 |         0 |    52 |
+| pcr     | alibaba2018 | cpu      | snaive             | erm            |       124 |      124 |        9 |         0 |     9 |
+| pcr     | alibaba2018 | cpu      | snaive             | mint_robust    |        58 |       53 |       11 |         0 |    11 |
+| pcr     | alibaba2018 | cpu      | snaive             | mint_shrink    |        58 |       47 |       14 |         0 |    14 |
+| pcr     | alibaba2018 | cpu      | snaive             | nn_mint_shrink |        58 |       47 |       11 |         0 |    11 |
+| pcr     | alibaba2018 | cpu      | snaive             | nn_ols         |        58 |       45 |       13 |         0 |    13 |
+| pcr     | alibaba2018 | cpu      | snaive             | nn_wls_var     |        58 |       51 |       11 |         0 |    11 |
+| pcr     | alibaba2018 | cpu      | snaive             | ols            |        58 |       45 |       13 |         0 |    13 |
+| pcr     | alibaba2018 | cpu      | snaive             | td_fcst        |        58 |       52 |       13 |         0 |    13 |
+| pcr     | alibaba2018 | cpu      | snaive             | wls_struct     |        58 |       54 |        8 |         0 |     8 |
+| pcr     | alibaba2018 | cpu      | snaive             | wls_var        |        58 |       50 |       11 |         0 |    11 |
+| pcr     | alibaba2018 | mem      | arima              | erm            |        32 |       30 |        2 |         0 |     2 |
+| pcr     | alibaba2018 | mem      | chronos_bolt_small | erm            |        26 |       24 |        2 |         0 |     2 |
+| pcr     | alibaba2018 | mem      | dlinear            | erm            |       235 |      225 |       10 |         0 |    10 |
+| pcr     | alibaba2018 | mem      | lgbm_local         | erm            |        21 |       20 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | patchtst           | erm            |       148 |      141 |        7 |         0 |     7 |
+| pcr     | alibaba2018 | mem      | patchtst           | mint_robust    |       158 |      157 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | patchtst           | mint_shrink    |       146 |      145 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | patchtst           | nn_mint_shrink |       146 |      145 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | patchtst           | nn_wls_var     |       134 |      133 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | patchtst           | wls_var        |       134 |      133 |        1 |         0 |     1 |
+| pcr     | alibaba2018 | mem      | persistence        | bu             |        44 |       43 |        1 |        42 |    43 |
+| pcr     | alibaba2018 | mem      | persistence        | erm            |        26 |       23 |        4 |         0 |     4 |
+| pcr     | alibaba2018 | mem      | persistence        | independent    |        44 |       43 |        1 |        42 |    43 |
+| pcr     | alibaba2018 | mem      | persistence        | mint_robust    |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | mint_shrink    |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | mo             |        44 |       36 |       18 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | nn_mint_shrink |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | nn_ols         |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | nn_wls_var     |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | ols            |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | td_fcst        |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | wls_struct     |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | persistence        | wls_var        |        44 |        0 |       44 |        42 |    44 |
+| pcr     | alibaba2018 | mem      | ridge              | erm            |        57 |       56 |        1 |         0 |     1 |
+| pcr     | timetrack   | cpu      | persistence        | bu             |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | independent    |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | mint_robust    |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | mint_shrink    |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | nn_mint_shrink |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | nn_ols         |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | nn_wls_var     |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | ols            |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | td_fcst        |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | wls_struct     |         5 |        2 |        3 |         0 |     3 |
+| pcr     | timetrack   | cpu      | persistence        | wls_var        |         5 |        2 |        3 |         0 |     3 |
+
+Partitions with ill-conditioned cases:
+
+| basis   | dataset     | metric   | model              | variant     |   fold |   seed | known_d042   |   cases | methods                                                                                                                   | leads        |
+|:--------|:------------|:---------|:-------------------|:------------|-------:|-------:|:-------------|--------:|:--------------------------------------------------------------------------------------------------------------------------|:-------------|
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      0 | False        |      10 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      1 | False        |       9 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      2 | False        |      11 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      0 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      1 | False        |       8 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      2 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      0 | False        |       8 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      1 | False        |       8 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      2 | False        |       9 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      0 | False        |       8 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      1 | False        |       8 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      2 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      0 | False        |       5 | mo, td_fcst, wls_var                                                                                                      | 1, 5, 30     |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      1 | False        |       5 | mo, td_fcst                                                                                                               | 1, 5, 30     |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      2 | False        |       2 | mo, td_fcst                                                                                                               | 1            |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      0 | False        |       6 | bu, mo, td_fcst                                                                                                           | 5, 30        |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      1 | False        |       5 | bu, mo, td_fcst                                                                                                           | 10, 30       |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      2 | False        |       8 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      3 |      0 | False        |       4 | bu, mo, td_fcst                                                                                                           | 1, 5         |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      3 |      2 | False        |      10 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      0 | False        |       5 | mo, td_fcst, wls_var                                                                                                      | 1, 5, 30     |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      1 | False        |       5 | mo, td_fcst                                                                                                               | 1, 5, 30     |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      2 | False        |       2 | mo, td_fcst                                                                                                               | 1            |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      0 | False        |       6 | bu, mo, td_fcst                                                                                                           | 5, 30        |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      1 | False        |       5 | bu, mo, td_fcst                                                                                                           | 10, 30       |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      2 | False        |       8 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      3 |      0 | False        |       4 | bu, mo, td_fcst                                                                                                           | 1, 5         |
+| p4_m_td | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      3 |      2 | False        |      10 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      0 | False        |       7 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      1 | False        |       9 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      2 | False        |      10 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      0 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      1 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      2 | False        |       6 | bu, mo, td_fcst                                                                                                           | 10, 30       |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      0 | False        |      10 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      1 | False        |       9 | bu, mo, td_fcst                                                                                                           | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      2 | False        |       7 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      0 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      1 | False        |       9 | bu, mo, td_fcst                                                                                                           | 5, 10, 30    |
+| p4_m_td | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      2 | False        |       6 | bu, mo, td_fcst                                                                                                           | 10, 30       |
+| p4_m_td | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      1 |      0 | False        |     120 | mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                       | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      2 |      0 | False        |     183 | erm, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                  | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      3 |      0 | True         |     119 | bu, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                   | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | prereg_v1.0 |      1 |      0 | False        |      37 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                      | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | cpu      | snaive             | prereg_v1.0 |      2 |      0 | False        |      77 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                      | 1, 5, 10, 30 |
+| p4_m_td | alibaba2018 | mem      | arima              | prereg_v1.0 |      2 |      0 | False        |       2 | erm                                                                                                                       | 5, 10        |
+| p4_m_td | alibaba2018 | mem      | chronos_bolt_small | prereg_v1.0 |      2 |      0 | False        |       2 | erm                                                                                                                       | 10, 30       |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.0 |      2 |      1 | False        |       2 | erm                                                                                                                       | 1            |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.0 |      2 |      2 | False        |       2 | erm                                                                                                                       | 1            |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      1 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      1 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      0 | False        |       2 | erm                                                                                                                       | 1            |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      1 | False        |       1 | erm                                                                                                                       | 10           |
+| p4_m_td | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      2 | False        |       1 | erm                                                                                                                       | 1            |
+| p4_m_td | alibaba2018 | mem      | lgbm_local         | prereg_v1.0 |      3 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      1 |      0 | False        |       1 | erm                                                                                                                       | 30           |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      2 |      0 | False        |       1 | erm                                                                                                                       | 5            |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      2 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      0 | False        |       6 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_wls_var, wls_var                                                        | 5, 30        |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      1 | False        |       2 | erm                                                                                                                       | 10, 30       |
+| p4_m_td | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| p4_m_td | alibaba2018 | mem      | persistence        | prereg_v1.0 |      1 |      0 | False        |     143 | bu, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                   | 1            |
+| p4_m_td | alibaba2018 | mem      | persistence        | prereg_v1.0 |      2 |      0 | True         |     169 | bu, erm, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var              | 1, 5, 30     |
+| p4_m_td | alibaba2018 | mem      | persistence        | prereg_v1.0 |      3 |      0 | False        |     175 | bu, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                   | 1, 5         |
+| p4_m_td | alibaba2018 | mem      | ridge              | prereg_v1.1 |      1 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| p4_m_td | timetrack   | cpu      | persistence        | prereg_v1.0 |      1 |      0 | False        |      10 | bu, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                       | 1            |
+| p4_m_td | timetrack   | cpu      | persistence        | prereg_v1.0 |      6 |      0 | False        |      10 | bu, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                       | 1            |
+| p4_m_td | timetrack   | cpu      | persistence        | prereg_v1.0 |      8 |      0 | False        |      10 | bu, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                       | 1            |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      0 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      1 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      1 |      2 | False        |      14 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      0 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      1 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.0 |      2 |      2 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      0 | False        |       8 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      1 | False        |       8 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      1 |      2 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      0 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      1 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | dlinear            | prereg_v1.1 |      2 |      2 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      0 | False        |       5 | mo, td_fcst, wls_var                                                                                                      | 1, 5, 30     |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      1 | False        |       5 | mo, td_fcst                                                                                                               | 1, 5, 30     |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      1 |      2 | False        |       2 | mo, td_fcst                                                                                                               | 1            |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      0 | False        |       8 | bu, independent, mo, td_fcst                                                                                              | 5, 30        |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      1 | False        |       6 | bu, independent, mo, td_fcst                                                                                              | 10, 30       |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      2 |      2 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      3 |      0 | False        |       5 | bu, independent, mo, td_fcst                                                                                              | 1, 5         |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.0 |      3 |      2 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      0 | False        |       5 | mo, td_fcst, wls_var                                                                                                      | 1, 5, 30     |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      1 | False        |       5 | mo, td_fcst                                                                                                               | 1, 5, 30     |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      1 |      2 | False        |       2 | mo, td_fcst                                                                                                               | 1            |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      0 | False        |       8 | bu, independent, mo, td_fcst                                                                                              | 5, 30        |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      1 | False        |       6 | bu, independent, mo, td_fcst                                                                                              | 10, 30       |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      2 |      2 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      3 |      0 | False        |       5 | bu, independent, mo, td_fcst                                                                                              | 1, 5         |
+| pcr     | alibaba2018 | cpu      | itransformer       | prereg_v1.1 |      3 |      2 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      0 | False        |       7 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      1 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      1 |      2 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      0 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      1 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.0 |      2 |      2 | False        |       8 | bu, independent, mo, td_fcst                                                                                              | 10, 30       |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      0 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      1 | False        |      10 | bu, independent, mo, td_fcst                                                                                              | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      1 |      2 | False        |       7 | mo, td_fcst                                                                                                               | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      0 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      1 | False        |      12 | bu, independent, mo, td_fcst                                                                                              | 5, 10, 30    |
+| pcr     | alibaba2018 | cpu      | patchtst           | prereg_v1.1 |      2 |      2 | False        |       8 | bu, independent, mo, td_fcst                                                                                              | 10, 30       |
+| pcr     | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      1 |      0 | False        |     116 | mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                       | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      2 |      0 | False        |     183 | erm, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                  | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | persistence        | prereg_v1.0 |      3 |      0 | True         |     119 | bu, independent, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var      | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | snaive             | prereg_v1.0 |      1 |      0 | False        |      37 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                      | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | cpu      | snaive             | prereg_v1.0 |      2 |      0 | False        |      77 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var                      | 1, 5, 10, 30 |
+| pcr     | alibaba2018 | mem      | arima              | prereg_v1.0 |      2 |      0 | False        |       2 | erm                                                                                                                       | 5, 10        |
+| pcr     | alibaba2018 | mem      | chronos_bolt_small | prereg_v1.0 |      2 |      0 | False        |       2 | erm                                                                                                                       | 10, 30       |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.0 |      2 |      1 | False        |       2 | erm                                                                                                                       | 1            |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.0 |      2 |      2 | False        |       2 | erm                                                                                                                       | 1            |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      1 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      1 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      0 | False        |       2 | erm                                                                                                                       | 1            |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      1 | False        |       1 | erm                                                                                                                       | 10           |
+| pcr     | alibaba2018 | mem      | dlinear            | prereg_v1.1 |      2 |      2 | False        |       1 | erm                                                                                                                       | 1            |
+| pcr     | alibaba2018 | mem      | lgbm_local         | prereg_v1.0 |      3 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      1 |      0 | False        |       1 | erm                                                                                                                       | 30           |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      2 |      0 | False        |       1 | erm                                                                                                                       | 5            |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.0 |      2 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      0 | False        |       6 | erm, mint_robust, mint_shrink, nn_mint_shrink, nn_wls_var, wls_var                                                        | 5, 30        |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      1 | False        |       2 | erm                                                                                                                       | 10, 30       |
+| pcr     | alibaba2018 | mem      | patchtst           | prereg_v1.1 |      2 |      2 | False        |       1 | erm                                                                                                                       | 30           |
+| pcr     | alibaba2018 | mem      | persistence        | prereg_v1.0 |      1 |      0 | False        |     156 | bu, independent, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var      | 1            |
+| pcr     | alibaba2018 | mem      | persistence        | prereg_v1.0 |      2 |      0 | True         |     184 | bu, erm, independent, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var | 1, 5, 30     |
+| pcr     | alibaba2018 | mem      | persistence        | prereg_v1.0 |      3 |      0 | False        |     190 | bu, independent, mint_robust, mint_shrink, mo, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var      | 1, 5         |
+| pcr     | alibaba2018 | mem      | ridge              | prereg_v1.1 |      1 |      0 | False        |       1 | erm                                                                                                                       | 10           |
+| pcr     | timetrack   | cpu      | persistence        | prereg_v1.0 |      1 |      0 | False        |      11 | bu, independent, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var          | 1            |
+| pcr     | timetrack   | cpu      | persistence        | prereg_v1.0 |      6 |      0 | False        |      11 | bu, independent, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var          | 1            |
+| pcr     | timetrack   | cpu      | persistence        | prereg_v1.0 |      8 |      0 | False        |      11 | bu, independent, mint_robust, mint_shrink, nn_mint_shrink, nn_ols, nn_wls_var, ols, td_fcst, wls_struct, wls_var          | 1            |
+
+## FU4 (follow-up 4). Quantile non-additivity at parents (exploratory)
+
+**Exploratory.** Quantile non-additivity at parent nodes on validation residuals of S·ŷ_bottom (PCR's residuals), test margins, all routes × folds × seeds: ratio Σ children's margins / parent margin (median, IQR), median pairwise correlation of the children's calibration residuals, test coverage at the parent of Σ children's own reservations and of the parent's own reservation (target q). Figure: `figures/phase5_nonadditivity.png`.
+
+| dataset     | metric   | parent_level   |   lead |     q |     n |   ratio_median |   ratio_q25 |   ratio_q75 |   child_corr_median |   coverage_sum_children |   coverage_parent_own |
+|:------------|:---------|:---------------|-------:|------:|------:|---------------:|------------:|------------:|--------------------:|------------------------:|----------------------:|
+| alibaba2018 | cpu      | cluster        |      1 | 0.950 |  1182 |          1.059 |       1.038 |       1.088 |               0.851 |                   0.948 |                 0.939 |
+| alibaba2018 | cpu      | cluster        |      1 | 0.990 |  1182 |          1.046 |       1.029 |       1.065 |               0.851 |                   0.988 |                 0.986 |
+| alibaba2018 | cpu      | domain         |      1 | 0.950 | 16548 |          1.396 |       1.318 |       1.494 |               0.463 |                   0.976 |                 0.941 |
+| alibaba2018 | cpu      | domain         |      1 | 0.990 | 16548 |          1.410 |       1.322 |       1.521 |               0.463 |                   0.995 |                 0.985 |
+| alibaba2018 | cpu      | cluster        |      5 | 0.950 |  1177 |          1.037 |       1.029 |       1.050 |               0.903 |                   0.938 |                 0.931 |
+| alibaba2018 | cpu      | cluster        |      5 | 0.990 |  1177 |          1.036 |       1.021 |       1.048 |               0.903 |                   0.989 |                 0.987 |
+| alibaba2018 | cpu      | domain         |      5 | 0.950 | 16478 |          1.265 |       1.211 |       1.372 |               0.584 |                   0.968 |                 0.935 |
+| alibaba2018 | cpu      | domain         |      5 | 0.990 | 16478 |          1.264 |       1.209 |       1.372 |               0.584 |                   0.995 |                 0.986 |
+| alibaba2018 | cpu      | cluster        |     10 | 0.950 |  1176 |          1.040 |       1.028 |       1.052 |               0.912 |                   0.939 |                 0.933 |
+| alibaba2018 | cpu      | cluster        |     10 | 0.990 |  1176 |          1.036 |       1.027 |       1.061 |               0.912 |                   0.988 |                 0.987 |
+| alibaba2018 | cpu      | domain         |     10 | 0.950 | 16464 |          1.256 |       1.206 |       1.391 |               0.605 |                   0.968 |                 0.935 |
+| alibaba2018 | cpu      | domain         |     10 | 0.990 | 16464 |          1.266 |       1.181 |       1.353 |               0.605 |                   0.993 |                 0.986 |
+| alibaba2018 | cpu      | cluster        |     30 | 0.950 |  1152 |          1.034 |       1.023 |       1.045 |               0.919 |                   0.947 |                 0.941 |
+| alibaba2018 | cpu      | cluster        |     30 | 0.990 |  1152 |          1.015 |       1.006 |       1.026 |               0.919 |                   0.986 |                 0.985 |
+| alibaba2018 | cpu      | domain         |     30 | 0.950 | 16128 |          1.255 |       1.208 |       1.304 |               0.633 |                   0.969 |                 0.940 |
+| alibaba2018 | cpu      | domain         |     30 | 0.990 | 16128 |          1.191 |       1.122 |       1.263 |               0.633 |                   0.991 |                 0.985 |
+| alibaba2018 | mem      | cluster        |      1 | 0.950 |  1092 |          1.076 |       1.064 |       1.090 |               0.808 |                   0.946 |                 0.933 |
+| alibaba2018 | mem      | cluster        |      1 | 0.990 |  1092 |          1.068 |       1.053 |       1.084 |               0.808 |                   0.987 |                 0.983 |
+| alibaba2018 | mem      | domain         |      1 | 0.950 | 15288 |          1.459 |       1.388 |       1.539 |               0.363 |                   0.979 |                 0.935 |
+| alibaba2018 | mem      | domain         |      1 | 0.990 | 15288 |          1.431 |       1.349 |       1.534 |               0.363 |                   0.996 |                 0.983 |
+| alibaba2018 | mem      | cluster        |      5 | 0.950 |  1092 |          1.067 |       1.050 |       1.087 |               0.858 |                   0.942 |                 0.932 |
+| alibaba2018 | mem      | cluster        |      5 | 0.990 |  1092 |          1.023 |       1.003 |       1.048 |               0.858 |                   0.989 |                 0.988 |
+| alibaba2018 | mem      | domain         |      5 | 0.950 | 15288 |          1.357 |       1.292 |       1.434 |               0.459 |                   0.972 |                 0.933 |
+| alibaba2018 | mem      | domain         |      5 | 0.990 | 15288 |          1.304 |       1.214 |       1.391 |               0.459 |                   0.995 |                 0.985 |
+| alibaba2018 | mem      | cluster        |     10 | 0.950 |  1092 |          1.062 |       1.045 |       1.082 |               0.837 |                   0.938 |                 0.927 |
+| alibaba2018 | mem      | cluster        |     10 | 0.990 |  1092 |          1.036 |       1.020 |       1.058 |               0.837 |                   0.987 |                 0.984 |
+| alibaba2018 | mem      | domain         |     10 | 0.950 | 15288 |          1.388 |       1.311 |       1.465 |               0.423 |                   0.974 |                 0.929 |
+| alibaba2018 | mem      | domain         |     10 | 0.990 | 15288 |          1.320 |       1.238 |       1.437 |               0.423 |                   0.996 |                 0.984 |
+| alibaba2018 | mem      | cluster        |     30 | 0.950 |  1092 |          1.078 |       1.056 |       1.106 |               0.814 |                   0.943 |                 0.931 |
+| alibaba2018 | mem      | cluster        |     30 | 0.990 |  1092 |          1.050 |       1.030 |       1.072 |               0.814 |                   0.986 |                 0.982 |
+| alibaba2018 | mem      | domain         |     30 | 0.950 | 15288 |          1.442 |       1.358 |       1.539 |               0.376 |                   0.980 |                 0.933 |
+| alibaba2018 | mem      | domain         |     30 | 0.990 | 15288 |          1.411 |       1.307 |       1.530 |               0.376 |                   0.997 |                 0.982 |
+| timetrack   | cpu      | cluster        |      1 | 0.950 |  2792 |          1.238 |       1.128 |       1.355 |               0.023 |                   0.957 |                 0.949 |
+| timetrack   | cpu      | cluster        |      1 | 0.990 |  2792 |          1.409 |       1.279 |       1.574 |               0.023 |                   0.996 |                 0.990 |
+| timetrack   | cpu      | cluster        |      7 | 0.950 |  2792 |          1.049 |       0.897 |       1.209 |               0.023 |                   0.951 |                 0.948 |
+| timetrack   | cpu      | cluster        |      7 | 0.990 |  2792 |          1.345 |       1.202 |       1.574 |               0.023 |                   0.996 |                 0.989 |
+| timetrack   | cpu      | cluster        |     14 | 0.950 |  2792 |          1.082 |       0.949 |       1.226 |               0.024 |                   0.951 |                 0.947 |
+| timetrack   | cpu      | cluster        |     14 | 0.990 |  2792 |          1.430 |       1.239 |       1.576 |               0.024 |                   0.997 |                 0.989 |
+| timetrack   | cpu      | cluster        |     43 | 0.950 |  2792 |          1.057 |       0.926 |       1.140 |               0.031 |                   0.948 |                 0.947 |
+| timetrack   | cpu      | cluster        |     43 | 0.990 |  2792 |          1.310 |       1.197 |       1.468 |               0.031 |                   0.997 |                 0.989 |
+| timetrack   | disk     | cluster        |      1 | 0.950 |  2904 |          1.046 |       0.867 |       1.246 |               0.003 |                   0.951 |                 0.948 |
+| timetrack   | disk     | cluster        |      1 | 0.990 |  2904 |          1.391 |       1.239 |       1.862 |               0.003 |                   0.997 |                 0.990 |
+| timetrack   | disk     | cluster        |      7 | 0.950 |  2904 |          1.263 |       1.051 |       1.592 |               0.003 |                   0.959 |                 0.949 |
+| timetrack   | disk     | cluster        |      7 | 0.990 |  2904 |          1.819 |       1.387 |       2.353 |               0.003 |                   0.999 |                 0.990 |
+| timetrack   | disk     | cluster        |     14 | 0.950 |  2904 |          1.183 |       0.989 |       1.422 |               0.007 |                   0.952 |                 0.942 |
+| timetrack   | disk     | cluster        |     14 | 0.990 |  2904 |          1.769 |       1.447 |       1.977 |               0.007 |                   0.998 |                 0.986 |
+| timetrack   | disk     | cluster        |     43 | 0.950 |  2904 |          1.224 |       1.079 |       1.340 |               0.024 |                   0.946 |                 0.936 |
+| timetrack   | disk     | cluster        |     43 | 0.990 |  2904 |          1.677 |       1.417 |       1.976 |               0.024 |                   0.997 |                 0.984 |
+| timetrack   | mem      | cluster        |      1 | 0.950 |  2568 |          1.382 |       1.229 |       1.549 |               0.031 |                   0.960 |                 0.948 |
+| timetrack   | mem      | cluster        |      1 | 0.990 |  2568 |          1.358 |       1.178 |       1.518 |               0.031 |                   0.993 |                 0.991 |
+| timetrack   | mem      | cluster        |      7 | 0.950 |  2568 |          1.235 |       1.078 |       1.389 |               0.058 |                   0.951 |                 0.944 |
+| timetrack   | mem      | cluster        |      7 | 0.990 |  2568 |          1.407 |       1.347 |       1.488 |               0.058 |                   0.996 |                 0.989 |
+| timetrack   | mem      | cluster        |     14 | 0.950 |  2568 |          1.267 |       1.062 |       1.391 |               0.058 |                   0.951 |                 0.944 |
+| timetrack   | mem      | cluster        |     14 | 0.990 |  2568 |          1.406 |       1.353 |       1.479 |               0.058 |                   0.996 |                 0.990 |
+| timetrack   | mem      | cluster        |     43 | 0.950 |  2568 |          1.253 |       0.993 |       1.375 |               0.072 |                   0.955 |                 0.948 |
+| timetrack   | mem      | cluster        |     43 | 0.990 |  2568 |          1.415 |       1.381 |       1.471 |               0.072 |                   0.996 |                 0.989 |
+
+## FU5 (follow-up 5). Rule-table stability and MCS
+
+Rule-table stability, primary scenario: per-fold selected route vs the modal route of the cell (ties → lexical); test and validation gaps of non-modal selections relative to the modal route in the same fold (%; negative = the fold's choice is cheaper); share of selections in the 10 % MCS at every level and at any level of the lead; stability at route, (method, policy) and margin-policy-family level.
+
+| dataset     | metric   |   lead |   folds |   distinct_routes |   share_modal_route |   share_modal_method_policy |   share_modal_family | modal_family   |   nonmodal_test_gap_median |   nonmodal_test_gap_rel_pct_median |   nonmodal_val_gap_rel_pct_median |   share_all_levels_in_mcs |   share_any_level_in_mcs |
+|:------------|:---------|-------:|--------:|------------------:|--------------------:|----------------------------:|---------------------:|:---------------|---------------------------:|-----------------------------------:|----------------------------------:|--------------------------:|-------------------------:|
+| alibaba2018 | cpu      |      1 |       3 |                 3 |               0.333 |                       0.667 |                1.000 | M-TD           |                     -0.007 |                             -0.690 |                            -1.789 |                     0.000 |                    1.000 |
+| alibaba2018 | cpu      |      5 |       3 |                 3 |               0.333 |                       0.333 |                1.000 | M-TD           |                     -0.029 |                             -3.166 |                            -9.838 |                     0.333 |                    0.667 |
+| alibaba2018 | cpu      |     10 |       3 |                 3 |               0.333 |                       0.333 |                0.667 | M-TD           |                     -0.001 |                             -0.095 |                            -2.921 |                     0.333 |                    1.000 |
+| alibaba2018 | cpu      |     30 |       3 |                 3 |               0.333 |                       0.333 |                0.667 | M-TD           |                      0.016 |                              1.831 |                            -2.850 |                     0.000 |                    1.000 |
+| alibaba2018 | mem      |      1 |       3 |                 3 |               0.333 |                       0.333 |                0.667 | M-TD           |                      0.003 |                              0.317 |                            -1.365 |                     0.667 |                    1.000 |
+| alibaba2018 | mem      |      5 |       3 |                 3 |               0.333 |                       0.333 |                0.333 | M-IND          |                      0.022 |                              2.451 |                            -2.587 |                     0.333 |                    1.000 |
+| alibaba2018 | mem      |     10 |       3 |                 3 |               0.333 |                       0.667 |                0.667 | M-TD           |                      0.004 |                              0.427 |                            -4.563 |                     0.333 |                    1.000 |
+| alibaba2018 | mem      |     30 |       3 |                 3 |               0.333 |                       0.333 |                0.333 | M-IND          |                      0.071 |                              8.822 |                            -7.784 |                     0.667 |                    1.000 |
+| timetrack   | cpu      |      1 |       8 |                 4 |               0.375 |                       0.375 |                1.000 | M-TD           |                      0.004 |                              0.466 |                            -0.955 |                     0.375 |                    0.625 |
+| timetrack   | cpu      |      7 |       8 |                 6 |               0.250 |                       0.250 |                0.750 | M-TD           |                     -0.043 |                             -5.059 |                            -3.867 |                     0.750 |                    0.875 |
+| timetrack   | cpu      |     14 |       8 |                 6 |               0.250 |                       0.250 |                0.625 | M-TD           |                     -0.033 |                             -3.527 |                            -6.235 |                     0.125 |                    0.125 |
+| timetrack   | cpu      |     43 |       8 |                 6 |               0.375 |                       0.375 |                0.375 | M-TD           |                     -0.139 |                            -13.402 |                           -21.852 |                     0.000 |                    0.500 |
+| timetrack   | disk     |      1 |       8 |                 6 |               0.250 |                       0.250 |                0.500 | PCR            |                     -0.005 |                             -0.638 |                            -2.992 |                     0.375 |                    1.000 |
+| timetrack   | disk     |      7 |       8 |                 6 |               0.250 |                       0.375 |                0.500 | M-TD           |                     -0.003 |                             -0.297 |                            -2.427 |                     0.125 |                    0.875 |
+| timetrack   | disk     |     14 |       8 |                 7 |               0.250 |                       0.250 |                0.500 | M-TD           |                     -0.035 |                             -3.392 |                            -4.250 |                     0.250 |                    1.000 |
+| timetrack   | disk     |     43 |       8 |                 7 |               0.250 |                       0.250 |                0.500 | PCR            |                     -0.019 |                             -1.948 |                            -9.786 |                     0.625 |                    1.000 |
+| timetrack   | mem      |      1 |       8 |                 4 |               0.375 |                       0.375 |                0.625 | PCR            |                     -0.001 |                             -0.112 |                            -0.325 |                     0.000 |                    0.625 |
+| timetrack   | mem      |      7 |       8 |                 7 |               0.250 |                       0.250 |                0.500 | PCR            |                     -0.254 |                            -24.500 |                           -18.435 |                     0.375 |                    0.500 |
+| timetrack   | mem      |     14 |       8 |                 6 |               0.250 |                       0.250 |                0.500 | PCR            |                     -0.011 |                             -1.384 |                            -4.094 |                     0.375 |                    0.500 |
+| timetrack   | mem      |     43 |       8 |                 5 |               0.500 |                       0.500 |                0.750 | PCR            |                      0.005 |                              0.569 |                            -1.920 |                     0.000 |                    0.000 |
+
 ## A1 (appendix). Full rule table
 
 Rule table (primary set): dataset × metric × lead × scenario → route chosen on fold-averaged validation cost.

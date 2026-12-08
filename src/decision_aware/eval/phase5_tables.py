@@ -589,9 +589,16 @@ def followup_sections(d: Path) -> list[tuple[str, Callable[[], str]]]:
             "< tol (shares decided by rounding-size positive parts); `b_near0` = every child "
             "margin within tol of 0; `ill` = a_tiny or b_near0. basis p4_m_td = Phase 4 M-TD "
             "margins (route's own forecast), pcr = PCR margins (S·ŷ_bottom).\n\n"
-            + by.sort_values(["basis", "dataset", "metric", "model", "method"]).to_markdown(
-                index=False
-            )
+            + by.groupby(["basis", "dataset", "metric"])[
+                ["literal", "a_zero", "a_tiny", "b_near0", "ill"]
+            ]
+            .sum()
+            .reset_index()
+            .to_markdown(index=False)
+            + "\n\nRoutes with ill-conditioned cases (all at margin level q = 0.5):\n\n"
+            + by[by.ill > 0]
+            .sort_values(["basis", "dataset", "metric", "model", "method"])
+            .to_markdown(index=False)
             + "\n\nPartitions with ill-conditioned cases:\n\n"
             + ill.to_markdown(index=False)
         )
