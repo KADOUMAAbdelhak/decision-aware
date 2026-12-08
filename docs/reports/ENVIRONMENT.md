@@ -36,9 +36,10 @@ package versions, platform, git commit and `uv.lock` hash.
 ## Neural models and MPS
 
 - Device: `mps`, with `PYTORCH_ENABLE_MPS_FALLBACK=1` (ops without an MPS kernel fall back to the CPU).
-- Seeds: `torch.manual_seed(seed)` per run; seeds 0–2 for the neural and global models (`configs/models.yaml`). MPS kernels are not bitwise
-  deterministic across runs or torch versions. The smoke reproduction therefore declares a
-  tolerance for neural paths (D-049) and requires exactness only for deterministic ones.
+- Seeds: `torch.manual_seed(seed)` per run; seeds 0–2 for the neural and global models (`configs/models.yaml`). MPS kernels are not guaranteed to
+  be bitwise deterministic across runs, hardware or torch versions, so the smoke reproduction
+  declares a tolerance for neural paths (D-049). On this machine and package set the
+  2026-12-08 smoke reproduced them bit for bit anyway (SMOKE_REPRODUCTION.md).
 - **Chronos-Bolt-small:** `amazon/chronos-bolt-small` at Hugging Face revision
   **`772f3d25d38aec6d914c8949dab4462e2d46f5d8`** (pinned in `models/foundation.py`;
   Apache-2.0). It is zero-shot and float32. The weights are cached under
