@@ -13,7 +13,7 @@ All data live under one directory outside the repository, named by `DA_DATA_ROOT
 cp .env.example .env    # then set DA_DATA_ROOT=/path/to/decision-aware-data
 ```
 
-Free space needed: raw ≈ 2.2 GB; everything (interim, processed, every artifact store) ≈ 64 GB
+Free space needed: raw ≈ 10.5 GB (1.9 GB of downloads, plus the extracted CSVs, mostly D2 `machine_usage.csv` at 9.0 GB); everything (interim, processed, every artifact store) ≈ 64 GB
 (`release/SIZES.md`). The download commands check the remote size and the free space first,
 and refuse to start if the space is short.
 
@@ -24,7 +24,7 @@ and refuse to start if the space is short.
 | D1 | TimeTrack (OAI CI/CD cluster telemetry), Kaggle version 1 | `da download timetrack` | Kaggle API token in `~/.kaggle/kaggle.json` (mode 600) or `KAGGLE_USERNAME` / `KAGGLE_KEY` in the environment. Never commit it. |
 | D2 | Alibaba Cluster Trace v2018, `machine_meta` + `machine_usage` only | `da download alibaba` | none |
 
-Each download writes `raw/<dataset>/<dataset>_MANIFEST.json` with the remote listing, sizes and
+Each download writes `raw/<dataset>/MANIFEST.json` with the remote listing, sizes and
 SHA-256. Copies are in [`docs/reports/`](docs/reports/).
 
 ## 3. Expected hashes (Phase 1)
