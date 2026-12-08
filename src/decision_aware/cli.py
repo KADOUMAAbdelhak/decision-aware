@@ -489,52 +489,62 @@ def decision_pcr_run(
             console.print(f"[{i}/{len(args)}] {msg}")
 
 
-D042_METHODS = ("mint_sample", "ols")
-D042_TOL = 1e-9
+# D-042 (approved 2026-12-08): inherited M-TD input tolerance of the reconciled routes, and
+# the listed allocation-discontinuity partitions (D2 persistence; child margins at rounding
+# noise around 0 make the D-036 positive-part shares noise-driven).
+D042_TOL = 5e-9
+D042_DISCONTINUITY = {
+    ("alibaba2018", "cpu", "persistence", "prereg_v1.0", 3, 0),
+    ("alibaba2018", "mem", "persistence", "prereg_v1.0", 2, 0),
+}
 
 
 @decision_app.command("pcr-check")
 def decision_pcr_check() -> None:
-    """Phase 5 C1: PCR completeness, commits, coherence and endpoint checks."""
+    """Phase 5 C1: PCR completeness, commits, coherence and endpoint checks (D-042)."""
     import json
+    from collections import Counter
 
     from decision_aware.select.build import pcr_inventory
 
     inv = pcr_inventory()
     console.print(f"{int(inv.pcr_present.sum())}/{len(inv)} PCR partitions present")
-    mans = [
-        json.loads((Path(d) / "manifest.json").read_text()) for d in inv.pcr_dir[inv.pcr_present]
-    ]
+    pres = inv[inv.pcr_present]
+    mans = [json.loads((Path(d) / "manifest.json").read_text()) for d in pres.pcr_dir]
     if not mans:
         raise typer.Exit(1)
     inc = max(m["max_reservation_incoherence"] for m in mans)
-    from collections import Counter
-
     commits = dict(Counter(m["git_commit"][:7] for m in mans))
     dirty = sum(bool(m["git_dirty"]) for m in mans)
     console.print(f"commits {commits}; dirty {dirty}; max incoherence {inc:.1e}")
-    # D-042: cost endpoints per (endpoint, method); the inherited M-TD input tolerance of the
-    # coherent routes with stored incoherence (mint_sample, ols) is allowed up to D042_TOL and
-    # every exceedance of 1e-10 is listed; violation-count differences are reported only.
-    worst: dict[tuple[str, str], float] = {}
+    # cost endpoints per partition × (endpoint, method): > 1e-10 fails unless it is M-TD within
+    # the D-042 tolerance or in a listed discontinuity partition; every exceedance is printed.
+    # Violation-count differences are reported, not gated (ties, D-042).
+    bad = inc > 1e-8 or not inv.pcr_present.all()
+    worst: dict[str, float] = {}
     vio: dict[str, float] = {}
-    for m in mans:
+    n_tol = n_disc = 0
+    for (_, r), m in zip(pres.iterrows(), mans, strict=True):
+        pk = (r.dataset, r.metric, r.model, r.variant, int(r.fold), int(r.seed))
         for k, bm in m["endpoint_by_method"].items():
             for meth, v in bm.items():
-                worst[(k, meth)] = max(worst.get((k, meth), 0.0), v or 0.0)
+                v = v or 0.0
+                worst[k] = max(worst.get(k, 0.0), v)
+                if v <= 1e-10:
+                    continue
+                if k == "m_td" and pk in D042_DISCONTINUITY:
+                    tag, n_disc = "D-042 allocation discontinuity", n_disc + 1
+                elif k == "m_td" and v <= D042_TOL:
+                    tag, n_tol = "D-042 tolerance", n_tol + 1
+                else:
+                    tag, bad = "FAIL", True
+                console.print(f"{'/'.join(map(str, pk))} {k} {meth}: {v:.2e} ({tag})")
         for k, v in (m.get("endpoint_viol_max_rel_diff") or {}).items():
             vio[k] = max(vio.get(k, 0.0), v or 0.0)
-    bad = inc > 1e-8 or not inv.pcr_present.all()
-    for (k, meth), v in sorted(worst.items()):
-        if v <= 1e-10:
-            continue
-        allowed = k == "m_td" and meth in D042_METHODS and v <= D042_TOL
-        bad |= not allowed
-        console.print(f"endpoint {k} {meth}: {v:.2e} ({'D-042 exception' if allowed else 'FAIL'})")
-    for k in sorted({k for k, _ in worst}):
-        mx = max(v for (kk, _), v in worst.items() if kk == k)
+    console.print(f"D-042 exceptions: {n_tol} within tolerance, {n_disc} discontinuity")
+    for k in sorted(worst):
         vc = vio.get(k, 0.0)
-        console.print(f"endpoint {k}: max cost rel diff {mx:.2e}; violation-count {vc:.2e}")
+        console.print(f"endpoint {k}: max cost rel diff {worst[k]:.2e}; violation-count {vc:.2e}")
     if bad:
         raise typer.Exit(1)
 
