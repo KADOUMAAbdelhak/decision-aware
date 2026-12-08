@@ -548,6 +548,83 @@ def sections(d: Path) -> list[tuple[str, Callable[[], str]]]:
     return out
 
 
+def followup_sections(d: Path) -> list[tuple[str, Callable[[], str]]]:
+    """Phase 5 follow-up tables (descriptive; `da decision pcr-followup`); present only when
+    the follow-up outputs exist. No primary number is changed."""
+    if not (d / "phase5_fu_c2_summary.parquet").exists():
+        return []
+
+    def fu(name: str) -> pd.DataFrame:
+        return pd.read_parquet(d / f"phase5_fu_{name}.parquet")
+
+    def f1() -> str:
+        s = fu("c2_summary")
+        return (
+            "Selector vs comparator 2 (accuracy-selected model, independent + M-IND), "
+            "descriptive co-headline (no new Holm family). Median over leads of selector / c2 "
+            "− 1 (%), primary scenario; ≥ 75 % scenario rule with the D-043 zero convention; "
+            "F-SEL (primary family) counts for c2 over the 4 leads.\n\n"
+            + _md(s, ".2f")
+            + "\n\nPer cell (F-SEL, selector vs c2; rel < 0: selector cheaper):\n\n"
+            + _md(fu("c2_cells"), ".3f")
+        )
+
+    def f2() -> str:
+        return (
+            "Decomposition of the selector's gain over comparator 1, primary scenario, test, "
+            "in % of reactive cost: total = c1 − selector = (c1 − c2) [MinT-shrink + M-BU vs "
+            "independent + M-IND, same accuracy-selected model] + (c2 − selector) "
+            "[decision-aware selection].\n\n" + _md(fu("c1_decomposition"), ".3f")
+        )
+
+    def f3() -> str:
+        by = fu("cond_by_route")
+        ill = fu("cond_ill_partitions")
+        return (
+            "D-044 allocation-rule conditioning (log only). Counts of partition × lead × "
+            "route × parent (any margin level, any of the test / V1 / V2 margin sets) with "
+            "tol = 1e-9 · max(1, |m_parent|): `literal` = Σ max(m_c, 0) < tol or every |m_c| "
+            "≤ tol (the brief's condition); `a_zero` = Σ max(m_c, 0) = 0 (all children ≤ 0: "
+            "the well-defined fallback branch unless also near 0); `a_tiny` = 0 < Σ max(m_c, 0) "
+            "< tol (shares decided by rounding-size positive parts); `b_near0` = every child "
+            "margin within tol of 0; `ill` = a_tiny or b_near0. basis p4_m_td = Phase 4 M-TD "
+            "margins (route's own forecast), pcr = PCR margins (S·ŷ_bottom).\n\n"
+            + by.sort_values(["basis", "dataset", "metric", "model", "method"]).to_markdown(
+                index=False
+            )
+            + "\n\nPartitions with ill-conditioned cases:\n\n"
+            + ill.to_markdown(index=False)
+        )
+
+    def f4() -> str:
+        return (
+            "**Exploratory.** Quantile non-additivity at parent nodes on validation residuals "
+            "of S·ŷ_bottom (PCR's residuals), test margins, all routes × folds × seeds: ratio "
+            "Σ children's margins / parent margin (median, IQR), median pairwise correlation "
+            "of the children's calibration residuals, test coverage at the parent of Σ "
+            "children's own reservations and of the parent's own reservation (target q). "
+            "Figure: `figures/phase5_nonadditivity.png`.\n\n" + _md(fu("nonadd_summary"), ".3f")
+        )
+
+    def f5() -> str:
+        return (
+            "Rule-table stability, primary scenario: per-fold selected route vs the modal "
+            "route of the cell (ties → lexical); test and validation gaps of non-modal "
+            "selections relative to the modal route in the same fold (%; negative = the "
+            "fold's choice is cheaper); share of selections in the 10 % MCS at every level "
+            "and at any level of the lead; stability at route, (method, policy) and "
+            "margin-policy-family level.\n\n" + _md(fu("stability_cells"), ".3f")
+        )
+
+    return [
+        ("FU1 (follow-up 2a). Comparator 2 as co-headline (descriptive)", f1),
+        ("FU2 (follow-up 2b). Selector gain over comparator 1, decomposed", f2),
+        ("FU3 (follow-up 3, D-044). Allocation-rule conditioning", f3),
+        ("FU4 (follow-up 4). Quantile non-additivity at parents (exploratory)", f4),
+        ("FU5 (follow-up 5). Rule-table stability and MCS", f5),
+    ]
+
+
 def write(d: Path) -> Path:
     lines = [
         "# Phase 5 — tables",
@@ -559,7 +636,9 @@ def write(d: Path) -> Path:
         "set unless stated.",
         "",
     ]
-    for title, fn in sections(d):
+    secs = sections(d)
+    secs = secs[:-1] + followup_sections(d) + secs[-1:]  # follow-up tables before appendix A1
+    for title, fn in secs:
         lines += [f"## {title}", "", fn(), ""]
     p = DOCS_REPORTS / "PHASE5_TABLES.md"
     p.write_text("\n".join(lines))
