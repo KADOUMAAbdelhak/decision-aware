@@ -438,7 +438,7 @@ def write_report(res: dict[str, Any], path: Path) -> dict[str, Any]:
     if len(neu) and bool(neu.equal.all()) and bool(lv_neu.exact.all()):
         o += ["", "**Note.** The neural paths (DLinear, Chronos-Bolt-small on MPS) also reproduced "
               "**bit for bit**, so the declared tolerance was not needed on this machine and "
-              "package set (same hardware, macOS release and `uv.lock` as the stored runs). "
+              "package set (same machine and `uv.lock` as the stored runs). "
               "This does not imply bitwise reproducibility on other hardware or torch "
               "versions."]  # fmt: skip
     o += [
