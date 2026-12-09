@@ -110,3 +110,26 @@ The repository was cloned from GitHub onto the SSD and installed with `uv sync -
 ## 7. Tag
 
 `results-v1.0` is on the commit that adds this report and the final archive manifest.
+
+## Post-tag note (2026-12-09): documentation polish, no result changed
+
+These changes came after `results-v1.0` (563f1ef). No result, table, figure, ledger number or `data/` entry changed, and the tag was not moved.
+- REPRODUCING.md: the check runs in seconds, not minutes.
+- REPRODUCING.md and ENVIRONMENT.md: MPS determinism is now worded as "not guaranteed; identical in the recorded smoke reproductions".
+- Setup is now `uv sync --locked --all-extras`, in REPRODUCING.md and README. In a fresh clone this installs exactly the 152 packages of the reference environment, and `da reproduce --synthetic` passes 5 of 5.
+
+`da paper check` still passes, with 257 of 257 inputs in the manifest. Only two archived files changed: `REPRODUCING.md` and `reports/ENVIRONMENT.md`.
+
+The archive manifest changed:
+
+| manifest | SHA-256 of `release/MANIFEST.sha256` |
+|---|---|
+| at the tag `results-v1.0` | `30ebf2bc47b4e519afaec53688f738472f48342b2672990672b06d1daa10cb48` |
+| after the polish, before this note | `d093e9a70e9933c7dd1b039b22474c674f2c83f0fb112f8b268d4503588a6afd` |
+| current, excluding the line for this report | `f382f657e38bc28b8488c35ce1d598da47b74ca32184470fad0f74fc57a04fc3` |
+
+The manifest lists this report as well, so a hash of the whole manifest cannot be recorded here: adding the note changes that hash. The last row is stable and can be checked with:
+
+```bash
+grep -v '  reports/PHASE6_REPORT.md$' release/MANIFEST.sha256 | shasum -a 256
+```
