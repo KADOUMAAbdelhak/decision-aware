@@ -354,3 +354,15 @@ Unchanged, except that the funding item is now a comment with suggested wording:
 - the AI-use wording;
 - self-citations;
 - the anonymised `\ArtifactURL`.
+
+### 13.7 Commit and archive
+
+- **Revision commit:** `0b0061d`. After it, `da paper claims / tables / figures / macros` were
+  rerun on the clean tree without `--allow-dirty`; every output was byte-identical.
+- **Archive:** rebuilt with no retag; 2,212 files included (793.1 MB).
+  - Manifest entries that changed: `design/DECISIONS.md`, `paper/CLAIMS.md`,
+    `paper/claims_numbers.json`, three tables and this report.
+  - Stable manifest hash, excluding this report's own line:
+    `grep -v '  reports/PHASE7_REPORT.md$' release/MANIFEST.sha256 | shasum -a 256` →
+    `f5bfa781373ce838…`.
+- Nothing was submitted.
