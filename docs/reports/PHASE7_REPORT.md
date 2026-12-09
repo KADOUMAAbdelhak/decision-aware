@@ -412,3 +412,4 @@ No new numbers and no new experiments; D-053.
     Nixtla links in the references. No `/Author` metadata.
   - Claim audit: rows 6, 7, 9, 12, 13 and 47 updated (marked **R2**).
 - Nothing was submitted.
+- **Commit and archive:** revision 2 committed as `91f2fa2`, ledger regenerated as `4c420e0`; archive rebuilt. Stable manifest hash, excluding this report's line: `ff88ac8791b25c15…`.
