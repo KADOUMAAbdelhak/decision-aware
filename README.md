@@ -20,7 +20,7 @@ every design decision is logged in [`docs/design/DECISIONS.md`](docs/design/DECI
 ## Setup
 
 ```bash
-uv sync --extra stats --extra kaggle   # Python 3.11; `dl` extra is for Phase 2
+uv sync --locked --all-extras           # Python 3.11; the locked set used for all results
 cp .env.example .env                    # then set DA_DATA_ROOT
 uv run da env-check
 ```

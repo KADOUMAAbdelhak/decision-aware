@@ -7,14 +7,18 @@ reproduction are available, from seconds to days.
 ## 0. Setup
 
 ```bash
-uv sync --locked --extra stats --extra ml --extra dl
+uv sync --locked --all-extras  # stats, ml, dl, kaggle + the default dev group
 cp .env.example .env          # set DA_DATA_ROOT (see DATA.md)
 ```
+
+This installs exactly the locked package set used for the reported runs: all four extras
+(`stats`, `ml`, `dl`, and `kaggle` for `da download timetrack`) and the `dev` dependency group
+(pytest, ruff), which `uv sync` includes by default.
 
 Claim-generating commands refuse a dirty git tree unless `--allow-dirty` is given; each run writes
 a manifest (commit, `uv.lock` hash, package versions, input and output hashes).
 
-## 1. Check the paper against the archive (minutes, no recomputation)
+## 1. Check the paper against the archive (seconds, no recomputation)
 
 ```bash
 make check                    # da paper check
@@ -66,8 +70,10 @@ resumes where it stopped.
 | paper | `da paper claims/tables/figures/check` | ≈ 15 s |
 
 Total ≈ 50 h of compute, run on one machine between 2026-12-03 and 2026-12-08.
-Neural partitions on MPS are not bitwise deterministic; a rerun reproduces them within the D-049
-tolerance, and `da reproduce` reports (never hides) partitions whose hashes then differ.
+Neural partitions on MPS are not guaranteed to be bitwise deterministic; in the recorded smoke
+reproductions they were identical ([SMOKE_REPRODUCTION.md](docs/reports/SMOKE_REPRODUCTION.md)).
+The declared tolerance for them is D-049, and `da reproduce` reports (never hides) partitions
+whose hashes differ.
 
 ## 4. Docker (optional, CPU only)
 
