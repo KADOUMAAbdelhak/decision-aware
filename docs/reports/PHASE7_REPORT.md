@@ -231,4 +231,15 @@ is a hedged literature statement, not a ledger claim.
 
 ## 12. Commit and archive
 
-See the commit log. The archive rebuild hash is recorded below after `da release`.
+- **Manuscript commit:** `271282b`. After it, `da paper claims / tables / figures / macros` were
+  rerun without `--allow-dirty` on the clean tree, and every output was byte-identical.
+- **Archive:** `da release` was rebuilt for D-050 (no retag).
+  - Included: 2,212 files (793.1 MB). By hash only: 17,846.
+  - Manifest entries that changed: `design/DECISIONS.md`, `paper/CLAIMS.md`, three tables, the
+    nine compact-figure files, `t_paper_a.tex` and this report.
+- **Manifest hash.** This report is itself in the manifest, so the stable hash excludes its line,
+  as in Phase 6:
+  `grep -v '  reports/PHASE7_REPORT.md$' release/MANIFEST.sha256 | shasum -a 256` →
+  `de7975e103b89b2a…`.
+- **Paths:** `paper/main.pdf`, `paper/main-anon.pdf`.
+- Nothing was submitted.
