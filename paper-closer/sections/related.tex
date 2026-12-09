@@ -1,0 +1,69 @@
+\section{\uppercase{Related Work}}\label{sec:related}
+
+\subsection{Forecast Reconciliation}
+
+\noindent Bottom-up (BU) and top-down (TD) are the classical ways to obtain coherent forecasts: BU
+sums the bottom-level forecasts, TD splits the top forecast by historical or forecast proportions.
+Reconciliation as a regression onto the coherent subspace gives the OLS method
+\cite{hyndman2011optimal}. MinT minimises the trace of the reconciled error covariance, with WLS as
+its diagonal case \cite{wickramasuriya2019optimal}; its shrinkage variant estimates the covariance
+after \cite{schafer2005shrinkage}. ERM drops the unbiasedness constraint and learns the
+reconciliation matrix by regularised empirical risk minimisation \cite{bentaieb2019regularized}.
+Probabilistic reconciliation makes whole predictive distributions coherent and scores them with
+proper scores \cite{panagiotelis2023probabilistic}, and end-to-end models produce coherent
+probabilistic forecasts directly \cite{rangapuram2021endtoend}. A recent review covers these
+families \cite{athanasopoulos2024review}. Our study uses the point-reconciliation families and
+evaluates them by the cost of the reservations they lead to, not by accuracy or proper scores.
+
+\subsection{Decision-Based Evaluation and Quantiles}
+
+\noindent Most of the reconciliation literature evaluates by accuracy or proper scores.
+Decision-based evaluations are recent and assess point reconciliation: in inventory control,
+bottom-up, top-down and MinT forecasts are compared by inventory performance
+\cite{omri2026inventory}, and in energy trading, forecasts are reconciled by decision value
+\cite{wen2026value}. Neither compares margin policies. Coherence and minimal absolute or
+percentage errors cannot both be had \cite{kolassa2023coherent}, and reconciliation can target a
+given quantile level by minimising expected pinball loss (a working paper,
+\cite{honguyen2026quantiles}). The closest work shows that linear reconciliation generally cannot
+preserve non-median marginal quantiles in a hierarchy, and that additive published quantiles trade
+against calibration unless the errors are comonotonic \cite{hu2026coherence}; its evidence is
+theoretical, with one illustration on tourism data and an asymmetric inventory loss.
+
+Value-at-risk, a quantile, is not subadditive in general \cite{artzner1999coherent}. For jointly
+elliptically distributed errors it is: the $q$-quantile of a sum is at most the sum of the
+$q$-quantiles for $q > \QMedian$, with equality only under perfect correlation
+\cite{embrechts2002correlation}. With imperfectly correlated child errors, summed child margins
+then exceed the parent's own margin. This is a condition, not a universal law, and
+Section~\ref{sec:res-mech} checks its consequence empirically. The same tension applies to
+probabilistic reconciliation: a coherent joint distribution guarantees coherent sample paths, but
+its separately reported marginal quantiles, which is what a reservation uses, still need not add
+up \cite{hu2026coherence}. Choosing a margin policy is therefore not avoided by reconciling
+distributions instead of points; it only moves to the step where quantiles are read off.
+
+\subsection{Cloud Workload Prediction and Autoscaling}
+
+\noindent Workload forecasts drive predictive autoscaling \cite{loridobotran2014review}; a recent
+survey covers cloud workload prediction methods \cite{feng2025application}. In production,
+autoscalers set resource limits automatically from historical usage \cite{rzadca2020autopilot},
+and proactive autoscaling from workload forecasts has been extended to edge microservices
+\cite{kumar2026predictscale}. These systems forecast or provision each resource separately and do
+not address coherence across levels of a hierarchy. A simpler practice is a static profile that
+reserves a fixed percentile of past usage; we include such profiles as comparators. Public traces such as Alibaba's
+\cite{guo2019limits} and TimeTrack \cite{meliani2025timetrack} expose machine telemetry with a
+group structure from which such hierarchies can be built.
+
+\subsection{Decision-Focused Learning}
+
+\noindent Smart predict-then-optimise trains forecasts for a downstream cost
+\cite{elmachtoub2022smart}. We do not train for the decision; we evaluate and select existing
+routes by the newsvendor cost, whose optimal reservation is a quantile.
+
+\subsection{What This Paper Adds}
+
+\noindent Relative to the work above, this paper measures the quantile tension empirically and in
+decision terms. It compares margin policies (independent, summed bottom-up and top-down allocated)
+and a one-parameter family between the coherent ones, by reservation cost, across many base models
+and reconciliation methods; it tests pre-registered hypotheses with Holm correction and a
+scenario-robustness rule; it selects routes by validation cost and splits the selector's gain into
+a margin-policy and a selection part; and it does so on two cloud traces with hierarchies of two
+and three levels.

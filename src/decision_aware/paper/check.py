@@ -153,7 +153,15 @@ def run(manifest_check: bool = True) -> tuple[list[str], dict[str, int]]:
     h |= check_tables(out)
     n_in = check_manifest(h, out) if manifest_check else 0
     from decision_aware.paper import macros
+    from decision_aware.paper.count import check_closer
 
     mi = macros.check(out)
     macros.check_assets(out)
-    return out, {"inputs": len(h), "inputs_in_manifest": n_in, **mi}
+    info = {"inputs": len(h), "inputs_in_manifest": n_in, **mi}
+    if macros.CLOSER_DIR.exists():  # paper-closer/ (Phase 8): macros, assets, digits, length
+        mc = macros.check(out, macros.CLOSER_DIR)
+        macros.check_assets(out, macros.CLOSER_DIR)
+        info["closer_digit_hits"] = mc["digit_hits"]
+        info["closer_unused"] = mc["unused"]
+        info.update(check_closer(out, macros.CLOSER_DIR))
+    return out, info

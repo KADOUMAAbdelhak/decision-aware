@@ -26,6 +26,10 @@ OUT = ROOT / "docs" / "paper" / "figures"
 
 SINGLE = 3.5  # in, IEEE single column
 DOUBLE = 7.16  # in, IEEE double column
+# SCITEPRESS (CLOSER, Phase 8): 7.5 cm column, 15.8 cm text width (SCITEPRESS.sty)
+SCITEPRESS_SINGLE = 7.5 / 2.54
+SCITEPRESS_DOUBLE = 6.221
+SUFFIX = ""  # set by figures.render for the scitepress variant
 
 DS_LABEL = {"timetrack": "D1 TimeTrack", "alibaba2018": "D2 Alibaba 2018"}
 DS_SHORT = {"timetrack": "D1", "alibaba2018": "D2"}
@@ -122,6 +126,7 @@ def save(fig: plt.Figure, name: str, tables: dict[str, pd.DataFrame],
     """Write <name>.pdf (vector), <name>.png (preview, 300 dpi) and <name>.json (sidecar: the
     plotted tables, input file hashes and output hashes)."""
     OUT.mkdir(parents=True, exist_ok=True)
+    name = name + SUFFIX
     pdf, png = OUT / f"{name}.pdf", OUT / f"{name}.png"
     fig.savefig(pdf, metadata={"CreationDate": None, "ModDate": None, "Producer": None,
                                "Creator": "decision-aware paper figures"})  # fmt: skip

@@ -31,15 +31,16 @@ def data() -> pd.DataFrame:
     }])  # fmt: skip
 
 
-def _box(ax, x, y, w, h, head, body, col):
+def _box(ax, x, y, w, h, head, body, col, k=1.0):
+    """``k`` scales the fonts with the figure width (1 at the IEEE double-column width)."""
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.003,rounding_size=0.012",
                                 linewidth=0.7, edgecolor=col, facecolor="white"))  # fmt: skip
     band = "round,pad=0.003,rounding_size=0.012"
     ax.add_patch(FancyBboxPatch((x, y + h - 0.13), w, 0.13, boxstyle=band, linewidth=0,
                                 facecolor=col, alpha=0.14))  # fmt: skip
-    ax.text(x + w / 2, y + h - 0.065, head, ha="center", va="center", fontsize=8,
+    ax.text(x + w / 2, y + h - 0.065, head, ha="center", va="center", fontsize=8 * k,
             fontweight="bold")  # fmt: skip
-    ax.text(x + 0.006, y + h - 0.16, body, ha="left", va="top", fontsize=7, linespacing=1.18)
+    ax.text(x + 0.006, y + h - 0.16, body, ha="left", va="top", fontsize=7 * k, linespacing=1.18)
 
 
 def make() -> dict:
@@ -72,7 +73,7 @@ def make() -> dict:
     ]  # fmt: skip
     for i, (head, body, col) in enumerate(boxes):
         x = 0.004 + i * (w + gap)
-        _box(ax, x, y, w, h, head, body, col)
+        _box(ax, x, y, w, h, head, body, col, k=min(1.0, style.DOUBLE / 7.16))
         if i:
             ax.add_patch(FancyArrowPatch((x - gap - 0.001, y + h / 2), (x - 0.003, y + h / 2),
                                          arrowstyle="-|>", mutation_scale=7, lw=0.7,

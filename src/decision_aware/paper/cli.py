@@ -9,7 +9,7 @@ paper_app = typer.Typer(help="Phase 6: claims ledger, paper figures / tables, co
 console = Console()
 AllowDirty = typer.Option(False, "--allow-dirty", help="Exploratory run on a dirty tree.")
 Only = typer.Option(None, "--only", help="figure prefix, e.g. fig5 (repeatable)")
-Variant = typer.Option(None, "--variant", help="full | compact (default: both)")
+Variant = typer.Option(None, "--variant", help="full | compact | scitepress (default: all)")
 
 
 def _clean_tree(allow_dirty: bool) -> str:
@@ -39,13 +39,14 @@ def figures(
     allow_dirty: bool = AllowDirty,
 ) -> None:
     """Render paper figures to docs/paper/figures (PDF, PNG, JSON sidecar) and FIGURES.md.
-    ``--variant compact`` renders the single-column versions used by the 6-page manuscript."""
+    ``--variant compact`` renders the single-column versions used by the 6-page manuscript;
+    ``--variant scitepress`` renders every figure at the SCITEPRESS widths (paper-closer/)."""
     from decision_aware.paper.captions import write as write_captions
     from decision_aware.paper.figures import render
 
     _clean_tree(allow_dirty)
-    if variant not in (None, "full", "compact"):
-        raise typer.BadParameter("variant must be full or compact")
+    if variant not in (None, "full", "compact", "scitepress"):
+        raise typer.BadParameter("variant must be full, compact or scitepress")
     for name in render(only, variant):
         console.print(f"figure {name}")
     console.print(f"wrote {write_captions()}")
@@ -68,13 +69,34 @@ def macros_cmd(allow_dirty: bool = AllowDirty) -> None:
     _clean_tree(allow_dirty)
     from decision_aware.paper import macros
 
-    out = macros.write()
-    console.print(f"wrote {out}")
-    for t in macros.copy_assets():
-        console.print(f"copied {t}")
+    for out in macros.write():
+        console.print(f"wrote {out}")
+    for d in macros.PAPER_DIRS:
+        for t in macros.copy_assets(d):
+            console.print(f"copied {t}")
 
 
 NoManifest = typer.Option(False, "--no-manifest", help="Skip the archive-manifest hash check.")
+
+
+@paper_app.command("count")
+def count_cmd(
+    pdf: str = typer.Option(..., "--pdf", help="PDF to count"),
+    report: str = typer.Option(None, "--report", help="also write the result to this JSON file"),
+) -> None:
+    """Characters excluding white space over the whole PDF (references, tables, captions and
+    figure text included), as CLOSER counts them."""
+    import json
+    from pathlib import Path
+
+    from decision_aware.paper.count import count_pdf
+
+    res = count_pdf(Path(pdf))
+    n, pages = res["chars_no_ws"], res["pages"]
+    console.print(f"{pdf}: {pages} pages, {n} characters excluding white space")
+    if report:
+        Path(report).write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+        console.print(f"wrote {report}")
 
 
 @paper_app.command("check")
@@ -90,6 +112,9 @@ def check(no_manifest: bool = NoManifest) -> None:
         f"paper macros: {info.get('macros', 0)} ({info.get('unused', 0)} unused); "
         f"result-like digits outside numbers.tex: {info.get('digit_hits', 0)}"
     )
+    for k, v in sorted(info.items()):
+        if k.startswith("count:"):
+            console.print(f"{k[6:]}: {v} characters excluding white space")
     if problems:
         for p in problems[:200]:
             console.print(f"[red]MISMATCH[/red] {p}")

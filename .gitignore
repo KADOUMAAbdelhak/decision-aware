@@ -42,3 +42,8 @@ paper/*.blg
 paper/*.aux
 paper/*.bbl
 paper/*.txt
+paper-closer/*.log
+paper-closer/*.blg
+paper-closer/*.aux
+paper-closer/*.bbl
+paper-closer/*.txt

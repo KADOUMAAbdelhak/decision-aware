@@ -1,0 +1,320 @@
+{
+ "figure": "fig3_policy_vs_recon_scitepress",
+ "inputs": {
+  "phase4_check2_c41.parquet": "d64defb31ce1bed10573033082c43f241d0305700336484b2803015f61d53b5d"
+ },
+ "note": "Values in %; policy values below 5e-4 % are drawn at the axis floor. Primary scenario, test, coherent routes (D-040). Points above the diagonal: the policy changes cost more than reconciliation.",
+ "pdf_sha256": "54fae6abe1f58d8c409890eb6c0354de2ef1744a8299061684129451683d04f2",
+ "tables": {
+  "c41_parents": [
+   {
+    "dataset": "alibaba2018",
+    "lead": 1,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 4.9345970154,
+    "policy_coherent": 2.4671494961,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 1.2915253639
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 5,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 3.843998909,
+    "policy_coherent": 1.9246935844,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.7316946983
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 10,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 2.5825560093,
+    "policy_coherent": 1.652354002,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.5237102509
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 30,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 4.0333300829,
+    "policy_coherent": 3.0526727438,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.4688262939
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 1,
+    "level": "domain",
+    "metric": "cpu",
+    "policy_all": 3.7979960442,
+    "policy_coherent": 3.7979841232,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.5669474602
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 5,
+    "level": "domain",
+    "metric": "cpu",
+    "policy_all": 3.7273168564,
+    "policy_coherent": 3.7123829126,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.6088316441
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 10,
+    "level": "domain",
+    "metric": "cpu",
+    "policy_all": 3.4495472908,
+    "policy_coherent": 2.9559791088,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.3541469574
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 30,
+    "level": "domain",
+    "metric": "cpu",
+    "policy_all": 3.7046313286,
+    "policy_coherent": 3.7046313286,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.2603292465
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 1,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 6.2110424042,
+    "policy_coherent": 4.4936478138,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.2489924431
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 5,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 7.3890298605,
+    "policy_coherent": 7.1077287197,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.6417423487
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 10,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 7.2979599237,
+    "policy_coherent": 7.5847148895,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.6384283304
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 30,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 4.0103465319,
+    "policy_coherent": 1.5295386314,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 1.1527270079
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 1,
+    "level": "domain",
+    "metric": "mem",
+    "policy_all": 15.727776289,
+    "policy_coherent": 15.727776289,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.6028592587
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 5,
+    "level": "domain",
+    "metric": "mem",
+    "policy_all": 8.7539762259,
+    "policy_coherent": 8.7539762259,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.6552815437
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 10,
+    "level": "domain",
+    "metric": "mem",
+    "policy_all": 7.7208995819,
+    "policy_coherent": 7.7208995819,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.460639596
+   },
+   {
+    "dataset": "alibaba2018",
+    "lead": 30,
+    "level": "domain",
+    "metric": "mem",
+    "policy_all": 3.9408415556,
+    "policy_coherent": 3.3251106739,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.729739666
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 1,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 2.8882563114,
+    "policy_coherent": 1.3194561005,
+    "policy_larger_all": true,
+    "policy_larger_coherent": false,
+    "recon": 1.4543116093
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 7,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 0.1841932535,
+    "policy_coherent": 0.0257015228,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 1.4317274094
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 14,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 0.1408517361,
+    "policy_coherent": 0.0111311674,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 1.5004575253
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 43,
+    "level": "cluster",
+    "metric": "cpu",
+    "policy_all": 0.0492691994,
+    "policy_coherent": 0.0012516975,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 0.6233245134
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 1,
+    "level": "cluster",
+    "metric": "disk",
+    "policy_all": 0.405099988,
+    "policy_coherent": 0.0396072865,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 1.4665722847
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 7,
+    "level": "cluster",
+    "metric": "disk",
+    "policy_all": 4.4179558754,
+    "policy_coherent": 0.6696224213,
+    "policy_larger_all": true,
+    "policy_larger_coherent": false,
+    "recon": 4.1948258877
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 14,
+    "level": "cluster",
+    "metric": "disk",
+    "policy_all": 3.8757264614,
+    "policy_coherent": 0.1199364662,
+    "policy_larger_all": true,
+    "policy_larger_coherent": false,
+    "recon": 0.8316934109
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 43,
+    "level": "cluster",
+    "metric": "disk",
+    "policy_all": 2.6477217674,
+    "policy_coherent": 0.807595253,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.3421753645
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 1,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 0.9888797998,
+    "policy_coherent": 0.0934749842,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 2.6828765869
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 7,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 0.4077762365,
+    "policy_coherent": 0.0348359346,
+    "policy_larger_all": false,
+    "policy_larger_coherent": false,
+    "recon": 0.5192518234
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 14,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 1.4982163906,
+    "policy_coherent": 0.0910907984,
+    "policy_larger_all": true,
+    "policy_larger_coherent": false,
+    "recon": 0.561606884
+   },
+   {
+    "dataset": "timetrack",
+    "lead": 43,
+    "level": "cluster",
+    "metric": "mem",
+    "policy_all": 1.4791429043,
+    "policy_coherent": 0.7123351097,
+    "policy_larger_all": true,
+    "policy_larger_coherent": true,
+    "recon": 0.3052771091
+   }
+  ]
+ }
+}

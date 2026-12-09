@@ -1,0 +1,128 @@
+\section{\uppercase{Problem and Methods}}\label{sec:methods}
+
+\subsection{Hierarchy and Routes}
+
+\noindent A hierarchy with $m$ bottom series and $n$ nodes has a summing matrix
+$S\in\{0,1\}^{n\times m}$ such that every observation vector is coherent, $y_t = S\,b_t$, where
+$b_t$ holds the bottom series (here, machines). At origin $t$ and lead $h$, a base model forecasts
+every node independently, giving $\hat y \in \mathbb{R}^n$. A reconciliation method maps $\hat y$
+to a coherent forecast
+\begin{equation}
+\tilde y = S G \hat y,
+\label{eq:recon}
+\end{equation}
+with a method-specific $G \in \mathbb{R}^{m\times n}$; the \emph{independent} route keeps
+$\hat y$. A \emph{route} is a triple (base model, reconciliation method, margin policy). A route is
+coherent if both its point forecast and its reservations satisfy the summing constraint.
+
+\subsection{Margins and Margin Policies}
+
+\noindent A margin is a quantile of validation residuals $e_i = y_i - \hat y_i$ at node $i$,
+\begin{equation}
+m_i = Q_{1-\tau}(e_i),
+\label{eq:margin}
+\end{equation}
+for a target violation rate $\tau$ (type-7 empirical quantile), and a reservation adds the margin
+to the point forecast. Three policies decide whether the reservations are coherent.
+\emph{\Mind} reserves
+\begin{equation}
+R_i = \hat y_i + m_i
+\label{eq:mind}
+\end{equation}
+at every node; its reservations may be incoherent even when $\hat y$ is coherent. \emph{\Mbu}
+sums the children's reservations, so each parent reserves exactly what its children reserve:
+\begin{equation}
+R = S\,(\hat y_b + m_b),
+\label{eq:mbu}
+\end{equation}
+where the subscript $b$ selects the bottom nodes. \emph{\Mtd} keeps the top node's own margin and
+allocates each parent's margin to its children, recursively from the top,
+\begin{equation}
+a_c = a_p\,\frac{\max(m_c, 0)}{\sum_{c' \in \mathrm{ch}(p)} \max(m_{c'}, 0)},\qquad
+R = S\,(\hat y_b + a_b),
+\label{eq:mtd}
+\end{equation}
+with $a_{\mathrm{top}} = m_{\mathrm{top}}$; when every child margin of a parent is non-positive,
+the shares are the children's outer-train mean levels. The registered \Mtd shares were
+$m_c/\sum_{c'} m_{c'}$. With mixed-sign child margins and a small positive sum these shares are
+unbounded, so the rule was amended to the positive part of Eq.~\eqref{eq:mtd}, a logged deviation.
+The registered rule is kept as a sensitivity analysis, under which the headline conclusions are
+the same. \Mbu and \Mtd are coherent for every route because both build every node from the
+bottom reservations.
+
+\subsection{Pooling-Calibrated Coherent Reservation}
+
+\noindent PCR blends the two coherent policies at the bottom level,
+\begin{equation}
+\begin{aligned}
+m_b(\lambda) &= \lambda\, m_b + (1-\lambda)\, a_b,\\
+R(\lambda) &= S\bigl(\hat y_b + m_b(\lambda)\bigr),
+\end{aligned}
+\label{eq:pcr}
+\end{equation}
+with $\lambda \in \{0, \LambdaStep, \dots, 1\}$ (\NLambda values). Every $\lambda$ gives a
+coherent reservation; $\lambda = 1$ is \Mbu and $\lambda = 0$ is \Mtd. PCR margins are quantiles of
+the residuals of the coherent point $S\hat y_b$. One $\lambda$ is used for the whole hierarchy, per
+route, lead and scenario, chosen on cross-fitted validation cost; ties go to the larger $\lambda$.
+\emph{Honesty note:} PCR was specified in amendment v1.3 after the \Mbu and \Mtd results of
+Section~\ref{sec:res-mech} had been seen, and before any PCR number was computed. Its hypotheses
+are reported as they came out.
+
+\subsection{Accuracy}
+
+\noindent Accuracy is measured by the mean absolute scaled error \cite{hyndman2006another},
+\begin{equation}
+\mathrm{MASE}_i = \frac{\frac{1}{T}\sum_t |y_{i,t+h} - \hat y_{i,t+h}|}{\frac{1}{T'}\sum_{t'}
+|y_{i,t'} - y_{i,t'-s}|},
+\label{eq:mase}
+\end{equation}
+where the denominator is the in-sample error of a naive forecast with lag $s$ on the outer-train
+block. MASE is scale-free, so it can be compared across nodes of very different size, such as a
+machine and its cluster. Accuracy enters the study in two places only: as the criterion of the
+accuracy-first comparators, and as the outcome of the reconciliation-accuracy family.
+
+\subsection{Decision Cost and Normalisation}
+
+\noindent With over-provisioning cost one and under-provisioning cost $r$ per unit, the cost of a
+reservation $R$ against the realised demand $y$ is the newsvendor loss
+\begin{equation}
+c(R, y) = \max(R - y, 0) + r\,\max(y - R, 0),
+\label{eq:cost}
+\end{equation}
+whose expected value is minimised by the $r/(1+r)$ quantile of the predictive distribution. Each
+node's mean cost is divided by the mean cost of a reactive reference (persistence, independent,
+\Mind) in the same scenario, lead and split. The ratios are averaged over the nodes of each level
+and then with equal weight across levels, so that the many machines do not dominate the few
+parents. A normalised cost below one beats the reference. Violation rates are the share of
+origins with $y > R$.
+
+\subsection{Selector, Comparators and Decomposition}
+
+\noindent For each dataset, metric and lead, the selector picks one route for the whole hierarchy:
+in each outer fold, the candidate with the lowest validation cost, which is then applied to that
+fold's test block. Candidates are all base models $\times$ methods $\times$ \{\Mind, \Mbu, \Mtd,
+PCR\} and four static profiles (outer-train p95 or p99, coherent or independent). The selector
+never sees test data.
+
+The comparators are: c1, the accuracy-aware two-stage choice (the base model with the lowest
+validation MASE \cite{hyndman2006another}, then MinT-shrink and \Mbu); c2, the same
+accuracy-selected model with independent forecasts and \Mind; c3, the same model with BU and
+\Mbu (shown in Figure~\ref{fig:selector} only); c4, the best static profile on
+validation; and c5, the selector without PCR. c1 represents the standard accuracy-first practice:
+the most accurate model, the widely used MinT-shrink reconciliation, and reservations summed so that
+they partition the parent's quota. It was fixed in pre-registration v1.0, before any model was
+fitted. c2 was added as a descriptive co-headline in a follow-up analysis. An oracle that picks the
+best route on test bounds what selection could achieve.
+
+The selector's gain over c1 splits into a margin-policy part and a selection part,
+\begin{equation}
+\underbrace{c_1 - \mathrm{sel}}_{\text{gain}} =
+\underbrace{(c_1 - c_2)}_{\text{policy}} + \underbrace{(c_2 - \mathrm{sel})}_{\text{selection}},
+\label{eq:decomp}
+\end{equation}
+in per cent of the reactive cost. The policy part is what changing c1's reconciliation and margin
+policy to independent forecasts with \Mind saves for the same model; the selection part is what
+choosing the route on validation cost saves beyond that. We report medians over leads, so the
+reported parts need not add up exactly. Both parts can be negative: a negative policy part means
+that c1's coherent policy is cheaper than independent margins for that model, and a negative
+selection part means that the validation choice did worse on test than c2.

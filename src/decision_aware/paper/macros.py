@@ -94,7 +94,9 @@ def _structure() -> dict[str, Any]:
         cnt[ds] = spec.counts()
     leads = yaml.safe_load((ROOT / "configs" / "leads.yaml").read_text())["steps"]
     fig1 = _sidecar("fig1_design")["tables"]["counts"][0]
-    return {"counts": cnt, "leads": leads, "fig1": fig1}
+    grid = {ds: json.loads((proc / ds / "splits.json").read_text())["grid"]
+            for ds in ("timetrack", "alibaba2018")}  # fmt: skip
+    return {"counts": cnt, "leads": leads, "fig1": fig1, "grid": grid}
 
 
 def _frontier() -> dict[tuple[str, str, str, float], dict[str, float]]:
@@ -321,6 +323,43 @@ def macros() -> list[tuple[str, str, str]]:
     add("SelTdDTwo", integer(sp.get("m_td", 0)), "c12")
     add("SelIndDTwo", integer(sp.get("m_ind", 0)), "c12")
     add("SelNDTwo", integer(sp["selections"]), "c12")
+    # --- Phase 8 (CLOSER regular paper): further ledger numbers and grid structure
+    g1, g2 = S["grid"]["timetrack"], S["grid"]["alibaba2018"]
+    add("GridDaysDOne", f"{g1['n'] * g1['dt'] / 86400:.1f}", "splits.json grid D1")
+    add("GridDaysDTwo", f"{g2['n'] * g2['dt'] / 86400:.1f}", "splits.json grid D2")
+    add("StepDOne", f"{g1['dt']:.1f}", "splits.json grid D1")
+    add("StepDTwo", f"{g2['dt']:.0f}", "splits.json grid D2")
+    add("NNodesDOne", integer(d1["machine"] + 1), "hierarchy spec D1")
+    og = c1["other_cluster_gains"]
+    add("MaseBetterDOneMem", rng(og["D1 mem"]["practical_better"], 0, unit=""), "c1")
+    add("MaseBetterDTwoMem", rng(og["D2 mem"]["practical_better"], 0, unit=""), "c1")
+    add("ErmBetter", integer(c1["erm_frec"]["better"]), "c1")
+    mr = c1["machine_median_rel_pct"]
+    add("WlsStructMachineWorse", rng(mr["wls_struct"]), "c1")
+    add("TdHistMachineWorse", rng(mr["td_hist"]), "c1")
+    add("TdHistDTwoDomain", pct(c1["d2cpu_domain_td_hist_pct"]), "c1")
+    add("PooledCoherentLarger", integer(c3["coherent"][0]), "c3")
+    add("PooledAllLarger", integer(c3["all_routes"][0]), "c3")
+    add("PooledCells", integer(c3["coherent"][1]), "c3")
+    add("RuleMBUShareMin", share(c4["rule_share_same_min"]), "c4")
+    add("ViolIndOne", rng(c9["sla1_r10"]["median_pct"]), "c9")
+    add("ViolIndFiveQNinety", pct(c9["sla5_r10"]["q90_max_pct"]), "c9")
+    add("ViolIndHalf", rng(c9["cm_r1"]["median_pct"], 0), "c9")
+    m12 = N["c12"]["fdec1_mtd_machines"]
+    add("TdWorseMachinesPct", pct(m12["worse_pct"]), "c12")
+    add("TdBetterMachinesPct", pct(m12["better_pct"]), "c12")
+    add("TdMachineCells", integer(m12["cells"]), "c12")
+    mv12 = N["c12"]["machine_viol_pct"]
+    for pol, tag in (("m_td", "TD"), ("m_ind", "IND")):
+        v = [mv12[f"D1 {k} {pol}"] for k in ("cpu", "disk", "mem")]
+        add(f"ViolMach{tag}DOne", rng([min(v), max(v)]), "c12")
+    d3 = N["c12"]["fdec3_d1_cpu_cluster"]
+    add("RecBetterBUDOneCpuClu", integer(d3["bu"]["better"]), "c12")
+    add("RecBetterMinTDOneCpuClu", integer(d3["mint_shrink"]["better"]), "c12")
+    sp12 = N["c12"]["d2_selector_policy"]
+    add("SelPcrDTwo", integer(sp12.get("pcr", 0)), "c12")
+    add("SelStaticDTwo", integer(sp12.get("static", 0)), "c12")
+
     # --- limitations
     ne, tot = N["limits"]["mint_sample_not_estimable"]
     add("MintSampleNE", integer(ne), "limits")
@@ -340,10 +379,19 @@ def render(M: list[tuple[str, str, str]] | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write() -> Path:
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(render())
-    return OUT
+# manuscripts sharing the generator: paper/ (IEEE, Phase 7) and paper-closer/ (SCITEPRESS, Phase 8)
+CLOSER_DIR = ROOT / "paper-closer"
+PAPER_DIRS = (PAPER_DIR, CLOSER_DIR)
+
+
+def write() -> list[Path]:
+    """Write the same numbers.tex into every manuscript folder."""
+    text, done = render(), []
+    for d in PAPER_DIRS:
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "numbers.tex").write_text(text)
+        done.append(d / "numbers.tex")
+    return done
 
 
 # ------------------------------------------------------------------------------- source scan
@@ -413,10 +461,11 @@ def check(out: list[str], paper_dir: Path = PAPER_DIR) -> dict[str, int]:
     M = macros()
     fresh = render(M)
     f = paper_dir / "numbers.tex"
+    rel = f.relative_to(ROOT)
     if not f.exists():
-        out.append("paper/numbers.tex: missing (run `da paper macros`)")
+        out.append(f"{rel}: missing (run `da paper macros`)")
     elif f.read_text() != fresh:
-        out.append("paper/numbers.tex: differs from a fresh `da paper macros` render")
+        out.append(f"{rel}: differs from a fresh `da paper macros` render")
     hits = scan_sources(paper_dir)
     out += [f"result-like digits outside numbers.tex: {h}" for h in hits]
     names = {n for n, _, _ in M}
@@ -432,6 +481,18 @@ COPIES: list[tuple[str, str]] = [  # (source under docs/paper, target under pape
     ("figures/fig5_pcr_frontier_compact.pdf", "figures/fig5_pcr_frontier_compact.pdf"),
     ("tables/t_paper_a.tex", "tables/t_paper_a.tex"),
 ]
+CLOSER_COPIES: list[tuple[str, str]] = [
+    *[(f"figures/{n}_scitepress.pdf", f"figures/{n}_scitepress.pdf") for n in (
+        "fig1_design", "fig2_accuracy", "fig3_policy_vs_recon", "fig4_nonadditivity",
+        "fig5_pcr_frontier", "fig6_selector")],  # Fig. 7 dropped for the 12-page limit
+    ("tables/t_paper_a_scitepress.tex", "tables/t_paper_a_scitepress.tex"),
+]  # fmt: skip
+
+
+def copies_for(paper_dir: Path) -> list[tuple[str, str]]:
+    return CLOSER_COPIES if paper_dir == CLOSER_DIR else COPIES
+
+
 ASSETS = PAPER_DIR / "ASSETS.md"
 
 
@@ -445,14 +506,15 @@ def _assets_md(paper_dir: Path = PAPER_DIR) -> str:
     rows = [
         "# Manuscript assets",
         "",
-        "Copies of generated figures and tables used by `paper/main.tex`, written by "
+        f"Copies of generated figures and tables used by `{paper_dir.name}/main.tex`, written by "
         "`da paper macros`. `da paper check` fails if a copy differs from its source.",
         "",
         "| file | source | sha256 |",
         "|---|---|---|",
     ]
-    for src, dst in COPIES:
-        rows.append(f"| `paper/{dst}` | `docs/paper/{src}` | `{_sha(DOCS_PAPER / src)}` |")
+    for src, dst in copies_for(paper_dir):
+        h = _sha(DOCS_PAPER / src)
+        rows.append(f"| `{paper_dir.name}/{dst}` | `docs/paper/{src}` | `{h}` |")
     return "\n".join(rows) + "\n"
 
 
@@ -460,7 +522,7 @@ def copy_assets(paper_dir: Path = PAPER_DIR) -> list[Path]:
     import shutil
 
     done = []
-    for src, dst in COPIES:
+    for src, dst in copies_for(paper_dir):
         t = paper_dir / dst
         t.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS_PAPER / src, t)
@@ -470,17 +532,18 @@ def copy_assets(paper_dir: Path = PAPER_DIR) -> list[Path]:
 
 
 def check_assets(out: list[str], paper_dir: Path = PAPER_DIR) -> int:
-    for src, dst in COPIES:
+    pd_, copies = paper_dir.name, copies_for(paper_dir)
+    for src, dst in copies:
         s, t = DOCS_PAPER / src, paper_dir / dst
         if not s.exists():
             out.append(f"paper asset source missing: docs/paper/{src}")
         elif not t.exists():
-            out.append(f"paper asset copy missing: paper/{dst} (run `da paper macros`)")
+            out.append(f"paper asset copy missing: {pd_}/{dst} (run `da paper macros`)")
         elif _sha(s) != _sha(t):
-            out.append(f"paper asset copy differs from its source: paper/{dst}")
+            out.append(f"paper asset copy differs from its source: {pd_}/{dst}")
     a = paper_dir / "ASSETS.md"
-    if all((DOCS_PAPER / s).exists() for s, _ in COPIES) and (
+    if all((DOCS_PAPER / s).exists() for s, _ in copies) and (
         not a.exists() or a.read_text() != _assets_md(paper_dir)
     ):
-        out.append("paper/ASSETS.md: missing or stale (run `da paper macros`)")
-    return len(COPIES)
+        out.append(f"{pd_}/ASSETS.md: missing or stale (run `da paper macros`)")
+    return len(copies)

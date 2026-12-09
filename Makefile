@@ -33,3 +33,10 @@ paper-pdf:
 
 paper-pdf-anon:
 	cd paper && $(TECTONIC) --keep-logs main-anon.tex
+
+# ---- CLOSER manuscript (Phase 8, SCITEPRESS template)
+closer-pdf:
+	cd paper-closer && $(TECTONIC) --keep-logs main.tex
+
+closer-pdf-anon:
+	cd paper-closer && $(TECTONIC) --keep-logs main-anon.tex
