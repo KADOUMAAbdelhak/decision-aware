@@ -413,3 +413,26 @@ No new numbers and no new experiments; D-053.
   - Claim audit: rows 6, 7, 9, 12, 13 and 47 updated (marked **R2**).
 - Nothing was submitted.
 - **Commit and archive:** revision 2 committed as `91f2fa2`, ledger regenerated as `4c420e0`; archive rebuilt. Stable manifest hash, excluding this report's line: `ff88ac8791b25c15…`.
+
+## 15. Revision 3 (2026-12-09): acknowledgement and references
+
+No numbers changed; D-054.
+
+- **Camera-ready acknowledgement:** replaced with the author's exact text. The funding,
+  acknowledgement and AI-use AUTHOR-TODO markers were removed, and the author list is confirmed.
+- **The two works cited by [8]:**
+  - Kolassa 2023 (IJF 39(4):1512–1517): verified in Crossref.
+  - Ho-Nguyen, Alipour, Panagiotelis & Athanasopoulos 2026 (Monash EBS Working Paper 4/26):
+    verified on RePEc. It is not in Crossref, and the Monash PDF returns 403 to automated requests.
+  - Both are cited in Section II next to [8]; the second is labelled "(working paper)". Details
+    in REFS_CHECK R5.
+- **Checks:**
+  - Both modes are 6 pages. The camera-ready's last column ends at 707 of 718 pt, which is tight;
+    the anonymous one ends at 491 pt.
+  - Abstract: 189 words; 34 references.
+  - No overfull boxes or undefined references.
+  - `da paper check` passes; pytest: 183 passed; ruff: clean.
+  - Anonymity (anonymous PDF): 0 author, affiliation, EURECOM-acknowledgement or Claude hits; no
+    `/Author` metadata.
+  - Claim audit: no finding sentence changed.
+- Nothing was submitted.

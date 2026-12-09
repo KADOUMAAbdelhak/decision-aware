@@ -95,3 +95,11 @@ Changed sentences: rows 6, 7, 9, 12, 13 and 47 (marked **R2**).
 - **Abstract:** shortened without changing any claim. The H2 percentage macro was dropped from the
   abstract; the count "5 of 5" stays.
 - No ledger number was added or changed.
+
+## Revision 3 (2026-12-09)
+
+- **No finding sentence changed.**
+- **Section II, related work, not a ledger claim:** one sentence added next to [8], citing
+  Kolassa 2023 and Ho-Nguyen et al. 2026 (working paper). Both are verified in REFS_CHECK R5.
+- **Camera-ready acknowledgement:** replaced with the author's text (D-054). It contains no
+  findings.

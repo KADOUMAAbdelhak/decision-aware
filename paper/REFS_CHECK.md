@@ -233,3 +233,31 @@ Not cited, to stay within 6 pages. Listed so that you can decide.
   which is close to our margin policies.
 - **Kolassa 2023, "Do we want coherent hierarchical forecasts, or minimal MAPEs or MAEs? (We won't
   get both!)":** IJF 39(4), 1512–1517, a commentary. Neither was verified against Crossref here.
+
+## R5. The two works cited by [8] (revision 3, 2026-12-09)
+
+Both verified and cited in Section II, next to [8].
+
+### Kolassa 2023
+
+- **Source:** Crossref record DOI 10.1016/j.ijforecast.2022.11.006.
+- **Record:** Stephan Kolassa, "Do we want coherent hierarchical forecasts, or minimal MAPEs or
+  MAEs? (We won't get both!)", International Journal of Forecasting 39(4), 1512–1517, published
+  October 2023. Type: journal-article. All fields match the bib entry.
+- **What the text cites it for:** coherence and minimal absolute or percentage errors cannot both
+  be had. This is what the title states; [8] cites it for the same point (quantile non-additivity
+  and the elicited functional).
+
+### Ho-Nguyen et al. 2026
+
+- **Source:** RePEc / IDEAS record, handle `RePEc:msh:ebswps:2026-4`.
+- **Record:** Nam Ho-Nguyen, Hossein Alipour, Anastasios Panagiotelis, George Athanasopoulos,
+  "Optimal Forecast Reconciliation for Quantiles", Monash Econometrics and Business Statistics
+  Working Papers 4/26, Monash University, Department of Econometrics and Business Statistics, 2026.
+- **Not in Crossref:** expected for a working paper.
+- **Monash PDF:** the file URL listed on RePEc returns HTTP 403 to automated requests; not bypassed.
+  The record therefore rests on RePEc, which the brief accepts.
+- **Abstract (RePEc):** reconciliation that targets a given quantile level by minimising expected
+  pinball loss, with sample-based expectations and a smoothed pinball loss.
+- **In the text:** labelled "(working paper)", because it is not peer reviewed. No month, pages or
+  URL were added beyond the record.
