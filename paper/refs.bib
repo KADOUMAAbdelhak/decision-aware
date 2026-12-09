@@ -1,6 +1,5 @@
 % References for the Phase 7 manuscript. Every entry was checked against Crossref (DOI),
 % the arXiv API (arXiv ID) or the official page (software, proceedings); see paper/REFS_CHECK.md.
-% Entries marked % VERIFY could not be fully confirmed automatically.
 
 % ---------------------------------------------------------------- reconciliation
 @article{hyndman2011optimal,
@@ -75,7 +74,7 @@
   volume  = {79}, number = {2}, pages = {453--497}, year = {2011},
   doi     = {10.3982/ECTA5771}
 }
-% VERIFY: no DOI in Crossref; JSTOR stable URL not confirmable automatically (bot challenge)
+% No DOI exists; details confirmed by the author (Phase 7 revision), see REFS_CHECK.md
 @article{holm1979simple,
   author  = {Holm, Sture},
   title   = {A Simple Sequentially Rejective Multiple Test Procedure},
@@ -113,26 +112,26 @@
   volume    = {37}, number = {9}, pages = {11121--11128}, year = {2023},
   doi       = {10.1609/aaai.v37i9.26317}
 }
-@misc{nie2022patchtst,
-  author       = {Nie, Yuqi and Nguyen, Nam H. and Sinthong, Phanwadee and Kalagnanam, Jayant},
-  title        = {A Time Series is Worth 64 Words: Long-term Forecasting with Transformers},
-  year         = {2022},
-  howpublished = {arXiv:2211.14730},
-  eprint       = {2211.14730}, archivePrefix = {arXiv}
+@inproceedings{nie2023patchtst,
+  author    = {Nie, Yuqi and Nguyen, Nam H. and Sinthong, Phanwadee and Kalagnanam, Jayant},
+  title     = {A Time Series is Worth 64 Words: Long-term Forecasting with Transformers},
+  booktitle = {Proc. Int. Conf. Learning Representations (ICLR)},
+  year      = {2023},
+  url       = {https://iclr.cc/virtual/2023/poster/10876}
 }
-@misc{liu2023itransformer,
-  author       = {Liu, Yong and Hu, Tengge and Zhang, Haoran and Wu, Haixu and Wang, Shiyu and Ma, Lintao and Long, Mingsheng},
-  title        = {{iTransformer}: Inverted Transformers Are Effective for Time Series Forecasting},
-  year         = {2023},
-  howpublished = {arXiv:2310.06625},
-  eprint       = {2310.06625}, archivePrefix = {arXiv}
+@inproceedings{liu2024itransformer,
+  author    = {Liu, Yong and Hu, Tengge and Zhang, Haoran and Wu, Haixu and Wang, Shiyu and Ma, Lintao and Long, Mingsheng},
+  title     = {{iTransformer}: Inverted Transformers Are Effective for Time Series Forecasting},
+  booktitle = {Proc. Int. Conf. Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/2ea18fdc667e0ef2ad82b2b4d65147ad-Abstract-Conference.html}
 }
-@misc{ansari2024chronos,
-  author       = {Ansari, Abdul Fatir and Stella, Lorenzo and Turkmen, Caner and Zhang, Xiyuan and Mercado, Pedro and Shen, Huibin and Shchur, Oleksandr and Rangapuram, Syama Sundar and Pineda Arango, Sebastian and Kapoor, Shubham and Zschiegner, Jasper and Maddix, Danielle C. and Wang, Hao and Mahoney, Michael W. and Torkkola, Kari and Wilson, Andrew Gordon and Bohlke-Schneider, Michael and Wang, Yuyang},
-  title        = {Chronos: Learning the Language of Time Series},
-  year         = {2024},
-  howpublished = {arXiv:2403.07815},
-  eprint       = {2403.07815}, archivePrefix = {arXiv}
+@article{ansari2024chronos,
+  author  = {Ansari, Abdul Fatir and Stella, Lorenzo and Turkmen, Ali Caner and Zhang, Xiyuan and Mercado, Pedro and Shen, Huibin and Shchur, Oleksandr and Rangapuram, Syama Sundar and Pineda Arango, Sebastian and Kapoor, Shubham and Zschiegner, Jasper and Maddix, Danielle C. and Wang, Hao and Mahoney, Michael W. and Torkkola, Kari and Wilson, Andrew Gordon and Bohlke-Schneider, Michael and Wang, Bernie},
+  title   = {Chronos: Learning the Language of Time Series},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2024},
+  url     = {https://openreview.net/forum?id=gerNCVqqtR}
 }
 @inproceedings{ke2017lightgbm,
   author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
@@ -154,11 +153,8 @@
   howpublished = {PyCon Salt Lake City, Utah, US. \url{https://github.com/Nixtla/neuralforecast}}
 }
 
-% ---------------------------------------------------------------- datasets and cloud
-% VERIFY: Crossref author metadata is malformed (given "Meliani Abd", family "Elghani";
-% "Arora"/"Sagar" swapped); names below are our reading; check against IEEE Xplore.
 @inproceedings{meliani2025timetrack,
-  author    = {Meliani, Abdelghani and Arora, Sagar and Ksentini, Adlen and Knopp, Raymond},
+  author    = {Meliani, Abd Elghani and Arora, Sagar and Ksentini, Adlen and Knopp, Raymond},
   title     = {{TimeTrack}: A Dataset for Exploring Temporal Patterns and Predictive Insights into {OpenAirInterface} ({OAI}) {CI/CD} Cluster},
   booktitle = {Proc. IEEE Int. Conf. Communications (ICC)},
   pages     = {1978--1983}, year = {2025},
@@ -201,4 +197,41 @@
   publisher = {Cambridge University Press},
   pages     = {176--223}, year = {2002},
   doi       = {10.1017/CBO9780511615337.008}
+}
+
+% ---------------------------------------------------------------- added in the Phase 7 revision
+@inproceedings{rangapuram2021endtoend,
+  author    = {Rangapuram, Syama Sundar and Werner, Lucien D. and Benidis, Konstantinos and Mercado, Pedro and Gasthaus, Jan and Januschowski, Tim},
+  title     = {End-to-End Learning of Coherent Probabilistic Forecasts for Hierarchical Time Series},
+  booktitle = {Proc. 38th Int. Conf. Machine Learning (ICML)},
+  series    = {PMLR}, volume = {139}, pages = {8832--8843}, year = {2021},
+  url       = {https://proceedings.mlr.press/v139/rangapuram21a.html}
+}
+@misc{hu2026coherence,
+  author       = {Hu, Shun and Kang, Yanfei},
+  title        = {Coherence is not enough: Aggregation constraints across predictive distributions, forecasts and decisions},
+  year         = {2026},
+  howpublished = {arXiv:2609.15167},
+  eprint       = {2609.15167}, archivePrefix = {arXiv}
+}
+@article{wen2026value,
+  author  = {Wen, Honglin and Pinson, Pierre},
+  title   = {Value-oriented forecast reconciliation for renewables in electricity markets},
+  journal = {European Journal of Operational Research},
+  volume  = {332}, number = {2}, pages = {492--504}, year = {2026},
+  doi     = {10.1016/j.ejor.2025.12.011}
+}
+@article{omri2026inventory,
+  author  = {Omri, Oussema and Kafa, Nadine and Babai, M. Zied and Jemai, Zied and Rostami-Tabar, Bahman},
+  title   = {On the inventory performance of hierarchical forecasting approaches: case of a vaccine supply chain},
+  journal = {Journal of the Operational Research Society},
+  volume  = {77}, number = {10}, pages = {2868--2894}, year = {2026},
+  doi     = {10.1080/01605682.2025.2566323}
+}
+@article{feng2025application,
+  author  = {Feng, Binbin and Ding, Zhijun},
+  title   = {Application-Oriented Cloud Workload Prediction: A Survey and New Perspectives},
+  journal = {Tsinghua Science and Technology},
+  volume  = {30}, number = {1}, pages = {34--54}, year = {2025},
+  doi     = {10.26599/TST.2024.9010024}
 }

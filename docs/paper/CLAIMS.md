@@ -116,6 +116,16 @@ Where base forecasts are more incoherent, reconciliation lowers decision cost mo
 - **Evidence:** PHASE4_TABLES T9; stored `phase4_incoherence_gain`.
 - **Limits:** A correlation, not a test of mechanism.
 
+## C12. Price of incoherence vs price of coherence
+
+- **Status:** descriptive (Phase 7 revision, D-051; from stored Phase 4/5 outputs)
+- **Scope:** Parent levels for conflict (SLA τ = 5 %); F-DEC3 at the D1 cpu cluster; F-DEC1 M-TD vs M-IND at parents and machines; machine level for violations; primary scenario, test split, primary set.
+
+Under M-IND, the median reservation conflict |R_parent − Σ R_children| / R_parent at parents is 0.2–10.6 % across dataset × metric × parent level (D2 cpu domain 6.3 %, D1 cpu cluster 10.6 %). Point reconciliation with M-IND margins barely changes it (D2 cpu domain 6.3–6.4 % with BU, MinT-shrink or WLS-var) except at the D1 cpu cluster (8.9–9.4 %); coherent policies remove it by construction. Point reconciliation does not lower cost where the base forecasts are most incoherent: at the D1 cpu cluster, with M-IND margins (F-DEC3), BU and MinT-shrink change cost by +1.4 % and +0.6 % (median) and are significantly worse in 24 and 23 of 40 model × lead cells (better in 6 and 8). Coherent top-down margins (M-TD) cost about the same as M-IND at parents (F-DEC1 median rel −1.2 to 0.0 %; significantly worse in 3.1 % and better in 17.2 % of 4,022 parent cells) and −3.4 to 0.8 % at machines, but they shift violations to the machines: on D2 the machine violation rate is 11.0 % (cpu) and 14.7 % (mem) under M-TD against 5.7 % and 6.2 % under M-IND (target 5 %). On D2 the selector picks M-TD in 16 and M-IND in 6 of 24 fold × lead selections (primary scenario).
+
+- **Evidence:** PHASE4_TABLES T2, T5, T6; stored `phase4_parents`, `phase4_dm`, `phase4_route_table`, `phase5_selection`; T3 (F-DEC3).
+- **Limits:** Descriptive, added after the results were known; no new test. Whether a conflict matters depends on whether reservations must partition a quota, which the cost does not price.
+
 ## Limitations
 
 - **L1.** The aggregates are constructed: every D2 Alibaba 2018 level above the machine, and the D1 TimeTrack cpu cluster, are sums of the machine series and not native measurements. *Evidence:* PHASE1_REPORT; `docs/reports/alibaba2018_hierarchy.md`, `timetrack_hierarchy.md`.
@@ -130,7 +140,7 @@ Where base forecasts are more incoherent, reconciliation lowers decision cost mo
 - **L10.** The M-TD allocation rule was amended to a positive-part rule (D-036) after the pre-registration was tagged. The registered rule is reported as a sensitivity analysis. *Evidence:* D-036; PHASE4_TABLES T20; PHASE5_TABLES T14.
 - **L11.** All runs used a single machine: a MacBook Air (Apple M3, 8 cores, 24 GB), run locally. There was no cluster and no GPU other than MPS. *Evidence:* PHASE1_REPORT; `docs/reports/ENVIRONMENT.md`.
 
-## Deviations (D-001 to D-050)
+## Deviations (D-001 to D-051)
 
 One line per logged decision. The full text, with reason and effect, is in [DECISIONS.md](../design/DECISIONS.md).
 
@@ -184,6 +194,7 @@ One line per logged decision. The full text, with reason and effect, is in [DECI
 - [D-048](../design/DECISIONS.md) Phase 5 report erratum, λ* range (log only; no result changed)
 - [D-049](../design/DECISIONS.md) Smoke tolerances and the CI smoke variant (Phase 6 B2; set before any smoke run)
 - [D-050](../design/DECISIONS.md) Ledger label erratum, comparator c2 (Phase 7; wording only, no number changed)
+- [D-051](../design/DECISIONS.md) Ledger entry C12 added (Phase 7 revision; descriptive, no new computation beyond medians of stored outputs)
 
 ## Inputs
 
@@ -201,6 +212,7 @@ One line per logged decision. The full text, with reason and effect, is in [DECI
 | `phase4_dm.parquet` | `0be30f0c04037c84…` |
 | `phase4_fold_table.parquet` | `d4c7a72a412619b1…` |
 | `phase4_incoherence_gain.parquet` | `d7304c2ab8356a49…` |
+| `phase4_parents.parquet` | `dba7e973eb6accb9…` |
 | `phase4_route_table.parquet` | `f6bc17ddddeb5eb5…` |
 | `phase5_direction_summary.parquet` | `887cefc9ec89a5d2…` |
 | `phase5_fu_c1_decomposition.parquet` | `c4916fb732137276…` |

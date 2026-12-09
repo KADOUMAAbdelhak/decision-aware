@@ -218,3 +218,15 @@ Coherence pays through the margin policy on deep hierarchies (D2) and through ro
 on shallow ones (D1). PCR traces the trade-off but does not remove it. Decision-aware
 selection beats accuracy-aware selection on both datasets, but not the strongest coherent
 policy on D2.
+
+## Revision note (Phase 7 revision)
+
+- The answer to the title is now "in reservation cost, coherence rarely pays by itself" (Abstract,
+  end of I, VI opening, VII).
+- New C12 paragraph "The price of coherence" in V-C.
+- c1 is justified in III.
+- The operator diagnostic in VI is the validation ratio Σ child margins / parent margin
+  (exploratory).
+- The new references are in II.
+- Table I: short caption with a note below the table.
+- See PHASE7_REPORT §13.

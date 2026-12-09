@@ -2,15 +2,18 @@
 
 \emph{Forecast reconciliation.} Bottom-up (BU) and top-down (TD) are the classical routes.
 Hyndman et al.~\cite{hyndman2011optimal} cast reconciliation as a regression onto the coherent
-subspace (OLS, WLS), and MinT~\cite{wickramasuriya2019optimal} minimises the trace of the
-reconciled error covariance, usually estimated with the Sch\"afer--Strimmer
-shrinkage~\cite{schafer2005shrinkage}. ERM~\cite{bentaieb2019regularized} drops the unbiasedness
-constraint. Probabilistic reconciliation~\cite{panagiotelis2023probabilistic} makes whole
-predictive distributions coherent; a review is in~\cite{athanasopoulos2024review}. This
-literature evaluates by accuracy or proper scores, not by a downstream cost.
+subspace (OLS), and MinT~\cite{wickramasuriya2019optimal} minimises the trace of the reconciled
+error covariance, with WLS as its diagonal case and a shrinkage estimate after Sch\"afer and
+Strimmer~\cite{schafer2005shrinkage}. ERM~\cite{bentaieb2019regularized} drops the unbiasedness
+constraint. Probabilistic reconciliation~\cite{panagiotelis2023probabilistic} and end-to-end
+coherent models~\cite{rangapuram2021endtoend} make whole predictive distributions coherent; a
+review is in~\cite{athanasopoulos2024review}. Most of this literature evaluates by accuracy or
+proper scores; decision-based evaluations are recent, in inventory
+control~\cite{omri2026inventory} and energy trading~\cite{wen2026value}.
 
 \emph{Cloud forecasting and autoscaling.} Workload forecasts drive predictive
-autoscaling~\cite{loridobotran2014review}. Public traces such as Alibaba's~\cite{guo2019limits}
+autoscaling~\cite{loridobotran2014review}; a recent survey of cloud workload prediction
+is~\cite{feng2025application}. Public traces such as Alibaba's~\cite{guo2019limits}
 and TimeTrack~\cite{meliani2025timetrack} expose machine telemetry with a group structure.
 Forecasts and reservations are usually produced per level, and coherence across levels is rarely
 considered.
@@ -27,3 +30,5 @@ $q$-quantile of a sum is at most the sum of the $q$-quantiles for $q > \QMedian$
 only under perfect correlation~\cite{embrechts2002correlation}. With imperfectly correlated child
 errors, summed child margins then exceed the parent's own margin. This is a condition, not a
 universal law; Section~\ref{sec:res-mech} checks its consequence empirically.
+Hu and Kang~\cite{hu2026coherence} show that linear reconciliation generally cannot preserve
+non-median marginal quantiles in a hierarchy.

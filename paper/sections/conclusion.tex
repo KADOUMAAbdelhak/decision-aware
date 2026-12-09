@@ -1,8 +1,10 @@
 \section{Conclusion}\label{sec:conclusion}
 
-On the three-level Alibaba hierarchy, coherence paid through the choice of margin policy rather
-than through point reconciliation, and on the two-level TimeTrack hierarchy through
-reconciliation and route selection. PCR traces the coherence--calibration trade-off between
+In reservation cost, coherence rarely paid by itself on either trace: on Alibaba 2018, summed
+coherent margins were costly and coherent top-down margins cost about as much as independent ones
+while moving violations to the machines, and on TimeTrack point reconciliation improved accuracy
+at the incoherent cluster but not cost. PCR traces the coherence--calibration trade-off between
 bottom-up and top-down margins but does not remove it. Decision-aware selection was cheaper than
 accuracy-aware selection on both datasets, but on D2 not cheaper than independent forecasts with
-independent margins.
+independent margins, so coherence is worth its price mainly where reservations must partition a
+quota.

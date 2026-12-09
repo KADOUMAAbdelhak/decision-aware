@@ -243,3 +243,114 @@ is a hedged literature statement, not a ledger claim.
   `de7975e103b89b2a…`.
 - **Paths:** `paper/main.pdf`, `paper/main-anon.pdf`.
 - Nothing was submitted.
+
+## 13. Revision (author review of the first draft)
+
+No experiment was run. All new numbers come from stored Phase 4/5 outputs through the ledger
+(new entry C12, *descriptive*), as macros. `da paper check` passes. Both PDFs are 6 pages.
+
+### 13.1 What changed
+
+| item | change |
+|---|---|
+| 1 Reframe | Abstract, the end of the Introduction, the Discussion opening and the Conclusion now answer the title: in reservation cost, coherence rarely pays by itself. The earlier Conclusion ("coherence paid through the choice of margin policy") is replaced. Two premises of the request did not match the stored outputs and were changed to fit the ledger (§13.2). |
+| 2 Price of incoherence | New ledger entry **C12** (D-051) and a paragraph "The price of coherence" in V-C. |
+| 3 c1 | Section III: c1 is the standard accuracy-first practice (most accurate model, MinT-shrink, summed reservations that partition the quota), fixed in pre-registration v1.0 before any model was fitted (checked against tag `prereg-v1.0`). The c2 contrast stays in the Abstract and the Conclusion. |
+| 4 Operator diagnostic | Discussion: the depth guidance is replaced by the measurable ratio Σ child margins / parent margin on validation and the child-residual correlation (C4, labelled exploratory). Depth now only describes D1 / D2. |
+| 5a Related work | Added Rangapuram et al. (ICML 2021), Omri et al. (JORS, inventory performance), Wen & Pinson (EJOR, value-oriented reconciliation), Feng & Ding (Tsinghua Sci. Technol. 2025, cloud workload prediction survey), and Hu & Kang (arXiv 2026, quantiles under reconciliation). |
+| 5b Literature check | Searches recorded in REFS_CHECK R2. Close work was found (Hu & Kang; Wen & Pinson; Omri et al.) and is cited. The sentence is kept, hedged and narrowed to "across margin policies". |
+| 5c Peer-reviewed versions | PatchTST → ICLR 2023; iTransformer → ICLR 2024; Chronos → TMLR 2024, with TMLR author names. |
+| 5d | TimeTrack authors as given, confirmed by the EURECOM record (publication 8076); Holm `% VERIFY` removed on your confirmation. **No `% VERIFY` remains.** |
+| 5e Citation-support audit | REFS_CHECK R3, one row per `\cite`. Three phrasings changed: the Introduction's first sentence no longer attributes per-rack / power planning to the autoscaling review; Hyndman et al. 2011 is cited for OLS only (WLS via MinT); Chronos-Bolt is described as "from the Chronos family". |
+| 6 Limitations | Added: margins are empirical residual quantiles; coherent probabilistic reconciliation [Panagiotelis et al.; Rangapuram et al.] is not evaluated. |
+| 7a | "r ∈ {1, 5, 10and20}" fixed. `\RatioList` had "and" inside math mode, where spaces are dropped; it is now a comma list. |
+| 7b Table I | Caption cut to one sentence (three lines with the "TABLE I" label). The symbol legend moved to a `\scriptsize` note below the table. |
+| 7c Acknowledgement | The visible funding placeholder is removed. It is now only a comment: `% AUTHOR-TODO: e.g. 'This work received no specific funding.' if accurate`. The AI-use disclosure is kept. |
+
+Also changed: in the Discussion, C11 is phrased as a relative association ("the cost change from
+reconciliation is lower where …"), so it does not read as a cost gain next to the new F-DEC3 result.
+
+### 13.2 Two premises of the request were not supported by the stored outputs (D-051)
+
+1. **"On D2 the cheapest routes are incoherent (selector ≈ c2, independent + M-IND)."**
+   - In the primary scenario the D2 selector picks **coherent M-TD in 16 of 24** fold × lead
+     selections, and M-IND in only 6.
+   - The paper says instead that coherent M-TD and incoherent M-IND cost about the same at parents,
+     and that the selector, mostly picking M-TD, does not beat c2 on D2.
+2. **"Point reconciliation pays where independent forecasts are strongly incoherent (D1 CPU
+   cluster)."**
+   - It pays in **accuracy** (C1), not in **cost**. With M-IND margins (F-DEC3, PHASE4 T3), BU and
+     MinT-shrink at the D1 CPU cluster have median cost changes of +1.4 % and +0.6 %. They are
+     significantly worse in 24 and 23 of 40 cells, and better in 6 and 8.
+   - The paper says that reconciliation improves accuracy there but not cost.
+
+Both strengthen the requested answer ("coherence rarely pays by itself") rather than weaken it.
+Please confirm the wording.
+
+### 13.3 New ledger entry C12 (descriptive)
+
+"Price of incoherence vs price of coherence". Primary scenario, test, primary set; sources:
+`phase4_parents` (T5), `phase4_dm` (F-DEC1, F-DEC3), `phase4_route_table`, `phase5_selection`.
+
+| quantity | value |
+|---|---|
+| M-IND conflict at parents (all D × metric × parent level) | 0.2–10.6 % |
+| … D2 cpu domain / D1 cpu cluster | 6.3 % / 10.6 % |
+| … with BU / MinT-shrink / WLS-var points | 6.3–6.4 % / 8.9–9.4 % |
+| M-TD vs M-IND, parents (median rel) | −1.2 to 0.0 % |
+| … Holm worse / better, of 4,022 parent cells | 3.1 % / 17.2 % |
+| M-TD vs M-IND, machines (median rel) | −3.4 to 0.8 % |
+| machine violation, D2 cpu / mem: M-TD vs M-IND (target 5 %) | 11.0 / 14.7 % vs 5.7 / 6.2 % |
+| F-DEC3, D1 cpu cluster: BU / MinT-shrink vs independent (M-IND) | +1.4 % / +0.6 %; worse in 24 / 23 of 40 |
+| D2 selector policies (primary, 24 selections) | M-TD 16, M-IND 6, PCR 1, static 1 |
+
+This adds 20 macros (175 in total; the same 19 unused as before). `da paper check` reads 258
+inputs, all in the archive manifest (`phase5_selection` is new to the ledger).
+
+### 13.4 References
+
+- **32 entries:** 27 before, plus 5 added; PatchTST, iTransformer and Chronos replaced by their
+  peer-reviewed versions.
+- **Verified:** 32 of 32. Holm is verified by your confirmation, since JSTOR blocks automated
+  access. OpenReview and dblp also returned bot challenges, which were not bypassed; the venues
+  were confirmed on the ICLR and TMLR sites. **`% VERIFY`: none.**
+
+### 13.5 Pages and checks
+
+Per section, in pages:
+
+| § | camera-ready | anonymous |
+|---|---|---|
+| Abstract | 0.16 (**190 words**) | 0.17 |
+| I | 0.68 | 0.68 |
+| II | 0.32 | 0.31 |
+| III | 0.57 | 0.56 |
+| IV | 0.46 | 0.46 |
+| V | 2.00 | 1.99 |
+| VI | 0.44 | 0.62 (includes VII and data availability; not separated by the measurement) |
+| VII | 0.13 | — |
+| Acknowledgement + data and code | 0.12 | — |
+| References | 0.79 (32 entries; over the 0.7 guide, within 6 pages) | 0.79 |
+| **total used, of 6 pages** | **≈ 5.79** | **≈ 5.68** |
+
+**Checks**
+- **D1 build:** no errors, undefined references or overfull boxes. Underfull hboxes: 6
+  (camera-ready) and 5 (anonymous). The same harmless `TU/ptm` font warnings as before.
+- **D2 pages:** 6 and 6.
+- **D3:** `da paper check` passes. Also `pytest` (183 passed) and `ruff` (clean).
+- **D4 anonymity:**
+  - 0 hits for Kadouma, Abdelhak, KADOUMAAbdelhak, Vaasa, Fingletek and AC3;
+  - "github" 2 (the Nixtla URLs) and "University" 1 (Cambridge University Press), both in the
+    references;
+  - no `/Author` in the PDF metadata.
+- **D5:** CLAIM_AUDIT.md has 47 rows, all matching (one literature row; three interpretive
+  clauses phrased as conditions).
+
+### 13.6 Remaining AUTHOR-TODO
+
+Unchanged, except that the funding item is now a comment with suggested wording:
+- the author block (affiliation to confirm; department, contact, co-authors);
+- funding;
+- the AI-use wording;
+- self-citations;
+- the anonymised `\ArtifactURL`.

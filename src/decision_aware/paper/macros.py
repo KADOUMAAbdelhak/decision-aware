@@ -49,6 +49,11 @@ def pct(x: float, d: int = 1) -> str:
     return num(x, d) + r"\,\%"
 
 
+def spct(x: float, d: int = 1) -> str:
+    """Signed percent: explicit + for increases."""
+    return ("+" if x > 0 else "") + pct(x, d)
+
+
 def share(x: float, d: int = 0) -> str:
     """Share in [0, 1] → percent."""
     return pct(100 * x, d)
@@ -148,7 +153,7 @@ def macros() -> list[tuple[str, str, str]]:
     add("RPrimary", integer(PREREG["r_primary"]), "prereg E8")
     add(
         "RatioList",
-        ", ".join(str(x) for x in PREREG["ratios"][:-1]) + f" and {PREREG['ratios'][-1]}",
+        ", ".join(str(x) for x in PREREG["ratios"]),  # used inside math set braces
         "prereg E8",
     )
     add("NRatios", integer(len(PREREG["ratios"])), "prereg E8")
@@ -291,6 +296,31 @@ def macros() -> list[tuple[str, str, str]]:
     add("RhoDTwoMinT", num(c11["D2 mint_shrink"]["rho"], 2), "c11")
     add("PDTwoBU", num(c11["D2 bu"]["p"], 2), "c11")
     add("PDTwoMinT", num(c11["D2 mint_shrink"]["p"], 2), "c11")
+    # --- C12 (descriptive, D-051)
+    c12 = N["c12"]
+    cf, mv, sp = c12["conflict_mind_pct"], c12["machine_viol_pct"], c12["d2_selector_policy"]
+    ind = [v["independent"] for v in cf.values()]
+    add("ConflictIndRange", rng([min(ind), max(ind)]), "c12")
+    add("ConflictIndDTwoCpuDom", pct(cf["D2 cpu domain"]["independent"]), "c12")
+    add("ConflictIndDOneCpuClu", pct(cf["D1 cpu cluster"]["independent"]), "c12")
+    add("ConflictRecDTwoCpuDom", rng(cf["D2 cpu domain"]["reconciled"]), "c12")
+    add("ConflictRecDOneCpuClu", rng(cf["D1 cpu cluster"]["reconciled"]), "c12")
+    add("TdVsIndParents", rng(c12["mtd_vs_mind_parents_median_pct"]), "c12")
+    add("TdVsIndMachines", rng(c12["mtd_vs_mind_machines_median_pct"]), "c12")
+    add("TdWorseParentsPct", pct(c12["fdec1_mtd_parents"]["worse_pct"]), "c12")
+    add("TdBetterParentsPct", pct(c12["fdec1_mtd_parents"]["better_pct"]), "c12")
+    add("TdParentCells", integer(c12["fdec1_mtd_parents"]["cells"]), "c12")
+    add("ViolMachINDDTwoCpu", pct(mv["D2 cpu m_ind"]), "c12")
+    add("ViolMachINDDTwoMem", pct(mv["D2 mem m_ind"]), "c12")
+    d3 = c12["fdec3_d1_cpu_cluster"]
+    add("RecCostBUDOneCpuClu", spct(d3["bu"]["median_rel_pct"]), "c12")
+    add("RecCostMinTDOneCpuClu", spct(d3["mint_shrink"]["median_rel_pct"]), "c12")
+    add("RecWorseBUDOneCpuClu", integer(d3["bu"]["worse"]), "c12")
+    add("RecWorseMinTDOneCpuClu", integer(d3["mint_shrink"]["worse"]), "c12")
+    add("RecCellsDOneCpuClu", integer(d3["bu"]["cells"]), "c12")
+    add("SelTdDTwo", integer(sp.get("m_td", 0)), "c12")
+    add("SelIndDTwo", integer(sp.get("m_ind", 0)), "c12")
+    add("SelNDTwo", integer(sp["selections"]), "c12")
     # --- limitations
     ne, tot = N["limits"]["mint_sample_not_estimable"]
     add("MintSampleNE", integer(ne), "limits")

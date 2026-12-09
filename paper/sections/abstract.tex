@@ -1,19 +1,19 @@
-% Abstract: C3, C5, C6, C8. No symbols, footnotes or math (IEEE rule); numbers via macros.
+% Abstract: C3, C4, C5, C6, C12. No symbols, footnotes or math (IEEE rule); numbers via macros.
 \begin{abstract}
-Cloud capacity is reserved at each node of a hierarchy as a point forecast plus a safety
-margin, yet forecast reconciliation is judged by accuracy. In a pre-registered study on \DOne
-and \DTwo, we compare routes (base model, reconciliation method, margin policy) by an
-asymmetric cost normalised to a reactive reference, and select routes on validation cost. On
-D2, margin policy changes cost more than point reconciliation in \PolicyLargerDTwo of
-\ParentCellsDTwo parent cells (\PolicyEffectDTwo against \ReconEffectDTwo); on D1 it does not.
-A one-parameter blend of bottom-up and top-down margins (PCR) traces a coherence--calibration
-trade-off: it is cheaper than bottom-up margins in \HTwoBUHolds of \HCells cells
-(\HTwoBUPct) but not consistently better calibrated than either endpoint, so its
-calibration hypothesis is not supported. A decision-aware selector is cheaper than an accuracy-aware
-two-stage choice in \HThreeHolds of \HCells cells (\HThreePct), but on D2 not cheaper than
-independent forecasts with independent margins. Dynamic reservation beats the best static
-profile in \HFiveHolds of \HCells cells (\HFivePct), but not on D1 CPU. All results are simulated on
-two traces.
+Cloud capacity is reserved at each node of a hierarchy as a forecast plus a safety margin, yet
+reconciliation is judged by accuracy. In a pre-registered study on \DOne and \DTwo,
+we compare routes (base model, reconciliation method, margin policy) by an asymmetric cost
+normalised to a reactive reference. In reservation cost, coherence rarely pays by itself. On D2,
+margin policy changes cost more than point reconciliation in \PolicyLargerDTwo of
+\ParentCellsDTwo parent cells (\PolicyEffectDTwo against \ReconEffectDTwo): summed child margins
+over-cover parents; coherent top-down margins cost about as much as independent ones but move
+violations to machines. On D1, reconciliation improves accuracy where independent
+forecasts are most incoherent, but not cost. A blend of bottom-up and top-down margins is cheaper
+than bottom-up margins in \HTwoBUHolds of \HCells cells (\HTwoBUPct) but not consistently better
+calibrated than either. A validation-cost selector beats an accuracy-first choice in
+\HThreeHolds of \HCells cells (\HThreePct), but on D2 not independent forecasts with independent
+margins. Coherence is worth its price mainly where reservations must partition a quota. All
+results are simulated on two traces.
 \end{abstract}
 
 \begin{IEEEkeywords}

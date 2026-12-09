@@ -12,6 +12,7 @@
   "phase4_dm.parquet": "0be30f0c04037c84ad5f8e5a401a668666f1eccb12f670c1eee5a7d08b2ae4c1",
   "phase4_fold_table.parquet": "d4c7a72a412619b16422b118af805f4aba9a851680923b398d8154a8383cccdf",
   "phase4_incoherence_gain.parquet": "d7304c2ab8356a49cf0313d7f279d254c9d0233af73aa26fca0614f553cf2b53",
+  "phase4_parents.parquet": "dba7e973eb6accb919b9e47ead65ff726c140b2fec08f0a9e4cfbbeefcbcf793",
   "phase4_route_table.parquet": "f6bc17ddddeb5eb5f511860f5422b8cf5db4a5547223eb60fb2bbe552cc3f8cc",
   "phase5_direction_summary.parquet": "887cefc9ec89a5d2a34b38074f79a3060985abbe908c8e4a5ed789137f773fe0",
   "phase5_fu_c1_decomposition.parquet": "c4916fb7321372769cb32e14bb054022dc3af8f0c1c37c1f229fcbc845ec7de1",
@@ -151,6 +152,110 @@
     "p": 3.5965587190500214e-06,
     "rho": -0.2691434020136021
    }
+  },
+  "c12": {
+   "conflict_mind_pct": {
+    "D1 cpu cluster": {
+     "independent": 10.569033959865678,
+     "reconciled": [
+      8.924911544659508,
+      9.382290906321227
+     ]
+    },
+    "D1 disk cluster": {
+     "independent": 0.515922003072064,
+     "reconciled": [
+      0.3911889606596773,
+      0.3982090868071565
+     ]
+    },
+    "D1 mem cluster": {
+     "independent": 1.1194676698256847,
+     "reconciled": [
+      1.0372238905387376,
+      1.0487967091125896
+     ]
+    },
+    "D2 cpu cluster": {
+     "independent": 0.8970348377595673,
+     "reconciled": [
+      0.7588150443763945,
+      0.8329117849444635
+     ]
+    },
+    "D2 cpu domain": {
+     "independent": 6.322523702387828,
+     "reconciled": [
+      6.303317782095153,
+      6.392663096659318
+     ]
+    },
+    "D2 mem cluster": {
+     "independent": 0.17566568759047244,
+     "reconciled": [
+      0.15007919706156778,
+      0.1587435208246314
+     ]
+    },
+    "D2 mem domain": {
+     "independent": 0.9602840670295453,
+     "reconciled": [
+      0.9592497408189755,
+      0.9898571196694895
+     ]
+    }
+   },
+   "d2_selector_policy": {
+    "m_ind": 6,
+    "m_td": 16,
+    "pcr": 1,
+    "selections": 24,
+    "static": 1
+   },
+   "fdec1_mtd_machines": {
+    "better_pct": 34.76274165202109,
+    "cells": 2845,
+    "worse_pct": 16.449912126537786
+   },
+   "fdec1_mtd_parents": {
+    "better_pct": 17.20537046245649,
+    "cells": 4022,
+    "worse_pct": 3.0581800099453007
+   },
+   "fdec3_d1_cpu_cluster": {
+    "bu": {
+     "better": 6,
+     "cells": 40,
+     "median_rel_pct": 1.4175117015838623,
+     "worse": 24
+    },
+    "mint_shrink": {
+     "better": 8,
+     "cells": 40,
+     "median_rel_pct": 0.6133854389190674,
+     "worse": 23
+    }
+   },
+   "machine_viol_pct": {
+    "D1 cpu m_ind": 5.151293133214756,
+    "D1 cpu m_td": 5.9219952871557044,
+    "D1 disk m_ind": 5.4703674558430375,
+    "D1 disk m_td": 7.281204393285637,
+    "D1 mem m_ind": 5.500603833455786,
+    "D1 mem m_td": 7.461049446405239,
+    "D2 cpu m_ind": 5.715001647070549,
+    "D2 cpu m_td": 10.9736524673331,
+    "D2 mem m_ind": 6.190882831022108,
+    "D2 mem m_td": 14.653527495618663
+   },
+   "mtd_vs_mind_machines_median_pct": [
+    -3.3523082733154297,
+    0.8334577083587646
+   ],
+   "mtd_vs_mind_parents_median_pct": [
+    -1.1907905340194702,
+    0.0
+   ]
   },
   "c2": {
    "D1": {

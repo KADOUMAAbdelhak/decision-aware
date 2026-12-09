@@ -46,5 +46,7 @@ $\times$ \{\Mind, \Mbu, \Mtd, PCR\} and four static profiles (outer-train p95 or
 independent). The comparators are: c1, the accuracy-aware two-stage choice (the base model with
 the lowest validation MASE~\cite{hyndman2006another}, then MinT-shrink and \Mbu); c2, the same
 model with independent forecasts and \Mind; c4, the best static profile on validation; and c5,
-the selector without PCR. The selector's gain over c1 splits into a margin-policy part
+the selector without PCR. c1 represents the standard accuracy-first practice (the most accurate
+model, MinT-shrink, and reservations summed so that they partition the parent's quota) and was
+fixed in pre-registration v1.0, before any model was fitted. The selector's gain over c1 splits into a margin-policy part
 (c1~$-$~c2) and a selection part (c2~$-$~selector).

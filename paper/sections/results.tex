@@ -68,6 +68,22 @@ child correlation is \NonAddCorr. This is what the elliptical argument of
 Section~\ref{sec:background} predicts for imperfectly correlated errors, but we have not tested
 the distributional condition.
 
+\emph{The price of coherence} (descriptive, C12). Incoherence has a price of its own: under
+\Mind, the median reservation conflict $|R_\text{parent} - \sum R_\text{children}|/R_\text{parent}$
+at parents is \ConflictIndRange (\ConflictIndDTwoCpuDom at D2 CPU domains,
+\ConflictIndDOneCpuClu at the D1 CPU cluster). Point reconciliation with \Mind margins barely
+changes it (\ConflictRecDTwoCpuDom and \ConflictRecDOneCpuClu). Coherent policies remove it,
+at a price. \Mbu is the costly way. \Mtd costs about as much as \Mind at parents (median
+\TdVsIndParents; statistically significantly worse in \TdWorseParentsPct and better in
+\TdBetterParentsPct of \TdParentCells parent cells) and \TdVsIndMachines at machines, but it
+moves violations to the machines: on D2, \ViolMachTDDTwoCpu (CPU) and \ViolMachTDDTwoMem
+(memory) against \ViolMachINDDTwoCpu and \ViolMachINDDTwoMem under \Mind, at a \TauPrimary
+target. Coherent point forecasts do not pay where incoherence is largest either: at the D1 CPU
+cluster, BU and MinT-shrink with \Mind margins change cost by \RecCostBUDOneCpuClu and
+\RecCostMinTDOneCpuClu and are statistically significantly worse in \RecWorseBUDOneCpuClu and
+\RecWorseMinTDOneCpuClu of \RecCellsDOneCpuClu cells, although they are more accurate there
+(Section~\ref{sec:res-acc}).
+
 \subsection{The coherence--calibration trade-off and PCR}\label{sec:res-pcr}
 
 \begin{figure}[t]
@@ -109,7 +125,8 @@ comes from. On D2 it comes from the policy part, that is, from avoiding c1's Min
 \Mbu: D2 CPU gains \GainDTwoCpu, of which \PolDTwoCpu is the policy part and \SelDTwoCpu the
 selection part (D2 memory: \GainDTwoMem, \PolDTwoMem and \SelDTwoMem). On D1, selection itself
 supplies most of the gain: D1 CPU gains \GainDOneCpu, with \PolDOneCpu from the policy and
-\SelDOneCpu from selection (D1 memory: \GainDOneMem, \PolDOneMem and \SelDOneMem). Against c2
+\SelDOneCpu from selection (D1 memory: \GainDOneMem, \PolDOneMem and \SelDOneMem). On D2 the selector mostly picks coherent \Mtd routes (\SelTdDTwo of \SelNDTwo fold $\times$
+lead selections; \Mind in \SelIndDTwo). Against c2
 (the same model with independent forecasts and \Mind), the selector does not beat c2 on D2 (CPU
 \VsCTwoDTwoCpu, memory \VsCTwoDTwoMem; the scenario rule fails), whereas on D1 it is cheaper by
 \VsCTwoDOneRange and the rule holds.

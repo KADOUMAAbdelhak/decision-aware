@@ -428,6 +428,10 @@
    {
     "Decision": "Ledger label erratum, comparator c2 (Phase 7; wording only, no number changed)",
     "ID": "D-050"
+   },
+   {
+    "Decision": "Ledger entry C12 added (Phase 7 revision; descriptive, no new computation beyond medians of stored outputs)",
+    "ID": "D-051"
    }
   ]
  },

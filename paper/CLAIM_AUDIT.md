@@ -1,60 +1,81 @@
-# Claim audit (Phase 7, D5)
+# Claim audit (Phase 7, D5; updated in the Phase 7 revision)
 
 Each finding sentence in the Abstract, Introduction, Results and Conclusion is mapped to its
-ledger entry in `docs/paper/CLAIMS.md`. **Scope** = the sentence keeps the ledger's dataset /
-level / scenario scope. **Status** = the sentence keeps the ledger's label and does not
-strengthen it. Every number in these sentences is a macro from `paper/numbers.tex`, and
-`da paper check` regenerates and compares those macros.
+ledger entry in `docs/paper/CLAIMS.md`.
+- **Scope** = the sentence keeps the ledger's dataset / level / scenario scope.
+- **Status** = the sentence keeps the ledger's label and does not strengthen it.
+- Every number is a macro from `paper/numbers.tex`, regenerated and compared by `da paper check`.
+- **Revision:** rows marked **R** are new or changed.
+- **Synthesis** rows combine several ledger entries into one statement. They are checked against
+  each entry.
+- **Interpretation** rows are conditional statements, phrased as conditions, not findings.
 
 | # | section | finding sentence (shortened) | ledger | scope matches | status matches |
 |---|---|---|---|---|---|
-| 1 | Abstract | On D2, margin policy changes cost more than point reconciliation in 16 of 16 parent cells …; on D1 it does not | C3 (confirmatory, D2 only) | yes: D2 parent cells, D1 negative stated | yes |
-| 2 | Abstract | PCR … cheaper than bottom-up margins in 5 of 5 cells … not consistently better calibrated than either endpoint; calibration hypothesis not supported | C5 (H1 not supported; H2 vs M-BU only) | yes: H2 stated vs bottom-up only | yes: "not supported" |
-| 3 | Abstract | selector cheaper than accuracy-aware two-stage choice in 5 of 5 cells …, but on D2 not cheaper than independent + independent margins | C6 (H3; c2 descriptive) | yes | yes: c2 failure stated |
-| 4 | Abstract | Dynamic reservation beats best static profile in 4 of 5 cells …, but not on D1 CPU | C8 (H5) | yes: D1 CPU exception | yes |
-| 5 | Abstract | All results are simulated on two traces | scope statement (C-all) | yes | yes |
-| 6 | Intro | on the larger three-level hierarchy the margin policy changes cost more …; exploratory mechanism …; on the two-level hierarchy the ordering reverses | C3, C4 | yes: D2 only, D1 reversed | yes: mechanism "exploratory" |
-| 7 | Intro | PCR … traces the coherence–calibration trade-off; pre-registered hypotheses reported as they came out, mostly unsupported | C5 | yes | yes: "mostly not supported" |
-| 8 | Intro | validation-only selector cheaper than accuracy-aware two-stage choice, gain split into policy and selection parts | C6 | yes | yes: decomposition not called confirmatory |
-| 9 | Intro | We are not aware of a study that measures what coherence is worth in reservation cost | literature statement, not a ledger claim | n/a (hedged) | n/a |
-| 10 | V-A | reconciliation helps accuracy only modestly, mostly at the top level … (confirmatory, all levels) | C1 (F-REC) | yes | yes |
-| 11 | V-A | D1 CPU cluster incoherence …; BU, MinT-shrink, WLS-var, NN-MinT-shrink lower MASE by …; significantly better > 5 % in 7, 7, 6, 7 of 40 | C1 | yes | yes: Holm "statistically significantly" |
-| 12 | V-A | smaller changes at D1 / D2 memory clusters; at machine level better in no cell | C1 | yes | yes |
-| 13 | V-A | BU already delivers MinT-shrink gain (BU share …); D2 parents … | C1 | yes | yes |
-| 14 | V-A | ERM statistically significantly worse than independent in 451 of 492 cells | C1 / L6 | yes | yes |
-| 15 | V-A | base model matters more than method: 42 of 48 cells (descriptive) | C2 | yes | yes: "descriptive" |
-| 16 | V-B | On D2, policy changes cost more … 16 of 16 parent cells (confirmatory, D2 parent levels only) | C3 | yes | yes |
-| 17 | V-B | does not hold on D1: reconciliation larger in 10 of 12 cells | C3 | yes | yes |
-| 18 | V-B | best-MASE route is not the cheapest in 75–100 % of lead cells (descriptive) | C7 | yes: primary scenario | yes |
-| 19 | V-B | D1 cluster Kendall τ-b between MASE and cost rankings … | C6 (ledger text, descriptive) | yes: D1 cluster | yes: no test claimed |
-| 20 | V-C | Summing child margins over-reserves at parents (confirmatory for cost and rule; mechanism exploratory) | C4 | yes | yes |
-| 21 | V-C | M-BU violates 1.5–3.3 % vs 5 % target; costs 2.2–24.6 % more; rule 7 of 7 | C4 | yes: D2 parents, primary + rule | yes |
-| 22 | V-C | F-DEC1: worse in 51.9 % of 6,867 cells, better in 1.9 % | C4 | yes: all levels | yes |
-| 23 | V-C | mechanism: ratio 1.25–1.46×, coverage 97–98 % vs 93–94 %, correlation 0.36–0.63; distributional condition not tested | C4 (exploratory) | yes: D2 domains, q = 0.95 | yes: "exploratory", condition untested |
-| 24 | V-D | frontier endpoints at D2 CPU domains (violation 6.8 → 2.9 %, cost 0.97 → 1.10) | Fig. 5 sidecar (descriptive; ledger C5 figure) | yes | yes: no test claimed |
-| 25 | V-D | PCR is a family that traces this trade-off, not a remedy for it | C5 (brief wording) | yes | yes |
-| 26 | V-D | H1 not supported: 0 of 5 vs M-BU, opposite in 3; vs M-TD 4 of 5 primary, rule 0 | C5 | yes | yes |
-| 27 | V-D | H2 holds against M-BU only: 5 of 5 (−10.0 to −2.4 %); rule 0 vs M-TD, 0 vs M-IND | C5 | yes | yes |
-| 28 | V-D | H4 not supported: 0 of 5 (3 exactly zero) | C5 | yes | yes |
-| 29 | V-D | λ* = 0 in 65–98 % (SLA, r ≤ 10); D1 λ* = 1 in 14–17 % | C5 | yes | yes |
-| 30 | V-D | PCR does not remove bottom-level under-coverage: machine violation 10.2 % vs 11.0 % (D2 CPU), 13.4 % vs 14.7 % (D2 mem) | C5 | yes: D2, machine level, target 5 % | yes |
-| 31 | V-E | selector cheaper than c1 in 5 of 5 (−13.7 to −7.9 %; H3, confirmatory) | C6 | yes | yes |
-| 32 | V-E | decomposition: D2 gain from policy part (avoiding c1's MinT-shrink + M-BU); D1 selection supplies most | C6 (descriptive; D-050 wording) | yes | yes: "descriptive" |
-| 33 | V-E | selector does not beat c2 on D2 (−1.7 %, +1.8 %; rule fails); D1 cheaper by 3.0–12.3 %, rule holds | C6 (c2 descriptive) | yes | yes |
-| 34 | V-F | H5 holds in 4 of 5 (−97 to −24 %); fails on D1 CPU (67 % of scenarios; static in 72–91 % of τ = 1 % selections) | C8 | yes | yes |
-| 35 | V-F | F-DEC2: M-TD significantly cheaper by > 5 % in 95.8 % of 1,968 cells (median −58 %); M-BU 93.8 % | C8 | yes | yes |
-| 36 | V-F | M-IND margins mostly hold target: 4.9–7.3 % at 5 %; D1 fold five 6.6–11.7 % (descriptive) | C9 | yes | yes |
-| 37 | Conclusion | On Alibaba, coherence paid through margin policy rather than point reconciliation; on TimeTrack through reconciliation and route selection | C3, C6 | yes: per dataset, past tense | yes |
-| 38 | Conclusion | PCR traces the trade-off but does not remove it | C5 | yes | yes |
-| 39 | Conclusion | decision-aware selection cheaper than accuracy-aware on both datasets, but on D2 not cheaper than independent + independent margins | C6 | yes | yes |
+| 1 **R** | Abstract | In reservation cost, coherence rarely pays by itself | synthesis of C3, C4, C6, C12 | yes: "on two traces" in the same abstract | yes: no test claimed |
+| 2 | Abstract | On D2, margin policy changes cost more than point reconciliation in 16 of 16 parent cells … | C3 (confirmatory, D2 only) | yes | yes |
+| 3 **R** | Abstract | summed child margins over-cover parents; coherent top-down margins cost about as much as independent ones but move violations to machines | C4; C12 (descriptive) | yes: D2 clause | yes |
+| 4 **R** | Abstract | On D1, reconciliation improves accuracy where independent forecasts are most incoherent, but not cost | C1 (accuracy, D1 cpu cluster); C12 (F-DEC3, D1 cpu cluster) | yes | yes |
+| 5 | Abstract | blend cheaper than bottom-up margins in 5 of 5 cells …, not consistently better calibrated than either | C5 (H2 vs M-BU; H1 not supported) | yes | yes |
+| 6 | Abstract | validation-cost selector beats accuracy-first choice in 5 of 5 …, but on D2 not independent + independent margins | C6 (H3; c2 descriptive) | yes | yes |
+| 7 **R** | Abstract | Coherence is worth its price mainly where reservations must partition a quota | interpretation (C12 limit: the cost does not price a quota constraint) | n/a | stated as a condition, not a result |
+| 8 | Abstract | All results are simulated on two traces | scope statement | yes | yes |
+| 9 **R** | Intro | close work (Hu & Kang; Wen & Pinson; Omri et al.); "not aware of a study … across margin policies" | literature (REFS_CHECK R2) | hedged, narrowed | n/a |
+| 10 **R** | Intro | margin policy > reconciliation on the three-level hierarchy, mechanism exploratory, reversed on the two-level one; price of coherence set against the price of incoherence | C3, C4, C12 | yes | yes |
+| 11 | Intro | PCR traces the trade-off; hypotheses mostly unsupported | C5 | yes | yes |
+| 12 | Intro | selector cheaper than accuracy-aware choice; gain split | C6 | yes | yes |
+| 13 **R** | Intro | answer: coherence rarely pays by itself; M-BU costly; M-TD ≈ M-IND but violations move to machines; reconciliation improves accuracy but not cost where most incoherent; worth its price if reservations must partition a quota | synthesis of C1, C4, C12 + interpretation | yes | yes: the last clause is a condition |
+| 14 | V-A | reconciliation helps accuracy modestly, mostly at the top (confirmatory) | C1 | yes | yes |
+| 15 | V-A | D1 CPU cluster incoherence; MASE gains; better > 5 % in 7, 7, 6, 7 of 40 | C1 | yes | yes |
+| 16 | V-A | smaller changes at D1 / D2 memory clusters; machine level in no cell | C1 | yes | yes |
+| 17 | V-A | BU share of the MinT-shrink gain | C1 | yes | yes |
+| 18 | V-A | ERM worse in 451 of 492 | C1 / L6 | yes | yes |
+| 19 | V-A | base model matters more than method (descriptive) | C2 | yes | yes |
+| 20 | V-B | D2: policy > reconciliation, 16 of 16 (confirmatory, D2 parent levels only) | C3 | yes | yes |
+| 21 | V-B | D1: reconciliation larger in 10 of 12 | C3 | yes | yes |
+| 22 | V-B | best-MASE route not cheapest in 75–100 % of lead cells (descriptive) | C7 | yes | yes |
+| 23 | V-B | D1 cluster Kendall τ-b | C6 ledger text (descriptive) | yes | yes |
+| 24 | V-C | summing child margins over-reserves (confirmatory; mechanism exploratory) | C4 | yes | yes |
+| 25 | V-C | M-BU violation 1.5–3.3 %; costs 2.2–24.6 % more; rule 7 of 7 | C4 | yes | yes |
+| 26 | V-C | F-DEC1 M-BU: worse 51.9 % of 6,867, better 1.9 % | C4 | yes | yes |
+| 27 | V-C | mechanism: ratio, coverage, correlation; condition untested | C4 (exploratory) | yes | yes |
+| 28 **R** | V-C | price of coherence: M-IND conflict 0.2–10.6 % (D2 cpu domain 6.3 %, D1 cpu cluster 10.6 %); reconciliation barely changes it (6.3–6.4 %, 8.9–9.4 %) | C12 (descriptive) | yes: parents, SLA τ = 5 % | yes: labelled "descriptive, C12" |
+| 29 **R** | V-C | M-TD ≈ M-IND at parents (median −1.2 to 0.0 %; Holm worse 3.1 %, better 17.2 % of 4,022) and −3.4 to 0.8 % at machines; D2 machine violation 11.0 / 14.7 % vs 5.7 / 6.2 % | C12 | yes | yes: "statistically significantly" only for F-DEC1 (Holm) |
+| 30 **R** | V-C | D1 cpu cluster: BU / MinT-shrink with M-IND change cost by +1.4 / +0.6 % and are worse in 24 / 23 of 40, although more accurate | C12 (F-DEC3, Holm), C1 | yes | yes |
+| 31 | V-D | frontier endpoints (D2 cpu domain) | Fig. 5 sidecar (descriptive) | yes | yes |
+| 32 | V-D | PCR traces the trade-off, not a remedy | C5 | yes | yes |
+| 33 | V-D | H1 not supported (0 of 5; opposite in 3; vs M-TD 4 of 5 primary, rule 0) | C5 | yes | yes |
+| 34 | V-D | H2 holds against M-BU only | C5 | yes | yes |
+| 35 | V-D | H4 not supported | C5 | yes | yes |
+| 36 | V-D | λ* = 0 in 65–98 %; D1 λ* = 1 in 14–17 % | C5 | yes | yes |
+| 37 | V-D | PCR keeps bottom-level under-coverage (10.2 vs 11.0 %, 13.4 vs 14.7 %) | C5 | yes | yes |
+| 38 | V-E | selector cheaper than c1 in 5 of 5 (H3) | C6 | yes | yes |
+| 39 | V-E | decomposition: D2 from avoiding c1's MinT-shrink + M-BU; D1 from selection | C6 (descriptive; D-050) | yes | yes |
+| 40 **R** | V-E | on D2 the selector mostly picks coherent M-TD (16 of 24; M-IND in 6) | C12 (descriptive) | yes: D2, primary | yes |
+| 41 | V-E | selector does not beat c2 on D2; beats it on D1 by 3.0–12.3 % | C6 | yes | yes |
+| 42 | V-F | H5 4 of 5; fails on D1 CPU | C8 | yes | yes |
+| 43 | V-F | F-DEC2 95.8 % / 93.8 % | C8 | yes | yes |
+| 44 | V-F | M-IND margins hold target; D1 fold five shift | C9 | yes | yes |
+| 45 **R** | Conclusion | coherence rarely paid by itself on either trace: on D2, summed margins costly, M-TD ≈ M-IND but violations move to machines; on D1, reconciliation improved accuracy but not cost | synthesis of C3, C4, C1, C12 | yes: per dataset, past tense | yes |
+| 46 | Conclusion | PCR traces the trade-off but does not remove it | C5 | yes | yes |
+| 47 **R** | Conclusion | selection cheaper than accuracy-aware on both, not cheaper than c2 on D2, "so coherence is worth its price mainly where reservations must partition a quota" | C6 + interpretation | yes | yes: the last clause is a condition |
 
-Sentences in the Discussion (not required by D5) are also ledger-backed: C10 (family-level
-stability, descriptive), C11 (exploratory, D1-driven, D2 not significant) and L1–L11.
+**Discussion.** These sentences are not part of D5 but were also checked:
+- opening: synthesis of C1, C4, C12, with the quota condition as interpretation;
+- operator diagnostic: C4 ratio and correlation, labelled exploratory;
+- policy families: C10, descriptive;
+- C11: exploratory, now phrased as a relative association;
+- limitations: L1–L11, plus the new sentence that coherent probabilistic reconciliation is not
+  evaluated.
 
-**Result:** 39 of 39 rows match ledger scope and status (one literature statement, row 9, is not
-a ledger claim and is hedged).
+**Result:** 47 of 47 rows match ledger scope and status.
+- Row 9 is a hedged literature statement.
+- Rows 7, 13 (last clause) and 47 (last clause) are interpretations, phrased as conditions.
 
-**Honesty note (PCR):** Section III states, in one sentence, that PCR was specified in amendment
-v1.3 after the M-BU / M-TD results had been seen, and before any PCR number was computed (L9).
-
-**"Statistically significant"** is used only for Holm-adjusted results: rows 11, 12, 14, 22 and 35.
+**Two statements from the revision request were changed to fit the ledger** (D-051):
+1. "On D2 the cheapest routes are incoherent (selector ≈ c2)": the stored selections show that the
+   D2 selector mostly picks *coherent* M-TD (16 of 24). The text says that M-TD and M-IND cost
+   about the same, and that the selector, mostly picking M-TD, does not beat c2.
+2. "Point reconciliation pays where independent forecasts are strongly incoherent (D1 CPU
+   cluster)": in cost it does not. F-DEC3 has BU and MinT-shrink with M-IND worse in 24 and 23 of
+   40 cells. The text says that reconciliation improves accuracy there (C1) but not cost (C12).

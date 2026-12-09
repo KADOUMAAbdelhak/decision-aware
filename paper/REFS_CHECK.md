@@ -1,6 +1,6 @@
 # Reference verification (Phase 7)
 
-All 27 entries in `paper/refs.bib` are cited. Each was checked on 2026-12-09 against a primary
+All 32 entries in `paper/refs.bib` are cited (27 in the first draft, 5 added in the revision, §R). Each was checked on 2026-12-09 against a primary
 record: the Crossref REST API (`api.crossref.org/works/<DOI>`), the arXiv API
 (`export.arxiv.org/api/query?id_list=…`) or the official page. Title, authors, venue, year,
 volume, issue and pages in the `.bib` match the record unless a note says otherwise.
@@ -17,26 +17,25 @@ volume, issue and pages in the `.bib` match the record unless a note says otherw
 | diebold1995comparing | DOI 10.1080/07350015.1995.10524599 | Crossref | match |
 | harvey1997testing | DOI 10.1016/S0169-2070(96)00719-4 | Crossref | match |
 | hansen2011model | DOI 10.3982/ECTA5771 | Crossref | match; Crossref has no author list for this DOI, authors confirmed by the Crossref record of the working paper (10.2139/ssrn.522382: Hansen, Lunde, Nason) |
-| holm1979simple | JSTOR 4615733 | **% VERIFY** | no DOI in Crossref; the JSTOR page returned a bot challenge, so volume 6(2), pp. 65–70 is not confirmed automatically |
+| holm1979simple | JSTOR 4615733 | author confirmation (revision) | no DOI exists; the JSTOR page blocks automated access. The author confirmed vol. 6, no. 2, pp. 65–70; `% VERIFY` removed |
 | kunsch1989jackknife | DOI 10.1214/aos/1176347265 | Crossref | match |
 | politis2004automatic | DOI 10.1081/ETC-120028836 | Crossref | match |
 | hyndman2006another | DOI 10.1016/j.ijforecast.2006.03.001 | Crossref | match |
 | zeng2023transformers | DOI 10.1609/aaai.v37i9.26317 | Crossref | match (DLinear) |
-| nie2022patchtst | arXiv 2211.14730 | arXiv API | match |
-| liu2023itransformer | arXiv 2310.06625 | arXiv API | match |
-| ansari2024chronos | arXiv 2403.07815 | arXiv API | match (18 authors) |
+| nie2023patchtst | ICLR 2023 | official ICLR 2023 poster page (iclr.cc/virtual/2023/poster/10876): title and 4 authors; arXiv comment "Accepted by ICLR 2023" | match (revision: replaced the arXiv entry) |
+| liu2024itransformer | ICLR 2024 | official ICLR 2024 proceedings page (proceedings.iclr.cc, hash 2ea18fdc…): title, 7 authors, venue | match (revision: replaced the arXiv entry) |
+| ansari2024chronos | TMLR 2024 | TMLR paper list (jmlr.org/tmlr/papers, November 2024) and its BibTeX (`gerNCVqqtR.bib`) | match; author names follow the TMLR record ("Ali Caner Turkmen", "Bernie Wang"; arXiv lists "Caner Turkmen", "Yuyang Wang") (revision: replaced the arXiv entry) |
 | ke2017lightgbm | NeurIPS proceedings URL | official page | title and 8 authors match |
 | garza2022statsforecast | github.com/Nixtla/statsforecast | the repository's README citation block | match |
 | olivares2022neuralforecast | github.com/Nixtla/neuralforecast | the repository's README citation block | match |
-| meliani2025timetrack | DOI 10.1109/icc52391.2025.11161298 | Crossref | **% VERIFY** author names: Crossref gives given "Meliani Abd", family "Elghani", and "Arora"/"Sagar" in swapped fields. The `.bib` uses "Meliani, Abdelghani" and "Arora, Sagar", which is our reading. Earlier (Phase 6) "Abdelghani" was removed from DATA.md as unverified, so check it against IEEE Xplore. Title, venue, pages 1978–1983 and year match. |
+| meliani2025timetrack | DOI 10.1109/icc52391.2025.11161298 | Crossref (title, venue, pages 1978–1983, year) and the EURECOM record (publication 8076 and its BibTeX) for the author names | match: "Meliani, Abd Elghani", "Arora, Sagar", "Ksentini, Adlen", "Knopp, Raymond" (Crossref's fields are malformed); `% VERIFY` removed |
 | guo2019limits | DOI 10.1145/3326285.3329074 | Crossref | match (7 authors; subtitle "an analysis of Alibaba datacenter traces") |
 | loridobotran2014review | DOI 10.1007/s10723-014-9314-7 | Crossref | match |
 | elmachtoub2022smart | DOI 10.1287/mnsc.2020.3922 | Crossref | match |
 | artzner1999coherent | DOI 10.1111/1467-9965.00068 | Crossref | match |
 | embrechts2002correlation | DOI 10.1017/CBO9780511615337.008 | Crossref | match (chapter in *Risk Management: Value at Risk and Beyond*, CUP) |
 
-**Verified:** 25 of 27. **% VERIFY (2):** `holm1979simple` (volume, issue and pages) and
-`meliani2025timetrack` (author given and family names).
+**Verified:** 32 of 32 (Holm by author confirmation, since no automated record is reachable). **% VERIFY:** none.
 
 Two works were verified but are not cited, to save space: Panagiotelis et al. 2021
 (10.1016/j.ijforecast.2020.06.004) and Masdari & Khoshnevis 2020 (10.1007/s10586-019-03010-3).
@@ -48,7 +47,7 @@ Two works were verified but are not cited, to save space: Panagiotelis et al. 20
 | optimal combination | hyndman2011optimal |
 | MinT | wickramasuriya2019optimal |
 | ERM | bentaieb2019regularized |
-| probabilistic coherence | panagiotelis2023probabilistic |
+| probabilistic coherence | panagiotelis2023probabilistic, rangapuram2021endtoend (end-to-end) |
 | review | athanasopoulos2024review |
 | Schäfer–Strimmer | schafer2005shrinkage |
 | DM | diebold1995comparing |
@@ -58,8 +57,8 @@ Two works were verified but are not cited, to save space: Panagiotelis et al. 20
 | moving-block bootstrap | kunsch1989jackknife |
 | Politis–White | politis2004automatic |
 | DLinear | zeng2023transformers |
-| PatchTST | nie2022patchtst |
-| iTransformer | liu2023itransformer |
+| PatchTST | nie2023patchtst |
+| iTransformer | liu2024itransformer |
 | Chronos | ansari2024chronos |
 | LightGBM | ke2017lightgbm |
 | Nixtla hierarchicalforecast | olivares2022hierarchicalforecast |
@@ -67,9 +66,10 @@ Two works were verified but are not cited, to save space: Panagiotelis et al. 20
 | Nixtla neuralforecast | olivares2022neuralforecast |
 | TimeTrack | meliani2025timetrack |
 | Alibaba 2018 | guo2019limits |
-| cloud autoscaling survey | loridobotran2014review |
+| cloud autoscaling survey | loridobotran2014review; recent workload-prediction survey: feng2025application |
 | decision-focused learning (SPO) | elmachtoub2022smart |
-| quantile / VaR non-additivity | artzner1999coherent, embrechts2002correlation |
+| hierarchical forecasts evaluated by decisions | omri2026inventory (inventory), wen2026value (energy trading) |
+| quantile / VaR non-additivity | artzner1999coherent, embrechts2002correlation, hu2026coherence |
 
 **Self-citations:** none. There are no bibliographic records in the repository, so they are
 marked `% AUTHOR-TODO` in `sections/background.tex`.
@@ -77,5 +77,94 @@ marked `% AUTHOR-TODO` in `sections/background.tex`.
 Notes:
 - IEEEtran.bst does not print the `doi` field; the DOIs stay in the `.bib` for checking.
 - No bibliographic detail was taken from memory alone.
-- The Chronos base model used is Chronos-Bolt-small; the citation is the Chronos paper, the only
-  primary reference for the model family.
+- The base model used is Chronos-Bolt-small. The TMLR paper describes the Chronos family, not the Bolt
+  variant, so the text says "from the Chronos family".
+
+## R. Phase 7 revision
+
+### R1. Added entries
+
+| key | identifier | checked against | result |
+|---|---|---|---|
+| rangapuram2021endtoend | PMLR vol. 139, pp. 8832–8843 | official PMLR page (proceedings.mlr.press/v139/rangapuram21a.html), citation meta tags | title, 6 authors, pages and venue match |
+| hu2026coherence | arXiv 2609.15167 (v1, 2026-09-14) | arXiv API | title and 2 authors match; preprint, not peer reviewed |
+| wen2026value | DOI 10.1016/j.ejor.2025.12.011 | Crossref | match (EJOR 332(2), 492–504, 2026); arXiv 2501.16086 is the preprint |
+| omri2026inventory | DOI 10.1080/01605682.2025.2566323 | Crossref | match (JORS 77(10), 2868–2894; online 2025-10-06, print 2026) |
+| feng2025application | DOI 10.26599/TST.2024.9010024 | Crossref | match (Tsinghua Sci. Technol. 30(1), 34–54, 2025) |
+
+Two websites refused automated access, and I did not try to get around either check: OpenReview
+(challenge on API v1 and v2) and dblp (challenge page). PatchTST, iTransformer and Chronos were
+verified from the conference and journal sites listed in the main table.
+
+### R2. Literature check: "We are not aware of a study that measures what coherence is worth in reservation cost"
+
+Searches on 2026-12-09:
+
+**Web search**
+1. "hierarchical forecast reconciliation evaluated by inventory performance safety stock journal"
+2. "forecast reconciliation decision cost capacity reservation cloud hierarchical coherent
+   quantile" (extended)
+3. "survey workload prediction cloud computing 2023 ACM Computing Surveys OR IEEE"
+
+**Crossref bibliographic queries**
+- "hierarchical forecast reconciliation inventory performance decision"
+- "impact of hierarchical forecasting on inventory costs service level"
+- "cloud workload prediction survey deep learning"
+- "survey predictive autoscaling cloud machine learning"
+
+**Close work found and now cited**
+- **Hu & Kang (arXiv 2026):** reconciled quantiles need not add up, and rankings reverse under an
+  asymmetric inventory loss. This is the closest to our quantile non-additivity argument.
+- **Wen & Pinson (EJOR 2026):** value-oriented reconciliation for energy trading.
+- **Omri et al. (JORS 2026):** inventory performance of BU / TD / MinT in a vaccine supply chain.
+
+**Not cited**
+- Walmart ERM preprint (engrXiv): not peer reviewed; inventory simulation.
+- SHARQ (Han et al., AISTATS 2021): reconciled quantile training, evaluated on accuracy.
+- A personal GitHub project with a capacity-shortfall metric.
+
+**Result.** None of these measures the reservation cost of coherence across margin policies
+(independent, summed, top-down) for hierarchical capacity reservation. The sentence is kept,
+hedged and narrowed to "across margin policies". The close works are cited just before it.
+
+### R3. Citation-support audit (every `\cite`)
+
+"Supported" means the cited work states or shows what the sentence attributes to it, judged from
+its title, abstract or official description (and, for the classical works, their well-known main
+result).
+
+| section | sentence (short) | cited | supported? | note |
+|---|---|---|---|---|
+| I | forecasts drive reservations, most visibly predictive autoscaling | loridobotran2014review, feng2025application | yes | **Re-cited:** the draft cited [1] for "per rack for capacity and power planning … admission control", which the autoscaling review does not cover. The per-level list is now uncited setup description, and the citations support only the autoscaling clause. |
+| I | reconciliation maps base forecasts onto the coherent subspace | hyndman2011optimal, wickramasuriya2019optimal, athanasopoulos2024review | yes | |
+| I | quantiles do not add across nodes | artzner1999coherent, embrechts2002correlation | yes | VaR is not additive in general |
+| I | reported quantiles need not add up; rankings change under asymmetric inventory loss | hu2026coherence | yes | abstract |
+| I | reconciles by decision value | wen2026value | yes | abstract |
+| I | evaluates hierarchical forecasts by inventory performance | omri2026inventory | yes | title and abstract |
+| II | regression onto the coherent subspace (OLS) | hyndman2011optimal | yes | **Rephrased:** "(OLS, WLS)" became "(OLS)"; WLS is attributed to the MinT paper. |
+| II | MinT minimises the trace; WLS as its diagonal case | wickramasuriya2019optimal | yes | |
+| II | shrinkage estimate after Schäfer and Strimmer | schafer2005shrinkage | yes | |
+| II | ERM drops the unbiasedness constraint | bentaieb2019regularized | yes | title |
+| II | probabilistic reconciliation and end-to-end coherent models | panagiotelis2023probabilistic, rangapuram2021endtoend | yes | |
+| II | review | athanasopoulos2024review | yes | |
+| II | decision-based evaluations in inventory and energy trading | omri2026inventory, wen2026value | yes | |
+| II | forecasts drive predictive autoscaling; recent survey | loridobotran2014review, feng2025application | yes | |
+| II | public traces with group structure | guo2019limits, meliani2025timetrack | yes | Guo et al. analyse the Alibaba 2018 trace; TimeTrack describes a 7-node cluster dataset |
+| II | SPO trains for a downstream cost | elmachtoub2022smart | yes | |
+| II | VaR not subadditive in general | artzner1999coherent | yes | |
+| II | elliptical: quantile of a sum ≤ sum of quantiles for q > 0.5; equality under perfect correlation | embrechts2002correlation | yes | their result on VaR subadditivity for elliptical distributions |
+| II | linear reconciliation cannot preserve non-median quantiles | hu2026coherence | yes | abstract |
+| III | MASE | hyndman2006another | yes | |
+| IV | TimeTrack data; Alibaba 2018 data | meliani2025timetrack, guo2019limits | yes | |
+| IV | ETS and ARIMA (statsforecast) | garza2022statsforecast | yes | software |
+| IV | LightGBM | ke2017lightgbm | yes | |
+| IV | DLinear, PatchTST, iTransformer | zeng2023transformers, nie2023patchtst, liu2024itransformer | yes | |
+| IV | neuralforecast | olivares2022neuralforecast | yes | software |
+| IV | Chronos-Bolt-small, from the Chronos family | ansari2024chronos | partly | **Rephrased:** the paper describes Chronos, not the Bolt variant. |
+| IV | ERM from hierarchicalforecast | bentaieb2019regularized, olivares2022hierarchicalforecast | yes | |
+| IV | DM, HLN, Holm, MCS | diebold1995comparing, harvey1997testing, holm1979simple, hansen2011model | yes | |
+| IV | moving-block bootstrap; Politis–White block length | kunsch1989jackknife, politis2004automatic | yes | |
+| VI | coherent probabilistic reconciliation not evaluated | panagiotelis2023probabilistic, rangapuram2021endtoend | yes | |
+
+**Result:** every citation supports its sentence. Three phrasings were changed (I first sentence,
+II OLS / WLS, IV Chronos-Bolt).

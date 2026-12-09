@@ -39,6 +39,11 @@ def r(v: list[float], d: int = 1, scale: float = 1.0, unit: str = " %") -> str:
     return ((a if a == b else f"{a}{sep}{b}") + unit).replace("-", "−")
 
 
+def sg(x: float, d: int = 1) -> str:
+    """Signed percent (explicit + for increases)."""
+    return ("+" if x > 0 else "") + p(x, d)
+
+
 def f(x: float, d: int = 2) -> str:
     return f"{x:.{d}f}".replace("-", "−")
 
@@ -53,6 +58,7 @@ def n(x: int) -> str:
 def claims(N: dict[str, Any]) -> list[dict[str, Any]]:
     c1, c2, c3, c4, c5 = N["c1"], N["c2"], N["c3"], N["c4"], N["c5"]
     c6, c7, c8, c9, c10, c11 = N["c6"], N["c7"], N["c8"], N["c9"], N["c10"], N["c11"]
+    c12 = N["c12"]
     L = []
 
     rel = c1["d1cpu_cluster_median_rel_pct"]
@@ -321,6 +327,44 @@ def claims(N: dict[str, Any]) -> list[dict[str, Any]]:
             "scope": "Parent levels, primary scenario; correlation across base models and leads.",
             "evidence": "PHASE4_TABLES T9; stored `phase4_incoherence_gain`.",
             "limits": "A correlation, not a test of mechanism.",
+        }
+    )
+    cf, mv, sp = c12["conflict_mind_pct"], c12["machine_viol_pct"], c12["d2_selector_policy"]
+    fp, d3 = c12["fdec1_mtd_parents"], c12["fdec3_d1_cpu_cluster"]
+    ind = [v["independent"] for v in cf.values()]
+    L.append(
+        {
+            "id": "C12",
+            "title": "Price of incoherence vs price of coherence",
+            "status": "descriptive (Phase 7 revision, D-051; from stored Phase 4/5 outputs)",
+            "wording": (
+                "Under M-IND, the median reservation conflict |R_parent − Σ R_children| / R_parent at "
+                f"parents is {r([min(ind), max(ind)])} across dataset × metric × parent level (D2 cpu domain "
+                f"{p(cf['D2 cpu domain']['independent'])}, D1 cpu cluster {p(cf['D1 cpu cluster']['independent'])}). "
+                "Point reconciliation with M-IND margins barely changes it "
+                f"(D2 cpu domain {r(cf['D2 cpu domain']['reconciled'])} with BU, MinT-shrink or WLS-var) "
+                f"except at the D1 cpu cluster ({r(cf['D1 cpu cluster']['reconciled'])}); coherent policies "
+                "remove it by construction. Point reconciliation does not lower cost where the base "
+                "forecasts are most incoherent: at the D1 cpu cluster, with M-IND margins (F-DEC3), BU and "
+                f"MinT-shrink change cost by {sg(d3['bu']['median_rel_pct'])} and {sg(d3['mint_shrink']['median_rel_pct'])} "
+                f"(median) and are significantly worse in {d3['bu']['worse']} and {d3['mint_shrink']['worse']} of "
+                f"{d3['bu']['cells']} model × lead cells (better in {d3['bu']['better']} and {d3['mint_shrink']['better']}). "
+                "Coherent top-down margins (M-TD) cost about the same as M-IND at "
+                f"parents (F-DEC1 median rel {r(c12['mtd_vs_mind_parents_median_pct'])}; significantly worse in "
+                f"{p(fp['worse_pct'])} and better in {p(fp['better_pct'])} of {n(fp['cells'])} parent cells) and "
+                f"{r(c12['mtd_vs_mind_machines_median_pct'])} at machines, but they shift violations to the "
+                f"machines: on D2 the machine violation rate is {p(mv['D2 cpu m_td'])} (cpu) and "
+                f"{p(mv['D2 mem m_td'])} (mem) under M-TD against {p(mv['D2 cpu m_ind'])} and "
+                f"{p(mv['D2 mem m_ind'])} under M-IND (target 5 %). On D2 the selector picks M-TD in "
+                f"{sp.get('m_td', 0)} and M-IND in {sp.get('m_ind', 0)} of {sp['selections']} fold × lead "
+                "selections (primary scenario)."
+            ),
+            "scope": "Parent levels for conflict (SLA τ = 5 %); F-DEC3 at the D1 cpu cluster; F-DEC1 M-TD vs M-IND at parents and machines; "
+            "machine level for violations; primary scenario, test split, primary set.",
+            "evidence": "PHASE4_TABLES T2, T5, T6; stored `phase4_parents`, `phase4_dm`, "
+            "`phase4_route_table`, `phase5_selection`; T3 (F-DEC3).",
+            "limits": "Descriptive, added after the results were known; no new test. Whether a conflict "
+            "matters depends on whether reservations must partition a quota, which the cost does not price.",
         }
     )
     return L

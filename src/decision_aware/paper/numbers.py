@@ -347,6 +347,60 @@ def c11() -> dict[str, Any]:
 # ------------------------------------------------------------------------- limitations
 
 
+# ------------------------------------- claim 12: price of incoherence vs price of coherence
+
+
+def c12() -> dict[str, Any]:
+    """Descriptive (Phase 7 revision, D-051): reservation conflict under M-IND (PHASE4_TABLES T5),
+    M-TD vs M-IND (F-DEC1, T2), machine-level violation rates and the D2 selector's policies."""
+    pa = load("phase4_parents", ["dataset", "metric", "method", "split", "level", "qidx",
+                                 "conf_rel"])  # fmt: skip
+    pa = pa[(pa.split == "test") & (pa.qidx == 1)]  # qidx 1 = SLA τ = 5 % (T5)
+    cf = pa.groupby(["dataset", "metric", "level", "method"]).conf_rel.median() * 100
+    rec = ("bu", "mint_shrink", "wls_var")
+    conflict = {}
+    for (ds, met, lv), g in cf.groupby(level=[0, 1, 2]):
+        g = g.droplevel([0, 1, 2])
+        conflict[f"{DS[ds]} {met} {lv}"] = {"independent": _f(g["independent"]),
+                                            "reconciled": _rng(g[list(rec)])}  # fmt: skip
+    dm = load("phase4_dm")
+    f = dm[(dm.set == "primary") & (dm.family == "F-DEC1") & (dm.policy == "m_td")]
+    med = f.groupby(["dataset", "metric", "level"]).rel.median() * 100
+    par = med[med.index.get_level_values("level") != "machine"]
+    mac = med[med.index.get_level_values("level") == "machine"]
+
+    def cnt(g: pd.DataFrame) -> dict[str, Any]:
+        return {"cells": len(g), "worse_pct": _f(100 * (g.significant & (g.rel > 0)).mean()),
+                "better_pct": _f(100 * (g.significant & (g.rel < 0)).mean())}  # fmt: skip
+
+    rt = load("phase4_route_table", ["set", "dataset", "metric", "model", "policy", "split",
+                                     "level", "lead", "scenario", "viol"])  # fmt: skip
+    r = rt[(rt.set == "primary") & (rt.split == "test") & (rt.scenario == PRIMARY)
+           & (rt.model != "static") & (rt.level == "machine")
+           & rt.policy.isin(["m_ind", "m_td"])]  # fmt: skip
+    v = r.groupby(["dataset", "metric", "policy"]).viol.median() * 100
+    se = load("phase5_selection", ["set", "dataset", "scenario", "who", "policy"])
+    se = se[(se.set == "primary") & (se.scenario == PRIMARY) & (se.who == "selector")
+            & (se.dataset == "alibaba2018")]  # fmt: skip
+    f3 = dm[(dm.set == "primary") & (dm.family == "F-DEC3") & (dm.dataset == "timetrack")
+            & (dm.metric == "cpu") & (dm.level == "cluster")]  # fmt: skip
+    fdec3 = {m: {"median_rel_pct": _f(g.rel.median() * 100), "cells": len(g),
+                 "worse": int((g.significant & (g.rel > 0)).sum()),
+                 "better": int((g.significant & (g.rel < 0)).sum())}
+             for m, g in f3.groupby("method")}  # fmt: skip
+    return {
+        "fdec3_d1_cpu_cluster": fdec3,
+        "conflict_mind_pct": conflict,
+        "mtd_vs_mind_parents_median_pct": _rng(par),
+        "mtd_vs_mind_machines_median_pct": _rng(mac),
+        "fdec1_mtd_parents": cnt(f[f.level != "machine"]),
+        "fdec1_mtd_machines": cnt(f[f.level == "machine"]),
+        "machine_viol_pct": {f"{DS[k[0]]} {k[1]} {k[2]}": _f(x) for k, x in v.items()},
+        "d2_selector_policy": {"selections": len(se),
+                               **{k: int(x) for k, x in se.policy.value_counts().items()}},
+    }  # fmt: skip
+
+
 def limits() -> dict[str, Any]:
     """T18 counts from the stored inventory: one partition × lead cell per run and lead (both
     datasets have 4 leads); numerator = Σ n_not_estimable."""
@@ -356,7 +410,7 @@ def limits() -> dict[str, Any]:
 
 def compute() -> dict[str, Any]:
     return {"c1": c1(), "c2": c2(), "c3": c3(), "c4": c4(), "c5": c5(), "c6": c6(),
-            "c7": c7(), "c8": c8(), "c9": c9(), "c10": c10(), "c11": c11(),
+            "c7": c7(), "c8": c8(), "c9": c9(), "c10": c10(), "c11": c11(), "c12": c12(),
             "limits": limits()}  # fmt: skip
 
 
