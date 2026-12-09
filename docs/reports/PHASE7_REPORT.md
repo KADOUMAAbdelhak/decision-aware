@@ -285,7 +285,7 @@ reconciliation is lower where …"), so it does not read as a cost gain next to 
    - The paper says that reconciliation improves accuracy there but not cost.
 
 Both strengthen the requested answer ("coherence rarely pays by itself") rather than weaken it.
-Please confirm the wording.
+**Accepted by the author (D-052).**
 
 ### 13.3 New ledger entry C12 (descriptive)
 

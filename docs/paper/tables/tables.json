@@ -432,6 +432,10 @@
    {
     "Decision": "Ledger entry C12 added (Phase 7 revision; descriptive, no new computation beyond medians of stored outputs)",
     "ID": "D-051"
+   },
+   {
+    "Decision": "Author decision (Phase 7 revision review): the ledger-based wording of D-051 is accepted",
+    "ID": "D-052"
    }
   ]
  },
