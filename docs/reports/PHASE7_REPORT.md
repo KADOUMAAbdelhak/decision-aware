@@ -436,3 +436,4 @@ No numbers changed; D-054.
     `/Author` metadata.
   - Claim audit: no finding sentence changed.
 - Nothing was submitted.
+- **Commit and archive:** revision 3 committed as `dad012f`, ledger regenerated as `8b145c6`; archive rebuilt. Stable manifest hash, excluding this report's line: `d16022d6c4893462…`.
