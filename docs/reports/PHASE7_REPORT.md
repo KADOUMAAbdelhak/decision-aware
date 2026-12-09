@@ -366,3 +366,5 @@ Unchanged, except that the funding item is now a comment with suggested wording:
     `grep -v '  reports/PHASE7_REPORT.md$' release/MANIFEST.sha256 | shasum -a 256` →
     `f5bfa781373ce838…`.
 - Nothing was submitted.
+- **After review:** D-052 (author accepts the D-051 wording) committed as `5853b10`; archive
+  rebuilt again. Stable manifest hash, excluding this report's line: `007e353096927d33…`. It supersedes the hash above.
