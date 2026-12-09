@@ -1,0 +1,40 @@
+\section{Introduction}\label{sec:intro}
+
+Cloud operators reserve capacity at several levels of a hierarchy at once: per machine for
+placement and sizing, per failure domain or rack for capacity and power planning, and per cluster
+for autoscaling and admission control~\cite{loridobotran2014review}. Each reservation is a
+forecast of demand plus a safety margin sized for a target violation rate. When every level is
+forecast separately, the forecasts are incoherent (the cluster forecast is not the sum of its
+machines), and the reservations conflict across levels.
+
+Forecast reconciliation restores coherence by mapping the base forecasts onto the coherent
+subspace~\cite{hyndman2011optimal,wickramasuriya2019optimal,athanasopoulos2024review}. It is
+evaluated almost always by accuracy. Operators, however, act on reservations, and a reservation
+adds a margin, which is a quantile of the forecast error. Quantiles do not add across
+nodes~\cite{artzner1999coherent,embrechts2002correlation}: the children's margins need not sum to
+the parent's margin. Whether coherence pays therefore depends on how the margins are made
+coherent, not only on the point forecasts. We are not aware of a study that measures what
+coherence is worth in reservation cost.
+
+We study this question on two cluster traces with a pre-registered protocol. A \emph{route} is a
+base model, a reconciliation method and a margin policy; routes are compared by an asymmetric
+over- and under-provisioning cost, normalised to a reactive reference, in \NScenarios cost
+scenarios. Our contributions are:
+\begin{itemize}
+\item a decision-aware evaluation of hierarchical forecasts for capacity reservation, with
+  confirmatory tests and a scenario-robustness rule (Sections~\ref{sec:methods}
+  and~\ref{sec:protocol});
+\item evidence that on the larger, three-level hierarchy the margin policy changes cost more than
+  point reconciliation, with an exploratory mechanism: residual quantiles are not additive, so
+  summed child margins over-cover parents. On the two-level hierarchy the ordering reverses
+  (Sections~\ref{sec:res-policy} and~\ref{sec:res-mech});
+\item pooling-calibrated coherent reservation (PCR), a one-parameter family between bottom-up and
+  top-down margins that traces the coherence--calibration trade-off. Its pre-registered
+  hypotheses are reported as they came out, mostly unsupported (Section~\ref{sec:res-pcr});
+\item a validation-only route selector that is cheaper than an accuracy-aware two-stage choice,
+  with its gain split into a margin-policy part and a selection part
+  (Sections~\ref{sec:res-sel} and~\ref{sec:res-static}).
+\end{itemize}
+The pre-registration (v1.0, amended three times as v1.1--v1.3, each before the analyses it
+governs were run), the deviation log, every evaluation output and a reproduction pipeline are
+archived at \ArtifactURL{} (tag \texttt{results-v1.0}).

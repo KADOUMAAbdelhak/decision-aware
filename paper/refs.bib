@@ -1,0 +1,204 @@
+% References for the Phase 7 manuscript. Every entry was checked against Crossref (DOI),
+% the arXiv API (arXiv ID) or the official page (software, proceedings); see paper/REFS_CHECK.md.
+% Entries marked % VERIFY could not be fully confirmed automatically.
+
+% ---------------------------------------------------------------- reconciliation
+@article{hyndman2011optimal,
+  author  = {Hyndman, Rob J. and Ahmed, Roman A. and Athanasopoulos, George and Shang, Han Lin},
+  title   = {Optimal combination forecasts for hierarchical time series},
+  journal = {Computational Statistics \& Data Analysis},
+  volume  = {55}, number = {9}, pages = {2579--2589}, year = {2011},
+  doi     = {10.1016/j.csda.2011.03.006}
+}
+@article{wickramasuriya2019optimal,
+  author  = {Wickramasuriya, Shanika L. and Athanasopoulos, George and Hyndman, Rob J.},
+  title   = {Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization},
+  journal = {Journal of the American Statistical Association},
+  volume  = {114}, number = {526}, pages = {804--819}, year = {2019},
+  doi     = {10.1080/01621459.2018.1448825}
+}
+@inproceedings{bentaieb2019regularized,
+  author    = {Ben Taieb, Souhaib and Koo, Bonsoo},
+  title     = {Regularized Regression for Hierarchical Forecasting Without Unbiasedness Conditions},
+  booktitle = {Proc. 25th ACM SIGKDD Int. Conf. Knowledge Discovery \& Data Mining},
+  pages     = {1337--1347}, year = {2019},
+  doi       = {10.1145/3292500.3330976}
+}
+@article{panagiotelis2023probabilistic,
+  author  = {Panagiotelis, Anastasios and Gamakumara, Puwasala and Athanasopoulos, George and Hyndman, Rob J.},
+  title   = {Probabilistic forecast reconciliation: Properties, evaluation and score optimisation},
+  journal = {European Journal of Operational Research},
+  volume  = {306}, number = {2}, pages = {693--706}, year = {2023},
+  doi     = {10.1016/j.ejor.2022.07.040}
+}
+@article{athanasopoulos2024review,
+  author  = {Athanasopoulos, George and Hyndman, Rob J. and Kourentzes, Nikolaos and Panagiotelis, Anastasios},
+  title   = {Forecast reconciliation: A review},
+  journal = {International Journal of Forecasting},
+  volume  = {40}, number = {2}, pages = {430--456}, year = {2024},
+  doi     = {10.1016/j.ijforecast.2023.10.010}
+}
+@article{schafer2005shrinkage,
+  author  = {Sch{\"a}fer, Juliane and Strimmer, Korbinian},
+  title   = {A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics},
+  journal = {Statistical Applications in Genetics and Molecular Biology},
+  volume  = {4}, number = {1}, year = {2005},
+  doi     = {10.2202/1544-6115.1175}
+}
+@misc{olivares2022hierarchicalforecast,
+  author       = {Olivares, Kin G. and Garza, Azul and Luo, David and Chall{\'u}, Cristian and Mergenthaler, Max and Ben Taieb, Souhaib and Wickramasuriya, Shanika L. and Dubrawski, Artur},
+  title        = {{HierarchicalForecast}: A Reference Framework for Hierarchical Forecasting in {Python}},
+  year         = {2022},
+  howpublished = {arXiv:2207.03517},
+  eprint       = {2207.03517}, archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- statistics
+@article{diebold1995comparing,
+  author  = {Diebold, Francis X. and Mariano, Roberto S.},
+  title   = {Comparing Predictive Accuracy},
+  journal = {Journal of Business \& Economic Statistics},
+  volume  = {13}, number = {3}, pages = {253--263}, year = {1995},
+  doi     = {10.1080/07350015.1995.10524599}
+}
+@article{harvey1997testing,
+  author  = {Harvey, David and Leybourne, Stephen and Newbold, Paul},
+  title   = {Testing the equality of prediction mean squared errors},
+  journal = {International Journal of Forecasting},
+  volume  = {13}, number = {2}, pages = {281--291}, year = {1997},
+  doi     = {10.1016/S0169-2070(96)00719-4}
+}
+@article{hansen2011model,
+  author  = {Hansen, Peter R. and Lunde, Asger and Nason, James M.},
+  title   = {The Model Confidence Set},
+  journal = {Econometrica},
+  volume  = {79}, number = {2}, pages = {453--497}, year = {2011},
+  doi     = {10.3982/ECTA5771}
+}
+% VERIFY: no DOI in Crossref; JSTOR stable URL not confirmable automatically (bot challenge)
+@article{holm1979simple,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6}, number = {2}, pages = {65--70}, year = {1979},
+  url     = {https://www.jstor.org/stable/4615733}
+}
+@article{kunsch1989jackknife,
+  author  = {K{\"u}nsch, Hans R.},
+  title   = {The Jackknife and the Bootstrap for General Stationary Observations},
+  journal = {The Annals of Statistics},
+  volume  = {17}, number = {3}, pages = {1217--1241}, year = {1989},
+  doi     = {10.1214/aos/1176347265}
+}
+@article{politis2004automatic,
+  author  = {Politis, Dimitris N. and White, Halbert},
+  title   = {Automatic Block-Length Selection for the Dependent Bootstrap},
+  journal = {Econometric Reviews},
+  volume  = {23}, number = {1}, pages = {53--70}, year = {2004},
+  doi     = {10.1081/ETC-120028836}
+}
+@article{hyndman2006another,
+  author  = {Hyndman, Rob J. and Koehler, Anne B.},
+  title   = {Another look at measures of forecast accuracy},
+  journal = {International Journal of Forecasting},
+  volume  = {22}, number = {4}, pages = {679--688}, year = {2006},
+  doi     = {10.1016/j.ijforecast.2006.03.001}
+}
+
+% ---------------------------------------------------------------- base models and software
+@inproceedings{zeng2023transformers,
+  author    = {Zeng, Ailing and Chen, Muxi and Zhang, Lei and Xu, Qiang},
+  title     = {Are Transformers Effective for Time Series Forecasting?},
+  booktitle = {Proc. AAAI Conf. Artificial Intelligence},
+  volume    = {37}, number = {9}, pages = {11121--11128}, year = {2023},
+  doi       = {10.1609/aaai.v37i9.26317}
+}
+@misc{nie2022patchtst,
+  author       = {Nie, Yuqi and Nguyen, Nam H. and Sinthong, Phanwadee and Kalagnanam, Jayant},
+  title        = {A Time Series is Worth 64 Words: Long-term Forecasting with Transformers},
+  year         = {2022},
+  howpublished = {arXiv:2211.14730},
+  eprint       = {2211.14730}, archivePrefix = {arXiv}
+}
+@misc{liu2023itransformer,
+  author       = {Liu, Yong and Hu, Tengge and Zhang, Haoran and Wu, Haixu and Wang, Shiyu and Ma, Lintao and Long, Mingsheng},
+  title        = {{iTransformer}: Inverted Transformers Are Effective for Time Series Forecasting},
+  year         = {2023},
+  howpublished = {arXiv:2310.06625},
+  eprint       = {2310.06625}, archivePrefix = {arXiv}
+}
+@misc{ansari2024chronos,
+  author       = {Ansari, Abdul Fatir and Stella, Lorenzo and Turkmen, Caner and Zhang, Xiyuan and Mercado, Pedro and Shen, Huibin and Shchur, Oleksandr and Rangapuram, Syama Sundar and Pineda Arango, Sebastian and Kapoor, Shubham and Zschiegner, Jasper and Maddix, Danielle C. and Wang, Hao and Mahoney, Michael W. and Torkkola, Kari and Wilson, Andrew Gordon and Bohlke-Schneider, Michael and Wang, Yuyang},
+  title        = {Chronos: Learning the Language of Time Series},
+  year         = {2024},
+  howpublished = {arXiv:2403.07815},
+  eprint       = {2403.07815}, archivePrefix = {arXiv}
+}
+@inproceedings{ke2017lightgbm,
+  author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS 2017)},
+  year      = {2017},
+  url       = {https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}
+}
+@misc{garza2022statsforecast,
+  author       = {Garza, Azul and Mergenthaler Canseco, Max and Chall{\'u}, Cristian and Olivares, Kin G.},
+  title        = {{StatsForecast}: Lightning fast forecasting with statistical and econometric models},
+  year         = {2022},
+  howpublished = {PyCon Salt Lake City, Utah, US. \url{https://github.com/Nixtla/statsforecast}}
+}
+@misc{olivares2022neuralforecast,
+  author       = {Olivares, Kin G. and Chall{\'u}, Cristian and Garza, Azul and Mergenthaler Canseco, Max and Dubrawski, Artur},
+  title        = {{NeuralForecast}: User friendly state-of-the-art neural forecasting models},
+  year         = {2022},
+  howpublished = {PyCon Salt Lake City, Utah, US. \url{https://github.com/Nixtla/neuralforecast}}
+}
+
+% ---------------------------------------------------------------- datasets and cloud
+% VERIFY: Crossref author metadata is malformed (given "Meliani Abd", family "Elghani";
+% "Arora"/"Sagar" swapped); names below are our reading; check against IEEE Xplore.
+@inproceedings{meliani2025timetrack,
+  author    = {Meliani, Abdelghani and Arora, Sagar and Ksentini, Adlen and Knopp, Raymond},
+  title     = {{TimeTrack}: A Dataset for Exploring Temporal Patterns and Predictive Insights into {OpenAirInterface} ({OAI}) {CI/CD} Cluster},
+  booktitle = {Proc. IEEE Int. Conf. Communications (ICC)},
+  pages     = {1978--1983}, year = {2025},
+  doi       = {10.1109/icc52391.2025.11161298}
+}
+@inproceedings{guo2019limits,
+  author    = {Guo, Jing and Chang, Zihao and Wang, Sa and Ding, Haiyang and Feng, Yihui and Mao, Liang and Bao, Yungang},
+  title     = {Who Limits the Resource Efficiency of My Datacenter: An Analysis of {Alibaba} Datacenter Traces},
+  booktitle = {Proc. Int. Symp. Quality of Service (IWQoS)},
+  pages     = {1--10}, year = {2019},
+  doi       = {10.1145/3326285.3329074}
+}
+@article{loridobotran2014review,
+  author  = {Lorido-Botran, Tania and Miguel-Alonso, Jose and Lozano, Jose A.},
+  title   = {A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments},
+  journal = {Journal of Grid Computing},
+  volume  = {12}, number = {4}, pages = {559--592}, year = {2014},
+  doi     = {10.1007/s10723-014-9314-7}
+}
+
+% ---------------------------------------------------------------- decisions and risk
+@article{elmachtoub2022smart,
+  author  = {Elmachtoub, Adam N. and Grigas, Paul},
+  title   = {Smart ``Predict, then Optimize''},
+  journal = {Management Science},
+  volume  = {68}, number = {1}, pages = {9--26}, year = {2022},
+  doi     = {10.1287/mnsc.2020.3922}
+}
+@article{artzner1999coherent,
+  author  = {Artzner, Philippe and Delbaen, Freddy and Eber, Jean-Marc and Heath, David},
+  title   = {Coherent Measures of Risk},
+  journal = {Mathematical Finance},
+  volume  = {9}, number = {3}, pages = {203--228}, year = {1999},
+  doi     = {10.1111/1467-9965.00068}
+}
+@incollection{embrechts2002correlation,
+  author    = {Embrechts, Paul and McNeil, Alexander J. and Straumann, Daniel},
+  title     = {Correlation and Dependence in Risk Management: Properties and Pitfalls},
+  booktitle = {Risk Management: Value at Risk and Beyond},
+  publisher = {Cambridge University Press},
+  pages     = {176--223}, year = {2002},
+  doi       = {10.1017/CBO9780511615337.008}
+}

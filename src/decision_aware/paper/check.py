@@ -152,4 +152,8 @@ def run(manifest_check: bool = True) -> tuple[list[str], dict[str, int]]:
     h |= check_figures(out)
     h |= check_tables(out)
     n_in = check_manifest(h, out) if manifest_check else 0
-    return out, {"inputs": len(h), "inputs_in_manifest": n_in}
+    from decision_aware.paper import macros
+
+    mi = macros.check(out)
+    macros.check_assets(out)
+    return out, {"inputs": len(h), "inputs_in_manifest": n_in, **mi}

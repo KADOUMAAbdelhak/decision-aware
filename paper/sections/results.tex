@@ -1,0 +1,128 @@
+\section{Results}\label{sec:results}
+
+All results are on test data, in the primary scenario unless stated, with the scope and the
+status of each claim as registered: \emph{confirmatory} results are pre-registered Holm-family
+tests or scenario-rule contrasts, \emph{descriptive} ones are reported without a test, and
+\emph{exploratory} ones were not pre-registered.
+
+\subsection{Accuracy: reconciliation helps little}\label{sec:res-acc}
+
+Point reconciliation helps accuracy only modestly, and mostly at the top level, where the base
+forecasts are strongly incoherent (confirmatory, all levels). At the D1 CPU cluster, a
+constructed aggregate with base-forecast incoherence of \IncohDOneCpuCluster (elsewhere at most
+\IncohElsewhereMax), BU, MinT-shrink, WLS-var and non-negative MinT-shrink lower the median test
+MASE by \MaseGainBU, \MaseGainMinT, \MaseGainWLS and \MaseGainNNMinT. They are statistically
+significantly better by more than \PracticalPct in \MaseBetterBU, \MaseBetterMinT,
+\MaseBetterWLS and \MaseBetterNNMinT of \MaseCellsDOneCpu model $\times$ lead cells. Smaller
+changes appear at the D1 and D2 memory clusters (\MaseRelDOneMem and \MaseRelDTwoMem). At the
+machine level, these four methods are statistically significantly better by more than
+\PracticalPct in no cell. BU already delivers the MinT-shrink gain at the D1 CPU and memory
+clusters (median BU share \BUShareDOneCpu and \BUShareDOneMem); at D2 parents the share is
+\BUShareDTwo. ERM is statistically significantly worse than independent in \ErmWorse of
+\ErmCells cells. The choice of base model matters more than the choice of method: in
+\MCSCellsModelSmaller of \MCSCells cells the MCS keeps a smaller share of base models than of
+methods (descriptive).
+
+\subsection{Margin policy versus point reconciliation}\label{sec:res-policy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_policy_vs_recon_compact.pdf}
+\caption{Margin policy against point reconciliation at parent nodes: median absolute change in
+normalised cost per cell (dataset, metric, level, lead), primary scenario, coherent routes.
+Points above the diagonal: the policy matters more. D2 lies above it, D1 mostly below.}
+\label{fig:policy}
+\end{figure}
+
+On D2, the choice of margin policy changes decision cost more than point reconciliation does
+(confirmatory, D2 parent levels only). This holds in \PolicyLargerDTwo of \ParentCellsDTwo parent
+cells on coherent routes, with a median absolute effect of \PolicyEffectDTwo for the policy and
+\ReconEffectDTwo for reconciliation (Fig.~\ref{fig:policy}). It does not hold on D1, where
+reconciliation is larger in \ReconLargerDOne of \ParentCellsDOne cells (policy \PolicyEffectDOne,
+reconciliation \ReconEffectDOne). Accuracy is a poor guide to cost: the route with the best MASE
+is not the cheapest route in \BestDiffersPrimary of lead cells (descriptive), and at the D1
+cluster the Kendall $\tau_b$ between MASE and cost rankings is \TauIndTd under \Mind and \Mtd and
+\TauBU under \Mbu.
+
+\subsection{Mechanism: margins do not add up}\label{sec:res-mech}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_nonadditivity_compact.pdf}
+\caption{(a) Exploratory: sum of the children's $q=\QNonAdd$ margins divided by the parent's own
+margin, per lead (ticks) with the range of interquartile ranges. (b) Test violation rate at the
+same parents under \Mbu and \Mind, primary scenario (target \TauPrimary).}
+\label{fig:nonadd}
+\end{figure}
+
+Summing child margins over-reserves at parents (confirmatory for the cost and the rule; the
+mechanism is exploratory). At D2 parents, \Mbu violates \ViolMBUParentsDTwo of the time against a
+\TauPrimary target (Fig.~\ref{fig:nonadd}b) and costs \CostMBUvsINDParents more than \Mind; the
+scenario rule holds in \RuleMBUHolds of \RuleMBUCells parent cells with a direction. Over all
+levels, \Mbu is statistically significantly worse than \Mind in \FDecOneWorsePct of
+\FDecOneCells cells and better in \FDecOneBetterPct. The exploratory mechanism is the
+non-additivity of residual quantiles. At D2 domains ($q = \QNonAdd$), the children's margins sum
+to \NonAddRatio the parent's margin (Fig.~\ref{fig:nonadd}a); the summed margin covers
+\NonAddCovSum of outcomes, against \NonAddCovOwn for the parent's own margin, and the median
+child correlation is \NonAddCorr. This is what the elliptical argument of
+Section~\ref{sec:background} predicts for imperfectly correlated errors, but we have not tested
+the distributional condition.
+
+\subsection{The coherence--calibration trade-off and PCR}\label{sec:res-pcr}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5_pcr_frontier_compact.pdf}
+\caption{PCR frontier over $\lambda$ ($0$ = \Mtd, $1$ = \Mbu), test, primary scenario: median
+(line) and interquartile range (band) over model $\times$ method $\times$ lead routes. Left: D2
+CPU domains, the widest frontier; right: D1 CPU cluster, where $\lambda^\ast = 1$ is chosen most
+often. Top: violation rate (dashed: target); bottom: normalised cost.}
+\label{fig:pcr}
+\end{figure}
+
+\Mbu over-covers parents and \Mtd under-covers children; PCR traces the path between them
+(Fig.~\ref{fig:pcr}). At the D2 CPU domains, the median violation rate falls from
+\FrontDTwoCpuDomViolTD at $\lambda = 0$ to \FrontDTwoCpuDomViolBU at $\lambda = 1$, while the
+normalised cost rises from \FrontDTwoCpuDomCostTD to \FrontDTwoCpuDomCostBU. PCR is a family
+that traces this trade-off, not a remedy for it. Its pre-registered hypotheses (confirmatory, five
+dataset $\times$ metric cells) mostly fail. \emph{H1 is not supported}: PCR is better calibrated
+than \Mbu in \HOneBUHolds of \HCells cells under the scenario rule, and the opposite holds in
+\HOneBUOpposite; against \Mtd it is better in the primary scenario in \HOneTDPrimary of \HCells
+cells, but the rule holds in \HOneTDHolds. \emph{H2 holds against \Mbu only}: PCR is cheaper in
+\HTwoBUHolds of \HCells cells (\HTwoBUPct), but the rule holds in \HTwoTDHolds cells against
+\Mtd and in \HTwoINDHolds against \Mind. \emph{H4 is not supported}: adding PCR to the selector
+helps in \HFourHolds of \HCells cells (\HFourZero with an exactly zero contrast). Under the SLA
+rule at $r \leq \RPrimary$, the validation choice is $\lambda^\ast = 0$ (\Mtd-like) in
+\LambdaZeroShare of selections; on D1, $\lambda^\ast = 1$ in \LambdaOneShareDOne. PCR does not
+remove bottom-level under-coverage under SLA costs: the machine violation rate (target
+\TauPrimary) is \ViolMachPCRDTwoCpu for PCR against \ViolMachTDDTwoCpu for \Mtd on D2 CPU, and
+\ViolMachPCRDTwoMem against \ViolMachTDDTwoMem on D2 memory.
+
+\subsection{Decision-aware selection}\label{sec:res-sel}
+
+\input{tables/t_paper_a}
+
+The decision-aware selector is cheaper than the accuracy-aware comparator c1 in \HThreeHolds of
+\HCells cells (\HThreePct in the primary scenario; H3, confirmatory; Table~\ref{tab:outcomes}).
+The decomposition (descriptive, medians over leads in \% of reactive cost) shows where the gain
+comes from. On D2 it comes from the policy part, that is, from avoiding c1's MinT-shrink and
+\Mbu: D2 CPU gains \GainDTwoCpu, of which \PolDTwoCpu is the policy part and \SelDTwoCpu the
+selection part (D2 memory: \GainDTwoMem, \PolDTwoMem and \SelDTwoMem). On D1, selection itself
+supplies most of the gain: D1 CPU gains \GainDOneCpu, with \PolDOneCpu from the policy and
+\SelDOneCpu from selection (D1 memory: \GainDOneMem, \PolDOneMem and \SelDOneMem). Against c2
+(the same model with independent forecasts and \Mind), the selector does not beat c2 on D2 (CPU
+\VsCTwoDTwoCpu, memory \VsCTwoDTwoMem; the scenario rule fails), whereas on D1 it is cheaper by
+\VsCTwoDOneRange and the rule holds.
+
+\subsection{Dynamic versus static reservation}\label{sec:res-static}
+
+Dynamic reservation is cheaper than the best static profile (H5 and F-DEC2, confirmatory). H5
+holds in \HFiveHolds of \HCells cells (\HFivePct in the primary scenario); it fails on D1 CPU,
+where the rule holds in \HFiveShareDOneCpu of scenarios because static profiles are competitive
+under tight SLAs (the selector picks a static profile in \StaticShareSlaOne of
+$\tau = \TauLow$ selections). In F-DEC2, each base model's best route with \Mtd is statistically
+significantly cheaper than the static profiles by more than \PracticalPct in \FDecTwoTDPct of
+\FDecTwoCells cells (median \FDecTwoTDMedian; with \Mbu, \FDecTwoBUPct). Validation-calibrated
+\Mind margins mostly hold their target on test, with a median violation rate per cell of
+\ViolIndFive at a \TauPrimary target; D1 fold five, a distribution shift, reaches
+\ViolFoldFive (descriptive).

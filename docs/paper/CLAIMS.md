@@ -61,7 +61,7 @@ PCR blends M-BU (λ = 1) and M-TD (λ = 0). **H1 not supported:** PCR is better 
 - **Status:** confirmatory (H3); decomposition descriptive
 - **Scope:** Five dataset × metric cells, primary scenario plus the 12-scenario rule.
 
-The decision-aware selector is cheaper than the accuracy-aware comparator c1 in 5 of 5 cells (primary −13.7 to −7.9 %). The gain over c1 splits per lead into a margin-policy part (c1 − c2: MinT-shrink + M-BU vs independent + M-IND) and a route-selection part (c2 − selector). Medians over leads, in % of reactive cost (medians, so the parts need not add up): D2 cpu gain 11.0 %, policy 9.3 %, selection 1.6 %; D2 mem gain 9.9 %, policy 12.5 %, selection −1.6 %; D1 cpu gain 10.2 %, policy −0.4 %, selection 11.9 %; D1 disk gain 8.5 %, policy 5.0 %, selection 3.1 %; D1 mem gain 12.9 %, policy 2.1 %, selection 10.8 %. On D2 the gain comes from the coherent margin policy; on D1 cpu and mem it comes from route selection. Against c2 (MinT-shrink + M-BU), the selector is not consistently better on D2 (cpu −1.7 %, mem 1.8 %; the rule fails). On D1 it is better by 3.0–12.3 % and the rule holds. At the D1 cluster, MASE and cost rankings barely agree (Kendall τ-b −0.03 to 0.18 under M-IND / M-TD, 0.09–0.12 under M-BU).
+The decision-aware selector is cheaper than the accuracy-aware comparator c1 in 5 of 5 cells (primary −13.7 to −7.9 %). The gain over c1 splits per lead into a margin-policy part (c1 − c2: MinT-shrink + M-BU vs independent + M-IND) and a route-selection part (c2 − selector). Medians over leads, in % of reactive cost (medians, so the parts need not add up): D2 cpu gain 11.0 %, policy 9.3 %, selection 1.6 %; D2 mem gain 9.9 %, policy 12.5 %, selection −1.6 %; D1 cpu gain 10.2 %, policy −0.4 %, selection 11.9 %; D1 disk gain 8.5 %, policy 5.0 %, selection 3.1 %; D1 mem gain 12.9 %, policy 2.1 %, selection 10.8 %. On D2 the gain comes from the margin-policy part, i.e. from avoiding c1's MinT-shrink + M-BU; on D1 cpu and mem it comes from route selection. Against c2 (independent + M-IND), the selector is not consistently better on D2 (cpu −1.7 %, mem 1.8 %; the rule fails). On D1 it is better by 3.0–12.3 % and the rule holds. At the D1 cluster, MASE and cost rankings barely agree (Kendall τ-b −0.03 to 0.18 under M-IND / M-TD, 0.09–0.12 under M-BU).
 
 - **Evidence:** PHASE5_TABLES T8, T9, T16, FU1, FU2; PHASE4_TABLES T10.
 - **Limits:** c2 is a co-headline added in the follow-up and is descriptive.
@@ -130,7 +130,7 @@ Where base forecasts are more incoherent, reconciliation lowers decision cost mo
 - **L10.** The M-TD allocation rule was amended to a positive-part rule (D-036) after the pre-registration was tagged. The registered rule is reported as a sensitivity analysis. *Evidence:* D-036; PHASE4_TABLES T20; PHASE5_TABLES T14.
 - **L11.** All runs used a single machine: a MacBook Air (Apple M3, 8 cores, 24 GB), run locally. There was no cluster and no GPU other than MPS. *Evidence:* PHASE1_REPORT; `docs/reports/ENVIRONMENT.md`.
 
-## Deviations (D-001 to D-049)
+## Deviations (D-001 to D-050)
 
 One line per logged decision. The full text, with reason and effect, is in [DECISIONS.md](../design/DECISIONS.md).
 
@@ -183,6 +183,7 @@ One line per logged decision. The full text, with reason and effect, is in [DECI
 - [D-047](../design/DECISIONS.md) D-043 zero rule applied to the Phase 4 ≥ 75 % counts (user decision)
 - [D-048](../design/DECISIONS.md) Phase 5 report erratum, λ* range (log only; no result changed)
 - [D-049](../design/DECISIONS.md) Smoke tolerances and the CI smoke variant (Phase 6 B2; set before any smoke run)
+- [D-050](../design/DECISIONS.md) Ledger label erratum, comparator c2 (Phase 7; wording only, no number changed)
 
 ## Inputs
 

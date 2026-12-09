@@ -1,0 +1,74 @@
+% Derived from the IEEE conference template (conference_101719.tex, IEEEtran V1.8b);
+% all template guidance text removed. Build: `make paper-pdf` (camera-ready) or
+% `make paper-pdf-anon` (anonymous). The anonymous build compiles main-anon.tex, which
+% defines \AnonMode and inputs this file.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{xspace}
+\usepackage{pifont}
+\usepackage{url}
+
+% ------------------------------------------------------------------ anonymity switch
+\newif\ifanonymous
+\ifdefined\AnonMode \anonymoustrue \else \anonymousfalse \fi
+
+\ifanonymous
+  % placeholder for an anonymised mirror of the repository and archive
+  \newcommand{\ArtifactURL}{\url{https://anonymous.4open.science/r/ANONYMISED}}
+\else
+  \newcommand{\ArtifactURL}{\url{https://github.com/KADOUMAAbdelhak/decision-aware}}
+\fi
+
+% ------------------------------------------------------------------ notation
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\Mind}{M-IND\xspace}
+\newcommand{\Mbu}{M-BU\xspace}
+\newcommand{\Mtd}{M-TD\xspace}
+\newcommand{\DOne}{TimeTrack (D1)\xspace}
+\newcommand{\DTwo}{Alibaba 2018 (D2)\xspace}
+\input{numbers}
+
+\begin{document}
+
+\title{When Does Coherence Pay? Decision-Aware Evaluation of Hierarchical Forecasts for Cloud
+Capacity Reservation}
+
+\ifanonymous
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{\textit{Affiliation withheld for review}}}
+\else
+\author{\IEEEauthorblockN{Abdelhak Kadouma}
+\IEEEauthorblockA{\textit{University of Vaasa}\\ % AUTHOR-TODO: department, city, country
+email or ORCID % AUTHOR-TODO
+}
+% AUTHOR-TODO: co-authors and their affiliations, e.g.
+% \and
+% \IEEEauthorblockN{Co-author name}
+% \IEEEauthorblockA{\textit{Department, organisation}\\ City, Country\\ email or ORCID}
+}
+\fi
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/methods}
+\input{sections/protocol}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/acknowledgements}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

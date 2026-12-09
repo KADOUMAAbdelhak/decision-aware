@@ -1,7 +1,7 @@
 # Phase 6 reproduction targets. Data: see DATA.md; steps and runtimes: REPRODUCING.md.
 DA ?= .venv/bin/da
 
-.PHONY: reproduce smoke smoke-synthetic paper release check
+.PHONY: reproduce smoke smoke-synthetic paper release check paper-pdf paper-pdf-anon
 
 reproduce:        ## full pipeline, stage by stage (skips stages matching release/MANIFEST.sha256)
 	$(DA) reproduce
@@ -22,3 +22,14 @@ check:            ## recompute everything in docs/paper and verify input hashes
 
 release:          ## stage release/ and write MANIFEST.sha256 + SIZES.md
 	$(DA) release
+
+# ---- manuscript (Phase 7): tectonic, cache on the data SSD (override TECTONIC_CACHE_DIR)
+TECTONIC ?= tectonic
+TECTONIC_CACHE_DIR ?= /Volumes/SAMSUNG/tex-cache
+export TECTONIC_CACHE_DIR
+
+paper-pdf:
+	cd paper && $(TECTONIC) --keep-logs main.tex
+
+paper-pdf-anon:
+	cd paper && $(TECTONIC) --keep-logs main-anon.tex

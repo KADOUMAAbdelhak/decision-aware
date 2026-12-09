@@ -213,9 +213,9 @@ def claims(N: dict[str, Any]) -> list[dict[str, Any]]:
                     for k, v in dc.items()
                 )
                 + "."
-                + " On D2 the gain comes from the coherent margin policy; on D1 cpu and mem it comes "
-                "from route selection. "
-                "Against c2 (MinT-shrink + M-BU), the selector is not consistently better on D2 "
+                + " On D2 the gain comes from the margin-policy part, i.e. from avoiding c1's "
+                "MinT-shrink + M-BU; on D1 cpu and mem it comes from route selection. "
+                "Against c2 (independent + M-IND), the selector is not consistently better on D2 "
                 f"(cpu {p(c2r['D2 cpu']['pct'])}, mem {p(c2r['D2 mem']['pct'])}; the rule fails). On D1 it is better by "
                 f"{r([-c2r['D1 disk']['pct'], -c2r['D1 cpu']['pct']])} and the rule holds. At the D1 cluster, MASE "
                 f"and cost rankings barely agree (Kendall τ-b {r(c6['d1_cluster_tau_ind_td_range'], 2, unit='')} under "

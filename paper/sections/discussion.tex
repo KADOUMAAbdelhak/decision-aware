@@ -1,0 +1,27 @@
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\emph{When does coherence pay?} The evidence suggests conditional guidance, scoped to the two
+hierarchies studied. On a deeper hierarchy with constructed aggregates (D2-like), the margin
+policy is the first lever: summed child margins over-cover parents, so \Mbu-type policies are
+costly, and avoiding them is where a cost-aware choice gains over c1. On a shallow hierarchy with
+a strongly incoherent top (D1-like), point reconciliation and route selection matter more than
+the policy. The selector's choices are stable as policy families rather than as single routes:
+across folds the modal family is chosen in \ModalFamily of selections but the modal route in
+only \ModalRoute, and \NonModalWithinFive of the \NonModal non-modal selections (of
+\Selections) cost within \PracticalPct of the modal route (descriptive). Operators should
+therefore read selector output as a policy family, not as a fixed route. Exploratory: where base
+forecasts are more incoherent, reconciliation lowers decision cost more (Spearman $\rho$
+\RhoBU for BU and \RhoMinT for MinT-shrink over \RhoCells parent cells). The association comes
+from D1 ($\rho$ \RhoDOneBU and \RhoDOneMinT); on D2 it is not significant ($\rho$ \RhoDTwoBU,
+$p = \PDTwoBU$; \RhoDTwoMinT, $p = \PDTwoMinT$).
+
+\emph{Limitations.} All aggregates of D2, and the D1 CPU cluster, are constructed rather than
+measured. D2 is short (\DTwoDays days, \NFoldsDTwo folds). PatchTST is reduced in size and
+under-trained on D1, and some tuned cells sit at the edge of their grid. MinT-sample is not
+estimable in \MintSampleNE of \MintSampleCells partition $\times$ lead cells, which are reported,
+not imputed. ERM fails out of sample. Reservations are unclipped and can exceed capacity. The
+\Mtd allocation is ill-conditioned at $q = \QMedian$ in one scenario. PCR was proposed after the
+\Mbu/\Mtd results were seen (pre-registered before it was run), and the \Mtd allocation was
+amended after the pre-registration was tagged. All runs used one laptop with no GPU other than
+Apple MPS. Results come from a provisioning simulation on historical traces and are not
+deployment claims.

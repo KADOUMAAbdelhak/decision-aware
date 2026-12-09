@@ -9,6 +9,7 @@ paper_app = typer.Typer(help="Phase 6: claims ledger, paper figures / tables, co
 console = Console()
 AllowDirty = typer.Option(False, "--allow-dirty", help="Exploratory run on a dirty tree.")
 Only = typer.Option(None, "--only", help="figure prefix, e.g. fig5 (repeatable)")
+Variant = typer.Option(None, "--variant", help="full | compact (default: both)")
 
 
 def _clean_tree(allow_dirty: bool) -> str:
@@ -34,14 +35,18 @@ def claims(allow_dirty: bool = AllowDirty) -> None:
 @paper_app.command("figures")
 def figures(
     only: list[str] = Only,
+    variant: str = Variant,
     allow_dirty: bool = AllowDirty,
 ) -> None:
-    """Render paper figures to docs/paper/figures (PDF, PNG, JSON sidecar) and FIGURES.md."""
+    """Render paper figures to docs/paper/figures (PDF, PNG, JSON sidecar) and FIGURES.md.
+    ``--variant compact`` renders the single-column versions used by the 6-page manuscript."""
     from decision_aware.paper.captions import write as write_captions
     from decision_aware.paper.figures import render
 
     _clean_tree(allow_dirty)
-    for name in render(only):
+    if variant not in (None, "full", "compact"):
+        raise typer.BadParameter("variant must be full or compact")
+    for name in render(only, variant):
         console.print(f"figure {name}")
     console.print(f"wrote {write_captions()}")
 
@@ -56,6 +61,19 @@ def tables(allow_dirty: bool = AllowDirty) -> None:
         console.print(f"table {name}")
 
 
+@paper_app.command("macros")
+def macros_cmd(allow_dirty: bool = AllowDirty) -> None:
+    """Write paper/numbers.tex (one \\newcommand per ledger number) and copy the paper's
+    figures and tables into paper/ with their hashes (paper/ASSETS.md)."""
+    _clean_tree(allow_dirty)
+    from decision_aware.paper import macros
+
+    out = macros.write()
+    console.print(f"wrote {out}")
+    for t in macros.copy_assets():
+        console.print(f"copied {t}")
+
+
 NoManifest = typer.Option(False, "--no-manifest", help="Skip the archive-manifest hash check.")
 
 
@@ -68,6 +86,10 @@ def check(no_manifest: bool = NoManifest) -> None:
     problems, info = run(manifest_check=not no_manifest)
     console.print(f"inputs checked: {info['inputs']}; in archive manifest: "
                   f"{info['inputs_in_manifest']}")  # fmt: skip
+    console.print(
+        f"paper macros: {info.get('macros', 0)} ({info.get('unused', 0)} unused); "
+        f"result-like digits outside numbers.tex: {info.get('digit_hits', 0)}"
+    )
     if problems:
         for p in problems[:200]:
             console.print(f"[red]MISMATCH[/red] {p}")

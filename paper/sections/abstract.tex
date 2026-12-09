@@ -1,0 +1,22 @@
+% Abstract: C3, C5, C6, C8. No symbols, footnotes or math (IEEE rule); numbers via macros.
+\begin{abstract}
+Cloud capacity is reserved at each node of a hierarchy as a point forecast plus a safety
+margin, yet forecast reconciliation is judged by accuracy. In a pre-registered study on \DOne
+and \DTwo, we compare routes (base model, reconciliation method, margin policy) by an
+asymmetric cost normalised to a reactive reference, and select routes on validation cost. On
+D2, margin policy changes cost more than point reconciliation in \PolicyLargerDTwo of
+\ParentCellsDTwo parent cells (\PolicyEffectDTwo against \ReconEffectDTwo); on D1 it does not.
+A one-parameter blend of bottom-up and top-down margins (PCR) traces a coherence--calibration
+trade-off: it is cheaper than bottom-up margins in \HTwoBUHolds of \HCells cells
+(\HTwoBUPct) but not consistently better calibrated than either endpoint, so its
+calibration hypothesis is not supported. A decision-aware selector is cheaper than an accuracy-aware
+two-stage choice in \HThreeHolds of \HCells cells (\HThreePct), but on D2 not cheaper than
+independent forecasts with independent margins. Dynamic reservation beats the best static
+profile in \HFiveHolds of \HCells cells (\HFivePct), but not on D1 CPU. All results are simulated on
+two traces.
+\end{abstract}
+
+\begin{IEEEkeywords}
+hierarchical forecasting, forecast reconciliation, capacity planning, cloud telemetry,
+decision-aware evaluation
+\end{IEEEkeywords}

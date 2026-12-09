@@ -35,3 +35,10 @@ dist/
 !/release/MANIFEST.sha256
 !/release/SIZES.md
 !/release/README.md
+
+# manuscript build by-products (Phase 7)
+paper/*.log
+paper/*.blg
+paper/*.aux
+paper/*.bbl
+paper/*.txt

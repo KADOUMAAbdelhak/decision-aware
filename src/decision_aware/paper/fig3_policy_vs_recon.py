@@ -20,10 +20,12 @@ def data():
     return c[c.level != "machine"].reset_index(drop=True)
 
 
-def make() -> dict:
+def make(variant: str = "full") -> dict:
+    """``variant="compact"``: the 6-page manuscript version (shorter, smaller legend)."""
     style.setup()
     c = data()
-    fig, ax = plt.subplots(figsize=(style.SINGLE, 2.6))
+    compact = variant == "compact"
+    fig, ax = plt.subplots(figsize=(style.SINGLE, 2.05 if compact else 2.6))
     lo, hi = 5e-4, 40
     ax.plot([lo, hi], [lo, hi], color="#444444", lw=0.6, ls="--", zorder=1)
     ax.text(12, 6, "policy =\nreconciliation", fontsize=7, color="#444444", ha="left", va="top")
@@ -45,17 +47,20 @@ def make() -> dict:
         a.set_minor_formatter(NullFormatter())
         a.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     ax.set_xlabel("point reconciliation: median |Δ cost| (%)")
-    ax.set_ylabel("margin policy: median |Δ cost| (%)")
+    ax.set_ylabel(
+        "margin policy:\nmedian |Δ cost| (%)" if compact else "margin policy: median |Δ cost| (%)"
+    )
     h = [Line2D([], [], ls="", marker=m, color=col, label=f"{style.DS_SHORT[ds]} {lv}")
          for (ds, lv), (m, col) in mk.items()]  # fmt: skip
     h += [
         Line2D([], [], ls="", marker="o", color="#444444", label="cpu / disk (filled)"),
         Line2D([], [], ls="", marker="o", mfc="none", color="#444444", label="mem (open)"),
     ]
-    ax.legend(handles=h, loc="lower right", fontsize=7, handletextpad=0.2)
+    extra = {"ncol": 2, "columnspacing": 0.6, "borderpad": 0.3} if compact else {}
+    ax.legend(handles=h, loc="lower right", fontsize=7, handletextpad=0.2, **extra)
     return style.save(
         fig,
-        NAME,
+        NAME + ("_compact" if compact else ""),
         {"c41_parents": c},
         note="Values in %; policy values below 5e-4 % are drawn at the axis floor. "
         "Primary scenario, test, coherent routes (D-040). Points above the "

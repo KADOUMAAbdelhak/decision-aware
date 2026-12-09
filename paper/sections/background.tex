@@ -1,0 +1,29 @@
+\section{Background and Related Work}\label{sec:background}
+
+\emph{Forecast reconciliation.} Bottom-up (BU) and top-down (TD) are the classical routes.
+Hyndman et al.~\cite{hyndman2011optimal} cast reconciliation as a regression onto the coherent
+subspace (OLS, WLS), and MinT~\cite{wickramasuriya2019optimal} minimises the trace of the
+reconciled error covariance, usually estimated with the Sch\"afer--Strimmer
+shrinkage~\cite{schafer2005shrinkage}. ERM~\cite{bentaieb2019regularized} drops the unbiasedness
+constraint. Probabilistic reconciliation~\cite{panagiotelis2023probabilistic} makes whole
+predictive distributions coherent; a review is in~\cite{athanasopoulos2024review}. This
+literature evaluates by accuracy or proper scores, not by a downstream cost.
+
+\emph{Cloud forecasting and autoscaling.} Workload forecasts drive predictive
+autoscaling~\cite{loridobotran2014review}. Public traces such as Alibaba's~\cite{guo2019limits}
+and TimeTrack~\cite{meliani2025timetrack} expose machine telemetry with a group structure.
+Forecasts and reservations are usually produced per level, and coherence across levels is rarely
+considered.
+
+% AUTHOR-TODO: self-citations (earlier hierarchical telemetry and consolidation work), only if
+% relevant; phrase them in the third person so they also read correctly in anonymous mode.
+\emph{Decision-focused forecasting.} Smart predict-then-optimise~\cite{elmachtoub2022smart}
+trains forecasts for a downstream cost. We do not train for the decision; we evaluate and select
+existing routes by it, under the newsvendor cost, whose optimal reservation is a quantile.
+
+\emph{Quantile non-additivity.} Value-at-risk, a quantile, is not subadditive in
+general~\cite{artzner1999coherent}. For jointly elliptically distributed errors it is: the
+$q$-quantile of a sum is at most the sum of the $q$-quantiles for $q > \QMedian$, with equality
+only under perfect correlation~\cite{embrechts2002correlation}. With imperfectly correlated child
+errors, summed child margins then exceed the parent's own margin. This is a condition, not a
+universal law; Section~\ref{sec:res-mech} checks its consequence empirically.

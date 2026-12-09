@@ -34,10 +34,12 @@ def data() -> tuple[pd.DataFrame, pd.DataFrame]:
     return na.reset_index(drop=True), v
 
 
-def make() -> dict:
+def make(variant: str = "full") -> dict:
+    """``variant="compact"``: the 6-page manuscript version (shorter)."""
     style.setup()
     na, v = data()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(style.SINGLE, 2.3), sharey=True,
+    compact = variant == "compact"
+    fig, (a, b) = plt.subplots(1, 2, figsize=(style.SINGLE, 1.95 if compact else 2.3), sharey=True,
                                gridspec_kw={"wspace": 0.08})  # fmt: skip
     y = {k: len(ROWS) - 1 - i for i, k in enumerate(ROWS)}
     for k, yy in y.items():
@@ -73,7 +75,7 @@ def make() -> dict:
                columnspacing=0.7, handletextpad=0.2)  # fmt: skip
     return style.save(
         fig,
-        NAME,
+        NAME + ("_compact" if compact else ""),
         {"nonadd_q95": na, "viol_parents": v},
         note="(a) PCR residuals S·ŷ_bottom, cross-fitted validation margins, q = 0.95; "
         "exploratory (FU4). (b) Phase 4 route table, primary set, test, median "

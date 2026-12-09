@@ -1,0 +1,50 @@
+\section{Problem and Methods}\label{sec:methods}
+
+\emph{Hierarchy and routes.} A hierarchy with $m$ bottom series and $n$ nodes has a summing
+matrix $S\in\{0,1\}^{n\times m}$ with $y_t = S\,b_t$. At origin $t$ and lead $h$, a base model
+forecasts every node independently ($\hat y$); a reconciliation method maps $\hat y$ to a
+coherent $\tilde y = S G \hat y$, and the \emph{independent} route keeps $\hat y$. A route is a
+triple (base model, reconciliation method, margin policy).
+
+\emph{Margins and policies.} A margin is a quantile of validation residuals $e = y - \hat y$,
+$m_i = Q_{1-\tau}(e_i)$ for a target violation rate $\tau$, and the reservation is
+$R = \hat y + m$. Three policies make the margins coherent or not:
+\begin{itemize}
+\item \Mind: $R_i = \hat y_i + m_i$ at every node; reservations may be incoherent even when
+  $\hat y$ is coherent.
+\item \Mbu: $R = S(\hat y_b + m_b)$; each parent reserves the sum of its children's reservations.
+\item \Mtd: the top node keeps its own margin, and each parent's margin is allocated to its
+  children in proportion to $\max(m_c, 0)$, recursively; $R = S(\hat y_b + a_b)$ with allocated
+  bottom margins $a_b$.
+\end{itemize}
+The registered \Mtd shares were $m_c/\sum m_{c'}$; mixed-sign child margins made them unbounded,
+so the rule was amended to the positive part (a logged deviation); the registered rule is kept as
+a sensitivity analysis, under which the headline conclusions are the same.
+
+\emph{PCR.} PCR blends the two coherent policies at the bottom level,
+\begin{equation}
+m_b(\lambda) = \lambda\, m_b + (1-\lambda)\, a_b,\qquad R(\lambda) = S\bigl(\hat y_b + m_b(\lambda)\bigr),
+\label{eq:pcr}
+\end{equation}
+with $\lambda \in \{0, \LambdaStep, \dots, 1\}$ (\NLambda values). Every $\lambda$ gives a
+coherent reservation; $\lambda = 1$ is \Mbu and $\lambda = 0$ is \Mtd. Margins are quantiles of
+the residuals of the coherent point $S\hat y_b$. One $\lambda$ is used for the whole hierarchy,
+per route, lead and scenario, chosen on cross-fitted validation cost; ties go to the larger
+$\lambda$. PCR was specified in amendment v1.3 after the \Mbu/\Mtd results of
+Section~\ref{sec:res-mech} had been seen, and before any PCR number was computed.
+
+\emph{Cost and normalisation.} With over-provisioning cost one and under-provisioning cost $r$,
+the per-origin cost is $c(R, y) = \max(R - y, 0) + r\max(y - R, 0)$, the newsvendor loss. Each
+node's cost is divided by the cost of a reactive reference (persistence, independent, \Mind) in
+the same scenario, lead and split. The ratios are averaged over the nodes of each level and then
+with equal weight across levels; a normalised cost below one beats the reference.
+
+\emph{Selector and comparators.} For each dataset, metric and lead, the selector picks one route
+for the whole hierarchy: in each outer fold, the candidate with the lowest validation cost, which
+is then applied to that fold's test block. Candidates are all base models $\times$ methods
+$\times$ \{\Mind, \Mbu, \Mtd, PCR\} and four static profiles (outer-train p95 or p99, coherent or
+independent). The comparators are: c1, the accuracy-aware two-stage choice (the base model with
+the lowest validation MASE~\cite{hyndman2006another}, then MinT-shrink and \Mbu); c2, the same
+model with independent forecasts and \Mind; c4, the best static profile on validation; and c5,
+the selector without PCR. The selector's gain over c1 splits into a margin-policy part
+(c1~$-$~c2) and a selection part (c2~$-$~selector).

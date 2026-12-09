@@ -86,13 +86,27 @@ def data() -> tuple[pd.DataFrame, dict[str, str]]:
     return agg, hashes
 
 
-def make() -> dict:
+COMPACT = [
+    PANELS[0],
+    PANELS[2],
+]  # D2 cpu domain (widest frontier), D1 cpu cluster (λ* = 1 most often)
+
+
+def make(variant: str = "full") -> dict:
+    """``variant="compact"``: single column, the two most informative cells (COMPACT)."""
     style.setup()
     agg, hashes = data()
-    fig, axes = plt.subplots(2, 3, figsize=(style.DOUBLE, 2.9), sharex=True,
-                             gridspec_kw={"hspace": 0.12, "wspace": 0.28})  # fmt: skip
+    compact = variant == "compact"
+    panels = COMPACT if compact else PANELS
+    fig, axes = plt.subplots(
+        2,
+        len(panels),
+        figsize=(style.SINGLE, 2.45) if compact else (style.DOUBLE, 2.9),
+        sharex=True,
+        gridspec_kw={"hspace": 0.12, "wspace": 0.42 if compact else 0.28},
+    )
     col = style.POLICY["pcr"][0]
-    for j, (ds, met, lv) in enumerate(PANELS):
+    for j, (ds, met, lv) in enumerate(panels):
         g = agg[(agg.dataset == ds) & (agg.metric == met) & (agg.level == lv)].sort_values("lam")
         for i, (k, sc) in enumerate((("viol", 100.0), ("cost", 1.0))):
             ax = axes[i, j]
@@ -105,21 +119,30 @@ def make() -> dict:
                 ax.scatter([lam], [yv], marker=m, s=26, color=c, zorder=4, edgecolors="white",
                            linewidths=0.5)  # fmt: skip
                 if i == 0 and j == 0:
-                    ax.annotate(lab, (lam, yv), xytext=(4, 4) if lam == 0 else (-2, -9),
-                                textcoords="offset points", fontsize=7,
-                                ha="left" if lam == 0 else "right")  # fmt: skip
+                    ax.annotate(
+                        lab,
+                        (lam, yv),
+                        xytext=(4, 4) if lam == 0 else ((-5, 3) if compact else (-2, -9)),
+                        textcoords="offset points",
+                        fontsize=7,
+                        ha="left" if lam == 0 else "right",
+                    )
             if i == 0:
                 ax.axhline(5, color="#444444", lw=0.6, ls="--")
-                ax.set_title(f"{style.DS_LABEL[ds]} · {met} · {lv}", fontsize=8)
-        axes[1, j].set_xlabel("λ (0 = M-TD, 1 = M-BU)")
-        axes[1, j].set_xticks([0, 0.25, 0.5, 0.75, 1])
+                lab = style.DS_SHORT[ds] if compact else style.DS_LABEL[ds]
+                ax.set_title(f"{lab} · {met} · {lv}", fontsize=8)
+        axes[1, j].set_xlabel("λ" if compact else "λ (0 = M-TD, 1 = M-BU)")
+        axes[1, j].set_xticks([0, 0.5, 1] if compact else [0, 0.25, 0.5, 0.75, 1])
     axes[0, 0].set_ylabel("violation rate (%)")
     axes[1, 0].set_ylabel("normalised cost")
-    axes[0, 2].text(1.0, 5.2, "target 5 %", fontsize=7, ha="right", va="bottom", color="#444444")
+    axes[0, -1].text(1.0, 5.2, "target 5 %", fontsize=7, ha="right", va="bottom", color="#444444")
+    keep = (
+        agg.set_index(["dataset", "metric", "level"]).loc[panels].reset_index() if compact else agg
+    )
     return style.save(
         fig,
-        NAME,
-        {"frontier": agg},
+        NAME + ("_compact" if compact else ""),
+        {"frontier": keep},
         extra_inputs=hashes,
         note="Recomputed from stored PCR grid.parquet (row set test, primary "
         "scenario); fold/seed mean per route, then median and IQR over "
