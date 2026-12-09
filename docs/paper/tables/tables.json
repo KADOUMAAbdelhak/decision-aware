@@ -436,6 +436,10 @@
    {
     "Decision": "Author decision (Phase 7 revision review): the ledger-based wording of D-051 is accepted",
     "ID": "D-052"
+   },
+   {
+    "Decision": "Phase 7 revision 2 (wording and positioning only)",
+    "ID": "D-053"
    }
   ]
  },
