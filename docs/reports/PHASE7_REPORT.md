@@ -368,3 +368,47 @@ Unchanged, except that the funding item is now a comment with suggested wording:
 - Nothing was submitted.
 - **After review:** D-052 (author accepts the D-051 wording) committed as `5853b10`; archive
   rebuilt again. Stable manifest hash, excluding this report's line: `007e353096927d33…`. It supersedes the hash above.
+
+## 14. Revision 2 (2026-12-09): wording and positioning only
+
+No new numbers and no new experiments; D-053.
+
+- **Positioning (REFS_CHECK R4):** read the [8] arXiv HTML (abstract, §1–2, §4.4, §5, §7, §8) and
+  the abstracts of [9] and [10].
+  - [8] is mostly theory: quantile preservation, comonotonicity, Bregman decisions. Its one
+    empirical illustration is ETS on tourism data. It studies no margin policies, selection or
+    cloud data.
+  - Section II now says what we add: an empirical decision-cost comparison of margin policies,
+    validation-cost route selection, and two cloud traces.
+  - The Introduction's "not aware" sentence now says: "None of these compares margin policies by
+    reservation cost, and we are not aware of a study that does."
+  - Section II also says that [9] and [10] assess point reconciliation, not margin policies.
+- **Comparator scope:** the Abstract, contribution bullet 4 and the Conclusion use the requested
+  wording. Methods now calls c2 "the same accuracy-selected model"; Results names c1 "the
+  accuracy-first pipeline".
+- **Quota sentence:** the Abstract, Introduction, Discussion and Conclusion all use "This suggests
+  enforcing coherence mainly where reservations must partition a quota, a constraint our cost does
+  not price". No "so". It is marked as interpretation in CLAIM_AUDIT.
+- **Author block, funding, AI use (camera-ready only):**
+  - from the authors' DynAPM title page: Kadouma, Kribaa, Shukla, Elmusrati, in that order; the
+    University of Vaasa School of Technology and Innovations, plus South Asian University for
+    Shukla; uwasa.fi email addresses;
+  - funding: the DynAPM sentence, verbatim;
+  - the DynAPM page has no AI-use declaration, so the existing disclosure is kept, marked
+    AUTHOR-TODO;
+  - the DynAPM acknowledgement thanks Materna and Google, which are not used here, so its form was
+    adapted to TimeTrack (EURECOM / OpenAirInterface) and Alibaba, marked AUTHOR-TODO.
+  - To keep 6 pages, the authors are on one compact line with numbered affiliations; two
+    related-work sentences and one parenthetical percentage in the abstract were shortened. No
+    claim changed.
+- **Checks:**
+  - Both modes are 6 pages: the camera-ready's last column ends at 554 of 718 pt, the anonymous
+    one at 446 pt.
+  - Abstract: 189 words.
+  - No overfull boxes or undefined references; 5 and 4 underfull hboxes.
+  - `da paper check` passes (0 digit hits); pytest: 183 passed; ruff: clean.
+  - Anonymity (anonymous PDF): 0 hits for every author name, uwasa, Vaasa, South Asian, Fingletek
+    and AC3. The remaining "University" and "github" hits are Cambridge University Press and the
+    Nixtla links in the references. No `/Author` metadata.
+  - Claim audit: rows 6, 7, 9, 12, 13 and 47 updated (marked **R2**).
+- Nothing was submitted.

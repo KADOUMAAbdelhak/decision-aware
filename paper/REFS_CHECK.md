@@ -168,3 +168,68 @@ result).
 
 **Result:** every citation supports its sentence. Three phrasings were changed (I first sentence,
 II OLS / WLS, IV Chronos-Bolt).
+
+## R4. Positioning against [8]–[10] (revision 2)
+
+Read on 2026-12-09. Reference numbers are those in the PDF.
+
+### [8] Hu & Kang, arXiv 2609.15167v1
+
+Read: abstract, §1–2, §4.4, §5, §7 and §8 of the arXiv HTML.
+
+- **Mostly theory.**
+  - When a constraint set fixes a predictive distribution (Prop. 1).
+  - Which affine maps preserve marginal quantiles. Theorem 4: non-median quantiles generally
+    cannot be preserved in a genuine hierarchy.
+  - All-level quantile additivity holds iff the errors are comonotonic (Prop. 7). §4.4 states the
+    resulting trade-off: arithmetic consistency of published quantiles against their
+    calibration / pinball loss.
+  - Constrained decisions under Bregman loss (Cor. 8).
+- **One empirical illustration:** Australian quarterly tourism (85 series, national / 8 states /
+  76 regions), 28 one-quarter-ahead origins.
+  - One base model (ETS) and a fixed Gaussian working distribution with Schäfer–Strimmer
+    covariance.
+  - BU and MinT-shrink applied as affine maps.
+  - The authors say it establishes existence and magnitude, not prevalence.
+- **Losses:** a scaled squared error and a scaled newsvendor-type loss (overage 1, underage 4,
+  q = 0.8). They compare a mean report against a quantile action and find a ranking reversal,
+  which they call descriptive (circular-block bootstrap, no test).
+- **Not studied:**
+  - margin policies (independent, summed bottom-up, top-down allocation) compared by decision cost;
+  - route or model selection, pre-registered tests, cloud or telemetry data, or several datasets.
+- **Relation to this paper:** §4.4 is the theoretical counterpart of our coherence–calibration
+  trade-off, and their quantile aggregation gap matches our non-additivity mechanism (C4). What we
+  add is empirical and decision-cost based: margin policies compared by reservation cost on two
+  cloud traces, many base models and reconciliation methods, pre-registered tests, and
+  validation-cost route selection.
+
+### [9] Wen & Pinson, EJOR 2026
+
+From the abstract (arXiv 2501.16086, the preprint of the EJOR article).
+
+- Proposes value-oriented reconciliation of point forecasts. Agents have heterogeneous losses; a
+  Nash-bargaining game is solved by primal-dual ERM. The application is aggregated wind-energy
+  trading with a profit-allocation rule.
+- Not studied: safety margins, margin policies, capacity reservation or cloud data.
+
+### [10] Omri et al., JORS 2026
+
+From the publisher's abstract, via a search restricted to the publisher's site; the Cardiff
+repository page requires a bot check.
+
+- Evaluates BU, TD and MinT, each with ETS and ARIMA base forecasts, by forecast accuracy and
+  inventory performance. Inventory runs under a periodic reorder-point, order-up-to-level policy
+  in a four-level childhood vaccine supply chain (one country).
+- Finds that BU is accurate and performs well in inventory, while TD sometimes gives better
+  inventory efficiency despite lower accuracy.
+- Not studied: margin policies as separate objects, route selection, or cloud data.
+
+### Related work surfaced by [8], not cited
+
+Not cited, to stay within 6 pages. Listed so that you can decide.
+
+- **Ho-Nguyen, Alipour, Panagiotelis & Athanasopoulos, "Optimal forecast reconciliation for
+  quantiles":** Monash working paper 04/26, not peer reviewed. It reconciles quantiles directly,
+  which is close to our margin policies.
+- **Kolassa 2023, "Do we want coherent hierarchical forecasts, or minimal MAPEs or MAEs? (We won't
+  get both!)":** IJF 39(4), 1512–1517, a commentary. Neither was verified against Crossref here.

@@ -8,21 +8,20 @@ Strimmer~\cite{schafer2005shrinkage}. ERM~\cite{bentaieb2019regularized} drops t
 constraint. Probabilistic reconciliation~\cite{panagiotelis2023probabilistic} and end-to-end
 coherent models~\cite{rangapuram2021endtoend} make whole predictive distributions coherent; a
 review is in~\cite{athanasopoulos2024review}. Most of this literature evaluates by accuracy or
-proper scores; decision-based evaluations are recent, in inventory
-control~\cite{omri2026inventory} and energy trading~\cite{wen2026value}.
+proper scores; decision-based evaluations are recent and assess point reconciliation, in
+inventory control~\cite{omri2026inventory} and energy trading~\cite{wen2026value}, not margin
+policies.
 
 \emph{Cloud forecasting and autoscaling.} Workload forecasts drive predictive
 autoscaling~\cite{loridobotran2014review}; a recent survey of cloud workload prediction
 is~\cite{feng2025application}. Public traces such as Alibaba's~\cite{guo2019limits}
 and TimeTrack~\cite{meliani2025timetrack} expose machine telemetry with a group structure.
-Forecasts and reservations are usually produced per level, and coherence across levels is rarely
-considered.
 
 % AUTHOR-TODO: self-citations (earlier hierarchical telemetry and consolidation work), only if
 % relevant; phrase them in the third person so they also read correctly in anonymous mode.
 \emph{Decision-focused forecasting.} Smart predict-then-optimise~\cite{elmachtoub2022smart}
-trains forecasts for a downstream cost. We do not train for the decision; we evaluate and select
-existing routes by it, under the newsvendor cost, whose optimal reservation is a quantile.
+trains forecasts for a downstream cost; we instead evaluate and select existing routes by the
+newsvendor cost, whose optimal reservation is a quantile.
 
 \emph{Quantile non-additivity.} Value-at-risk, a quantile, is not subadditive in
 general~\cite{artzner1999coherent}. For jointly elliptically distributed errors it is: the
@@ -31,4 +30,7 @@ only under perfect correlation~\cite{embrechts2002correlation}. With imperfectly
 errors, summed child margins then exceed the parent's own margin. This is a condition, not a
 universal law; Section~\ref{sec:res-mech} checks its consequence empirically.
 Hu and Kang~\cite{hu2026coherence} show that linear reconciliation generally cannot preserve
-non-median marginal quantiles in a hierarchy.
+non-median marginal quantiles in a hierarchy, and that additive published quantiles trade
+against calibration unless the errors are comonotonic; their evidence is theoretical, with one
+illustration on tourism data. We measure this tension empirically: margin policies compared by
+reservation cost, with validation-cost route selection, on two cloud traces.

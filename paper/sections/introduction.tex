@@ -16,9 +16,8 @@ the parent's margin. Whether coherence pays therefore depends on how the margins
 coherent, not only on the point forecasts. Recent work shows that reported quantiles of a
 coherent distribution need not add up and that forecast rankings change under an asymmetric
 inventory loss~\cite{hu2026coherence}, reconciles by decision value~\cite{wen2026value}, and
-evaluates hierarchical forecasts by inventory performance~\cite{omri2026inventory}. We are not
-aware of a study that measures what coherence is worth in reservation cost across margin
-policies.
+evaluates hierarchical forecasts by inventory performance~\cite{omri2026inventory}. None of these
+compares margin policies by reservation cost, and we are not aware of a study that does.
 
 We study this question on two cluster traces with a pre-registered protocol. A \emph{route} is a
 base model, a reconciliation method and a margin policy; routes are compared by an asymmetric
@@ -36,15 +35,16 @@ scenarios. Our contributions are:
 \item pooling-calibrated coherent reservation (PCR), a one-parameter family between bottom-up and
   top-down margins that traces the coherence--calibration trade-off. Its pre-registered
   hypotheses are reported as they came out, mostly unsupported (Section~\ref{sec:res-pcr});
-\item a validation-only route selector that is cheaper than an accuracy-aware two-stage choice,
-  with its gain split into a margin-policy part and a selection part
+\item a validation-only route selector that is cheaper than an accuracy-aware two-stage choice
+  and, on TimeTrack only, than the same model with independent forecasts and margins, with its
+  gain split into a margin-policy part and a selection part
   (Sections~\ref{sec:res-sel} and~\ref{sec:res-static}).
 \end{itemize}
 Our answer to the title is that, in reservation cost, coherence rarely pays by itself. Summed
 coherent margins are costly; coherent top-down margins cost about as much as independent ones
 but move violations to the machines; and where independent forecasts are most incoherent, point
-reconciliation improves accuracy but not cost. Whether coherence is worth its price depends on
-whether reservations must partition a quota, a constraint our cost does not price.
+reconciliation improves accuracy but not cost. This suggests enforcing coherence mainly where
+reservations must partition a quota, a constraint our cost does not price.
 
 The pre-registration (v1.0, amended three times as v1.1--v1.3, each before the analyses it
 governs were run), the deviation log, every evaluation output and a reproduction pipeline are

@@ -1,11 +1,12 @@
-# Claim audit (Phase 7, D5; updated in the Phase 7 revision)
+# Claim audit (Phase 7, D5; updated in Phase 7 revisions 1 and 2)
 
 Each finding sentence in the Abstract, Introduction, Results and Conclusion is mapped to its
 ledger entry in `docs/paper/CLAIMS.md`.
 - **Scope** = the sentence keeps the ledger's dataset / level / scenario scope.
 - **Status** = the sentence keeps the ledger's label and does not strengthen it.
 - Every number is a macro from `paper/numbers.tex`, regenerated and compared by `da paper check`.
-- **Revision:** rows marked **R** are new or changed.
+- **Revision:** rows marked **R** are new or changed in revision 1, rows marked **R2** in
+  revision 2.
 - **Synthesis** rows combine several ledger entries into one statement. They are checked against
   each entry.
 - **Interpretation** rows are conditional statements, phrased as conditions, not findings.
@@ -17,14 +18,14 @@ ledger entry in `docs/paper/CLAIMS.md`.
 | 3 **R** | Abstract | summed child margins over-cover parents; coherent top-down margins cost about as much as independent ones but move violations to machines | C4; C12 (descriptive) | yes: D2 clause | yes |
 | 4 **R** | Abstract | On D1, reconciliation improves accuracy where independent forecasts are most incoherent, but not cost | C1 (accuracy, D1 cpu cluster); C12 (F-DEC3, D1 cpu cluster) | yes | yes |
 | 5 | Abstract | blend cheaper than bottom-up margins in 5 of 5 cells …, not consistently better calibrated than either | C5 (H2 vs M-BU; H1 not supported) | yes | yes |
-| 6 | Abstract | validation-cost selector beats accuracy-first choice in 5 of 5 …, but on D2 not independent + independent margins | C6 (H3; c2 descriptive) | yes | yes |
-| 7 **R** | Abstract | Coherence is worth its price mainly where reservations must partition a quota | interpretation (C12 limit: the cost does not price a quota constraint) | n/a | stated as a condition, not a result |
+| 6 **R2** | Abstract | validation-cost selector beats the accuracy-first pipeline (c1) in 5 of 5 cells …, but on D2 not the same accuracy-selected model with independent forecasts and margins | C6 (H3 vs c1, confirmatory; vs c2, descriptive) | yes: comparators named, D2 scope for c2 | yes |
+| 7 **R2** | Abstract | "This suggests enforcing coherence mainly where reservations must partition a quota, a constraint our cost does not price" | **interpretation, not a ledger claim** | n/a | phrased as an implication ("suggests"); no "so" |
 | 8 | Abstract | All results are simulated on two traces | scope statement | yes | yes |
-| 9 **R** | Intro | close work (Hu & Kang; Wen & Pinson; Omri et al.); "not aware of a study … across margin policies" | literature (REFS_CHECK R2) | hedged, narrowed | n/a |
+| 9 **R2** | Intro | close work (Hu & Kang; Wen & Pinson; Omri et al.); "None of these compares margin policies by reservation cost, and we are not aware of a study that does" | literature (REFS_CHECK R4 bullets for [8]–[10]) | hedged; difference supported by the recorded bullets | n/a |
 | 10 **R** | Intro | margin policy > reconciliation on the three-level hierarchy, mechanism exploratory, reversed on the two-level one; price of coherence set against the price of incoherence | C3, C4, C12 | yes | yes |
 | 11 | Intro | PCR traces the trade-off; hypotheses mostly unsupported | C5 | yes | yes |
-| 12 | Intro | selector cheaper than accuracy-aware choice; gain split | C6 | yes | yes |
-| 13 **R** | Intro | answer: coherence rarely pays by itself; M-BU costly; M-TD ≈ M-IND but violations move to machines; reconciliation improves accuracy but not cost where most incoherent; worth its price if reservations must partition a quota | synthesis of C1, C4, C12 + interpretation | yes | yes: the last clause is a condition |
+| 12 **R2** | Intro | selector cheaper than an accuracy-aware two-stage choice and, on TimeTrack only, than the same model with independent forecasts and margins; gain split | C6 (vs c1 confirmatory; vs c2 descriptive, D1 only) | yes | yes |
+| 13 **R2** | Intro | answer: coherence rarely pays by itself; M-BU costly; M-TD ≈ M-IND but violations move to machines; reconciliation improves accuracy but not cost where most incoherent; "This suggests enforcing coherence mainly where reservations must partition a quota" | synthesis of C1, C4, C12 + **interpretation** (last sentence) | yes | yes: the last sentence is an implication |
 | 14 | V-A | reconciliation helps accuracy modestly, mostly at the top (confirmatory) | C1 | yes | yes |
 | 15 | V-A | D1 CPU cluster incoherence; MASE gains; better > 5 % in 7, 7, 6, 7 of 40 | C1 | yes | yes |
 | 16 | V-A | smaller changes at D1 / D2 memory clusters; machine level in no cell | C1 | yes | yes |
@@ -58,7 +59,7 @@ ledger entry in `docs/paper/CLAIMS.md`.
 | 44 | V-F | M-IND margins hold target; D1 fold five shift | C9 | yes | yes |
 | 45 **R** | Conclusion | coherence rarely paid by itself on either trace: on D2, summed margins costly, M-TD ≈ M-IND but violations move to machines; on D1, reconciliation improved accuracy but not cost | synthesis of C3, C4, C1, C12 | yes: per dataset, past tense | yes |
 | 46 | Conclusion | PCR traces the trade-off but does not remove it | C5 | yes | yes |
-| 47 **R** | Conclusion | selection cheaper than accuracy-aware on both, not cheaper than c2 on D2, "so coherence is worth its price mainly where reservations must partition a quota" | C6 + interpretation | yes | yes: the last clause is a condition |
+| 47 **R2** | Conclusion | selection cheaper than the accuracy-first pipeline on both datasets, and than the same accuracy-selected model with independent forecasts and margins only on TimeTrack; "This suggests enforcing coherence mainly where …" | C6 (c1 confirmatory; c2 descriptive) + **interpretation, not a ledger claim** | yes | yes: "so" removed |
 
 **Discussion.** These sentences are not part of D5 but were also checked:
 - opening: synthesis of C1, C4, C12, with the quota condition as interpretation;
@@ -79,3 +80,18 @@ ledger entry in `docs/paper/CLAIMS.md`.
 2. "Point reconciliation pays where independent forecasts are strongly incoherent (D1 CPU
    cluster)": in cost it does not. F-DEC3 has BU and MinT-shrink with M-IND worse in 24 and 23 of
    40 cells. The text says that reconciliation improves accuracy there (C1) but not cost (C12).
+
+## Revision 2 (2026-12-09)
+
+Changed sentences: rows 6, 7, 9, 12, 13 and 47 (marked **R2**).
+
+- **Related work (Section II), not finding sentences:**
+  - the decision-based evaluations [9], [10] "assess point reconciliation …, not margin policies"
+    (REFS_CHECK R4);
+  - the [8] sentence: "theoretical, with one illustration on tourism data"; "we measure this
+    tension empirically …" (REFS_CHECK R4).
+- **Discussion:** the quota sentence now uses the same "This suggests" form; it is interpretation,
+  not a ledger claim.
+- **Abstract:** shortened without changing any claim. The H2 percentage macro was dropped from the
+  abstract; the count "5 of 5" stays.
+- No ledger number was added or changed.

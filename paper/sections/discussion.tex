@@ -4,10 +4,9 @@
 Summed coherent margins over-cover parents, coherent top-down margins cost about as much as
 independent ones but move violations to the machines, and point reconciliation improves accuracy
 at the incoherent D1 top without lowering cost there (Sections~\ref{sec:res-acc}
-and~\ref{sec:res-mech}). Coherence is worth its price where reservations must partition a quota,
-for example when a cluster quota is split among machines; our cost does not price that
-constraint, and without it independent forecasts with independent margins (c2) are a strong
-baseline. \emph{Operator diagnostic (exploratory).} Instead of hierarchy depth, an operator can
+and~\ref{sec:res-mech}). This suggests enforcing coherence mainly where reservations must partition a
+quota, for example when a cluster quota is split among machines, a constraint our cost does not
+price; without it, independent forecasts with independent margins (c2) are a strong baseline. \emph{Operator diagnostic (exploratory).} Instead of hierarchy depth, an operator can
 measure on validation the ratio of summed child margins to the parent's own margin, and the
 child-residual correlation. Where the ratio is well above one (\NonAddRatio at the D2 domains,
 child correlation \NonAddCorr), summed margins over-cover parents and \Mbu-type policies are

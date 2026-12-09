@@ -44,7 +44,7 @@ for the whole hierarchy: in each outer fold, the candidate with the lowest valid
 is then applied to that fold's test block. Candidates are all base models $\times$ methods
 $\times$ \{\Mind, \Mbu, \Mtd, PCR\} and four static profiles (outer-train p95 or p99, coherent or
 independent). The comparators are: c1, the accuracy-aware two-stage choice (the base model with
-the lowest validation MASE~\cite{hyndman2006another}, then MinT-shrink and \Mbu); c2, the same
+the lowest validation MASE~\cite{hyndman2006another}, then MinT-shrink and \Mbu); c2, the same accuracy-selected
 model with independent forecasts and \Mind; c4, the best static profile on validation; and c5,
 the selector without PCR. c1 represents the standard accuracy-first practice (the most accurate
 model, MinT-shrink, and reservations summed so that they partition the parent's quota) and was
