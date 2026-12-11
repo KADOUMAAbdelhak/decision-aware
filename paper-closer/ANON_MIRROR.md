@@ -46,7 +46,8 @@ The branch is created from `main` after the Phase 8 commit.
     projects;
   - "thesis" becomes "project". The original tagged pre-registration stays in the private
     repository under its `prereg-v*` tags;
-- `docs/design/DECISIONS.md`: names and the earlier-work title in D-053 and D-054.
+- `docs/design/DECISIONS.md`: the earlier-project name in D-053;
+- `docs/reports/PHASE5_FOLLOWUP.md`: a CI run URL containing the GitHub user name.
 
 **Kept:** all code, configs, tests, `release/MANIFEST.sha256`, the pre-registration and the
 decision log.

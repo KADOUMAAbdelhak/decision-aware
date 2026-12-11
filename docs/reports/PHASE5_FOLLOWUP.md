@@ -167,7 +167,7 @@ So the selector is choosing among routes with near-equivalent test cost, guided 
 
 ## 6. CI on the report commit
 
-The macOS job on 7373f9a first failed because no hosted runner was acquired (GitHub capacity), so no tests ran. After a re-run it **passed** (1 min 39 s). The Ubuntu job passed (39 s). Run: https://github.com/KADOUMAAbdelhak/decision-aware/actions/runs/48083154963
+The macOS job on 7373f9a first failed because no hosted runner was acquired (GitHub capacity), so no tests ran. After a re-run it **passed** (1 min 39 s). The Ubuntu job passed (39 s). Run: (CI run link removed for review)
 
 ## 7. Decisions, tests, commits
 

@@ -147,8 +147,18 @@ sidecars. `da paper check` re-renders and compares them.
   - The repository must be made private for the review period: CLOSER forbids public posting, and
     `main` holds `paper/` and `paper-closer/` with PDFs.
   - **You change the visibility yourself.** Claude did not change it and did not delete history.
-- **`anon-review`:** prepared locally from `main` after the Phase 8 commits; see § 13 for its
-  state and verification. Step-by-step mirror guide: `paper-closer/ANON_MIRROR.md`.
+- **`anon-review`:** prepared locally from `main` (`e4c540c`) as commit `b59017f`; **not pushed**.
+  - Removed: `paper/`, `paper-closer/`, `docs/paper/`, `CITATION.cff`, `PHASE7_REPORT.md`,
+    `PHASE8_REPORT.md`.
+  - Scrubbed: README (PhD and university line), LICENSE ("The authors"), `pyproject.toml` author,
+    PREREGISTRATION (author row, earlier-project names, "thesis" → "project"), DECISIONS D-053
+    (project name), PHASE5_FOLLOWUP (a CI run URL containing the GitHub user name).
+  - C5 grep over all tracked files of the branch: **0 hits** for every term, including Mohammed
+    and Amit as whole words. "thesis RQ3" remains in two code docstrings and one generated table
+    heading; it names no person or project and is not on the term list.
+  - On the branch: synthetic smoke passed; pytest 187 passed; ruff clean.
+  - Git history and commit authors still name you; the anonymous.4open.science mirror shows files
+    only. Step-by-step mirror guide: `paper-closer/ANON_MIRROR.md`.
 
 ## 10. Checks
 
@@ -182,3 +192,7 @@ pytest: 187 passed, 0 failed (full suite). Unit tests were added for the counter
 `paper-closer/` asset list and the shared `numbers.tex` (`tests/unit/test_paper_closer.py`).
 
 ## 13. Commits
+
+- `main`: `e4c540c` (Phase 8), followed by this report update. **Local only, not pushed.**
+- `anon-review`: `b59017f`. **Local only, not pushed.**
+- Push both only after you confirm the repository is private (`paper-closer/ANON_MIRROR.md` § 0).
