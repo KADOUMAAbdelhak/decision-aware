@@ -444,6 +444,10 @@
    {
     "Decision": "Phase 7 revision 3. The camera-ready acknowledgement was replaced with the author's exact text (datasets, no specific funding, AI-assistant use)",
     "ID": "D-054"
+   },
+   {
+    "Decision": "Phase 8: CLOSER regular paper (SCITEPRESS, double-blind) in `paper-closer/`",
+    "ID": "D-055"
    }
   ]
  },
