@@ -33,7 +33,7 @@ Phase 7 revision 3 was already committed and pushed before Phase 8 started (`dad
 
 | Mode | Pages | Characters excluding white space (`da paper count`) |
 |---|---|---|
-| Anonymous (`main-anon.pdf`) | **12** | **42,035** |
+| Anonymous (`main-anon.pdf`) | **12** | **42,052** (42,035 before the mirror URL) |
 | Camera-ready (`main.pdf`) | **12** | **42,641** |
 
 - **Targets:** 42,000–47,000 characters; hard limit 49,000, enforced by `da paper check`;
@@ -179,8 +179,8 @@ sidecars. `da paper check` re-renders and compares them.
 
 1. AI declaration wording and the model / version (`sections/declarations.tex`, `refs.bib`
    `anthropic2026claude`); confirm the Introduction citation sentence.
-2. `\ArtifactURL` in anonymous mode: replace `ANONYMISED` with the anonymous.4open.science mirror
-   id after Part D.
+2. ~~`\ArtifactURL`~~ done 2026-12-11: https://anonymous.4open.science/r/decision-aware-2CE0
+   (branch `anon-review`, expires 11 May 2027, content removed after expiry, links not kept).
 3. Self-citations, if any, in the third person. The template allows at most 20 % self-citations;
    there are none at present.
 4. Camera-ready only: the double mention of AI use in the acknowledgements (§ 8).
@@ -196,3 +196,15 @@ pytest: 187 passed, 0 failed (full suite). Unit tests were added for the counter
 - `main`: `e4c540c` (Phase 8), followed by this report update. **Local only, not pushed.**
 - `anon-review`: `b59017f`. **Local only, not pushed.**
 - Push both only after you confirm the repository is private (`paper-closer/ANON_MIRROR.md` § 0).
+
+## 14. Anonymous mirror (2026-12-11)
+
+- Repository made private by the author; `main` and `anon-review` pushed by the author.
+- Mirror: https://anonymous.4open.science/r/decision-aware-2CE0, from branch `anon-review`,
+  with the redaction terms of `ANON_MIRROR.md`; "Keep links" off; expires 11 May 2027,
+  content removed afterwards.
+- Checked through the public API without signing in: top level has no `paper/`,
+  `paper-closer/` or `CITATION.cff` (404); 0 term hits in README, LICENSE ("The authors"),
+  `pyproject.toml`, PREREGISTRATION, DECISIONS and PHASE5_FOLLOWUP.
+- `\ArtifactURL` set; anonymous PDF rebuilt: 12 pages, 42,052 characters, 0 overfull boxes,
+  0 undefined references, 0 anonymity hits, metadata without author or title.
