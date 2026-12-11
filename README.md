@@ -1,7 +1,7 @@
 # decision-aware
 
-**Decision-Aware Coherent Forecasting for Hierarchical Cloud Telemetry** — research code
-(PhD, University of Vaasa). The study compares independent and reconciled forecasts of
+**Decision-Aware Coherent Forecasting for Hierarchical Cloud Telemetry** — research code.
+The study compares independent and reconciled forecasts of
 hierarchical cloud telemetry (machine → group → cluster) on accuracy, coherence and
 *decision value* in a provisioning simulation, and tests a validation-only route selector.
 

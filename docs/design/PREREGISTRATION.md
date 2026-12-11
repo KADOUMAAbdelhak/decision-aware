@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Version | **1.3 (amendment, frozen)** — git tag `prereg-v1.3`. v1.2 is git tag `prereg-v1.2`, v1.1 is git tag `prereg-v1.1`, v1.0 is git tag `prereg-v1.0`. Every change after v1.0 is a logged deviation (§13) and listed in the changelogs below. |
-| Author | Abdelhak Kadouma, University of Vaasa |
+| Author | Withheld for double-blind review |
 | Drafted | 2026-12-03 (v0.9 before any data-derived quantity; v1.0 after the Phase 1 review, **before any forecasting model was fitted**) |
 | History | v0.9: draft with Phase 1 proposals (TBD-P1). v1.0: Phase 1 review decisions D-013…D-019, split amendment D-021/D-022, full protocol for Phases 2–5. v1.1 (2026-12-05): Phase 2 review decisions, validation-only re-run rules, Phase 3 protocol details (D-029…D-031). v1.2 (2026-12-06): Phase 3 review decisions and the complete Phase 4 decision-layer protocol, before any decision quantity was computed (D-034…). v1.3 (2026-12-07): PCR (proposed after the Phase 4 results, F0) and the complete Phase 5 selector protocol, before any PCR or selector quantity was computed (D-041). |
 
-Thesis alignment: RQ1/WP1 (forecasting runtime resource parameters), WP2 (consistency of
+Project alignment: RQ1/WP1 (forecasting runtime resource parameters), WP2 (consistency of
 predictive profile fields across levels), RQ3/WP5 (operational value of dynamic versus static
-profiles, *in simulation*). Thesis RQ2 (incremental retraining) is out of scope.
+profiles, *in simulation*). Project RQ2 (incremental retraining) is out of scope.
 
 ---
 
@@ -241,7 +241,7 @@ Calibration origins exclude the C8 embargo [c, c + H) for every route.
   parameters (independent, BU, TD, MO, OLS, WLS-struct) use their own residuals on the
   calibration half. Stated limitation: reusing V1 for both reconciliation and margins is
   slightly optimistic about the margins; the evaluated half is never used for either.
-* **Static-profile baselines** (thesis RQ3): fixed R per node, constant over origins and leads,
+* **Static-profile baselines** (project RQ3): fixed R per node, constant over origins and leads,
   = outer-train p95 or p99 of y (joint-observed train points). Independent variant: every node
   its own quantile. Coherent variant: bottom nodes their own quantile, parents = Σ children.
   Evaluated on the same origin and target sets as the dynamic routes at every lead and split.
@@ -274,7 +274,7 @@ and level, test origins of all folds pooled in time order, seeds averaged per or
 length by the §11 rule on validation cost differentials.
 * **F-DEC1:** M-BU vs M-IND and M-TD vs M-IND, same base model and method; one family per base
   model × dataset × metric × level × lead (over methods × 2 policies).
-* **F-DEC2 (thesis RQ3):** for each base model, its best-validation-MASE route — the method
+* **F-DEC2 (project RQ3):** for each base model, its best-validation-MASE route — the method
   (independent included) with the lowest validation MASE (cross-fitted, equal level weights) per
   dataset × metric × lead — with M-TD and with M-BU, vs static p95 and p99, each in its coherent
   and independent variant (8 comparisons per base model); one family per dataset × metric ×
@@ -502,7 +502,7 @@ cost, under-provisioning / SLA-violation rate and inter-level reservation confli
 * B2. Decision cost, SLA-violation rate and reservation conflict for every route (base model ×
   reconciliation method × margin policy) and the static baselines (§8). Paired comparisons
   (DM-HLN on per-origin cost differentials), Holm within family.
-* B3. Dynamic (best forecast-driven route) vs static profiles — the thesis RQ3 comparison.
+* B3. Dynamic (best forecast-driven route) vs static profiles — the project RQ3 comparison.
 
 **RQ-C (decision-aware selection).** Can a validation-only selector choose one route per
 dataset × metric × lead (applied to the whole hierarchy, §9) and match or beat the comparators
@@ -683,12 +683,12 @@ reported in the paper.
 
 ## 14. Non-overlap statement
 
-This study does not reuse code, data processing, results or framing from (a) the DynAPM
-drift-aware profile-maintenance work, which concerns *when and how to maintain* application
+This study does not reuse code, data processing, results or framing from (a) earlier
+drift-aware profile-maintenance work by the authors, which concerns *when and how to maintain* application
 profiles under drift, nor from (b) the "validation-gated consolidation" multi-metric
 forecasting manuscript, which concerns consolidating forecasts across metrics. The present
 study concerns *coherence across hierarchy levels* and the *decision value* of forecasting
-routes; incremental retraining (thesis RQ2) is not addressed. An earlier manuscript on
+routes; incremental retraining (project RQ2) is not addressed. An earlier manuscript on
 hierarchical cloud telemetry forecasting exists, but none of its code or results are used;
 its reported core counts are treated only as a hypothesis to be tested on the data.
 
