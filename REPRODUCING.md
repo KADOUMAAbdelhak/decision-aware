@@ -25,9 +25,11 @@ make check                    # da paper check
 ```
 
 Recomputes every number in `docs/paper/CLAIMS.md`, every figure sidecar and PDF, every LaTeX table
-and the figure captions from the stored evaluation outputs, compares them with the committed files,
-and verifies every input hash against `release/MANIFEST.sha256`. Needs only the evaluation outputs
+and the figure captions from the stored evaluation outputs, compares them with the files in
+`docs/paper/`, and verifies every input hash against `release/MANIFEST.sha256`. Needs only the evaluation outputs
 (`release/eval/` or `DA_DATA_ROOT/artifacts/eval`). Runtime: ≈ 10 s on the M3.
+`docs/paper/` is not on the `main` branch; it is in the `results-v1.0` tag, so run this check
+from a checkout of that tag.
 
 ## 2. Smoke reproduction (≈ 49 min)
 

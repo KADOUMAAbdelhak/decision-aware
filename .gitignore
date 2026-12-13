@@ -59,3 +59,9 @@ paper-aina/build/
 /paper/
 /paper-closer/
 /paper-aina/
+# Paper-facing ledger, phase reports and result figures stay local too (2026-12-13).
+# Reproducibility files in docs/reports (environment, smoke test, data manifests) stay tracked.
+/docs/paper/
+/docs/reports/PHASE*.md
+/docs/reports/VENUE_SEARCH.md
+/docs/reports/figures/phase*.png
