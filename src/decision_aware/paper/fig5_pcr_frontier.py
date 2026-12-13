@@ -101,7 +101,7 @@ def make(variant: str = "full") -> dict:
     fig, axes = plt.subplots(
         2,
         len(panels),
-        figsize=(style.SINGLE, 2.45) if compact else (style.DOUBLE, 2.9),
+        figsize=(style.SINGLE, style.HSCALE * 2.45) if compact else (style.DOUBLE, 2.9),
         sharex=True,
         gridspec_kw={"hspace": 0.12, "wspace": 0.42 if compact else 0.28},
     )

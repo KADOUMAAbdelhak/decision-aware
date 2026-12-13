@@ -9,7 +9,7 @@ paper_app = typer.Typer(help="Phase 6: claims ledger, paper figures / tables, co
 console = Console()
 AllowDirty = typer.Option(False, "--allow-dirty", help="Exploratory run on a dirty tree.")
 Only = typer.Option(None, "--only", help="figure prefix, e.g. fig5 (repeatable)")
-Variant = typer.Option(None, "--variant", help="full | compact | scitepress (default: all)")
+Variant = typer.Option(None, "--variant", help="full | compact | scitepress | lncs (default: all)")
 
 
 def _clean_tree(allow_dirty: bool) -> str:
@@ -40,13 +40,14 @@ def figures(
 ) -> None:
     """Render paper figures to docs/paper/figures (PDF, PNG, JSON sidecar) and FIGURES.md.
     ``--variant compact`` renders the single-column versions used by the 6-page manuscript;
-    ``--variant scitepress`` renders every figure at the SCITEPRESS widths (paper-closer/)."""
+    ``--variant scitepress`` renders every figure at the SCITEPRESS widths (paper-closer/);
+    ``--variant lncs`` renders the AINA figures at the LNCS text width (paper-aina/)."""
     from decision_aware.paper.captions import write as write_captions
     from decision_aware.paper.figures import render
 
     _clean_tree(allow_dirty)
-    if variant not in (None, "full", "compact", "scitepress"):
-        raise typer.BadParameter("variant must be full, compact or scitepress")
+    if variant not in (None, "full", "compact", "scitepress", "lncs"):
+        raise typer.BadParameter("variant must be full, compact, scitepress or lncs")
     for name in render(only, variant):
         console.print(f"figure {name}")
     console.print(f"wrote {write_captions()}")

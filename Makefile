@@ -1,7 +1,7 @@
 # Phase 6 reproduction targets. Data: see DATA.md; steps and runtimes: REPRODUCING.md.
 DA ?= .venv/bin/da
 
-.PHONY: reproduce smoke smoke-synthetic paper release check paper-pdf paper-pdf-anon
+.PHONY: reproduce smoke smoke-synthetic paper release check paper-pdf paper-pdf-anon closer-pdf closer-pdf-anon aina-pdf aina-pdf-anon
 
 reproduce:        ## full pipeline, stage by stage (skips stages matching release/MANIFEST.sha256)
 	$(DA) reproduce
@@ -40,3 +40,10 @@ closer-pdf:
 
 closer-pdf-anon:
 	cd paper-closer && $(TECTONIC) --keep-logs main-anon.tex
+
+# ---- AINA 2027 manuscript (Phase 9, Springer LNCS llncs.cls v2.25, splncs04)
+aina-pdf:
+	cd paper-aina && $(TECTONIC) --keep-logs main.tex
+
+aina-pdf-anon:
+	cd paper-aina && $(TECTONIC) --keep-logs main-anon.tex

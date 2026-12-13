@@ -45,3 +45,23 @@ def check_closer(out: list[str], closer_dir: Path) -> dict[str, int]:
         if res["pages"] > 12:
             out.append(f"{closer_dir.name}/{name}: {res['pages']} pages (limit 12)")
     return info
+
+
+AINA_MAX_PAGES = 12  # AINA 2027: 12 pages including figures, tables and references; no extra pages
+
+
+def check_aina(out: list[str], aina_dir: Path) -> dict[str, int]:
+    """Both committed AINA PDFs must exist and have at most AINA_MAX_PAGES pages (hard limit)."""
+    from pypdf import PdfReader
+
+    info = {}
+    for name in ("main-anon.pdf", "main.pdf"):
+        f = aina_dir / name
+        if not f.exists():
+            out.append(f"{aina_dir.name}/{name}: missing (run make aina-pdf / aina-pdf-anon)")
+            continue
+        n = len(PdfReader(str(f)).pages)
+        info[f"pages:{aina_dir.name}/{name}"] = n
+        if n > AINA_MAX_PAGES:
+            out.append(f"{aina_dir.name}/{name}: {n} pages (hard limit {AINA_MAX_PAGES})")
+    return info

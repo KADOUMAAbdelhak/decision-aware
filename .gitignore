@@ -47,3 +47,9 @@ paper-closer/*.blg
 paper-closer/*.aux
 paper-closer/*.bbl
 paper-closer/*.txt
+paper-aina/*.log
+paper-aina/*.blg
+paper-aina/*.aux
+paper-aina/*.bbl
+paper-aina/*.txt
+paper-aina/build/

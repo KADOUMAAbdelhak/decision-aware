@@ -39,7 +39,8 @@ def make(variant: str = "full") -> dict:
     style.setup()
     na, v = data()
     compact = variant == "compact"
-    fig, (a, b) = plt.subplots(1, 2, figsize=(style.SINGLE, 1.95 if compact else 2.3), sharey=True,
+    h = style.HSCALE * (1.95 if compact else 2.3)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(style.SINGLE, h), sharey=True,
                                gridspec_kw={"wspace": 0.08})  # fmt: skip
     y = {k: len(ROWS) - 1 - i for i, k in enumerate(ROWS)}
     for k, yy in y.items():

@@ -29,6 +29,10 @@ DOUBLE = 7.16  # in, IEEE double column
 # SCITEPRESS (CLOSER, Phase 8): 7.5 cm column, 15.8 cm text width (SCITEPRESS.sty)
 SCITEPRESS_SINGLE = 7.5 / 2.54
 SCITEPRESS_DOUBLE = 6.221
+# Springer LNCS / svproc (AINA, Phase 9): one 12.2 cm text column, so every float is full width
+LNCS_WIDTH = 12.2 / 2.54
+LNCS_HSCALE = 0.8  # the wider LNCS column keeps the panels legible at four fifths of the height
+HSCALE = 1.0  # height factor; set by figures.render for the lncs variant only
 SUFFIX = ""  # set by figures.render for the scitepress variant
 
 DS_LABEL = {"timetrack": "D1 TimeTrack", "alibaba2018": "D2 Alibaba 2018"}

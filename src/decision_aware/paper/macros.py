@@ -379,9 +379,12 @@ def render(M: list[tuple[str, str, str]] | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-# manuscripts sharing the generator: paper/ (IEEE, Phase 7) and paper-closer/ (SCITEPRESS, Phase 8)
+# manuscripts sharing the generator: paper/ (IEEE, Phase 7), paper-closer/ (SCITEPRESS, Phase 8)
+# and paper-aina/ (LNCS, Phase 9)
 CLOSER_DIR = ROOT / "paper-closer"
-PAPER_DIRS = (PAPER_DIR, CLOSER_DIR)
+# AINA 2027 version (Springer LNCS, Phase 9)
+AINA_DIR = ROOT / "paper-aina"
+PAPER_DIRS = (PAPER_DIR, CLOSER_DIR, AINA_DIR)
 
 
 def write() -> list[Path]:
@@ -411,6 +414,7 @@ ALLOW: list[str] = [
     r"IEEE\s*754",
     r"\bv\d+\.\d+\b",  # pre-registration / results tag versions (v1.0 ... v1.3)
     r"results-v\d+\.\d+",
+    r"Claude Opus \d+\.\d+",  # name and version of the AI system in the AI-use statements (Phase 9)
 ]
 STRIP = [  # constructs whose arguments are not prose
     r"\\(?:cite|ref|label|eqref|url|includegraphics|input|bibliography|bibliographystyle|"
@@ -489,8 +493,16 @@ CLOSER_COPIES: list[tuple[str, str]] = [
 ]  # fmt: skip
 
 
+AINA_COPIES: list[tuple[str, str]] = [
+    *[(f"figures/{n}_lncs.pdf", f"figures/{n}_lncs.pdf") for n in (
+        "fig3_policy_vs_recon", "fig4_nonadditivity", "fig5_pcr_frontier_compact",
+        "fig6_selector_compact")],  # Figs. 1, 2 and 7 dropped for the 12-page LNCS limit
+    ("tables/t_paper_a_lncs.tex", "tables/t_paper_a_lncs.tex"),
+]  # fmt: skip
+
+
 def copies_for(paper_dir: Path) -> list[tuple[str, str]]:
-    return CLOSER_COPIES if paper_dir == CLOSER_DIR else COPIES
+    return {CLOSER_DIR: CLOSER_COPIES, AINA_DIR: AINA_COPIES}.get(paper_dir, COPIES)
 
 
 ASSETS = PAPER_DIR / "ASSETS.md"

@@ -1,0 +1,652 @@
+{
+ "figure": "fig6_selector_compact_lncs",
+ "inputs": {
+  "phase5_selection_summary.parquet": "7d1d77b2a201553c1e9e6b5d7d07e7c07d7de744537ecae7d80c1be2700417e9"
+ },
+ "note": "Marker: median over leads; line: range over leads. Phase 5 selection summary (fold mean of test normalised cost).",
+ "pdf_sha256": "2e7d3ec44914da5c6c2f98d15d3e4e520642ff431a8a74ce257e7c123e780ff7",
+ "tables": {
+  "rel_pct": [
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 0,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -16.0620017991
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 1,
+    "lead": 5,
+    "metric": "cpu",
+    "rel_pct": -11.2597815923
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 2,
+    "lead": 10,
+    "metric": "cpu",
+    "rel_pct": -8.9143348928
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 3,
+    "lead": 30,
+    "metric": "cpu",
+    "rel_pct": -11.1448614954
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 4,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -14.0947005455
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 5,
+    "lead": 5,
+    "metric": "mem",
+    "rel_pct": -8.6435995702
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 6,
+    "lead": 10,
+    "metric": "mem",
+    "rel_pct": -9.1635852512
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "alibaba2018",
+    "index": 7,
+    "lead": 30,
+    "metric": "mem",
+    "rel_pct": -10.845852586
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 8,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -7.0217401374
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 9,
+    "lead": 7,
+    "metric": "cpu",
+    "rel_pct": -16.7007379657
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 10,
+    "lead": 14,
+    "metric": "cpu",
+    "rel_pct": -13.8702643653
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 11,
+    "lead": 43,
+    "metric": "cpu",
+    "rel_pct": -5.3988726308
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 12,
+    "lead": 1,
+    "metric": "disk",
+    "rel_pct": -0.5457019128
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 13,
+    "lead": 7,
+    "metric": "disk",
+    "rel_pct": -7.70795878
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 14,
+    "lead": 14,
+    "metric": "disk",
+    "rel_pct": -11.4986348337
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 15,
+    "lead": 43,
+    "metric": "disk",
+    "rel_pct": -8.1502062463
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 16,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -17.622383604
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 17,
+    "lead": 7,
+    "metric": "mem",
+    "rel_pct": -11.604385576
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 18,
+    "lead": 14,
+    "metric": "mem",
+    "rel_pct": -15.7589519174
+   },
+   {
+    "comparator": "c1_acc_mint_bu",
+    "dataset": "timetrack",
+    "index": 19,
+    "lead": 43,
+    "metric": "mem",
+    "rel_pct": 0.1878227016
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 20,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -2.201949726
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 21,
+    "lead": 5,
+    "metric": "cpu",
+    "rel_pct": -2.655295938
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 22,
+    "lead": 10,
+    "metric": "cpu",
+    "rel_pct": 0.1948555684
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 23,
+    "lead": 30,
+    "metric": "cpu",
+    "rel_pct": -1.2509278169
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 24,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -1.0551768868
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 25,
+    "lead": 5,
+    "metric": "mem",
+    "rel_pct": 1.0341132183
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 26,
+    "lead": 10,
+    "metric": "mem",
+    "rel_pct": 2.6489876727
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "alibaba2018",
+    "index": 27,
+    "lead": 30,
+    "metric": "mem",
+    "rel_pct": 3.4018819124
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 28,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -11.0231324747
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 29,
+    "lead": 7,
+    "metric": "cpu",
+    "rel_pct": -16.9978743883
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 30,
+    "lead": 14,
+    "metric": "cpu",
+    "rel_pct": -13.5918516906
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 31,
+    "lead": 43,
+    "metric": "cpu",
+    "rel_pct": -5.8964954343
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 32,
+    "lead": 1,
+    "metric": "disk",
+    "rel_pct": -0.6785963128
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 33,
+    "lead": 7,
+    "metric": "disk",
+    "rel_pct": -2.7970445122
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 34,
+    "lead": 14,
+    "metric": "disk",
+    "rel_pct": -7.6107179424
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 35,
+    "lead": 43,
+    "metric": "disk",
+    "rel_pct": -3.2983887066
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 36,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -17.3749498565
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 37,
+    "lead": 7,
+    "metric": "mem",
+    "rel_pct": -10.1521370415
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 38,
+    "lead": 14,
+    "metric": "mem",
+    "rel_pct": -13.2897076329
+   },
+   {
+    "comparator": "c2_acc_ind_mind",
+    "dataset": "timetrack",
+    "index": 39,
+    "lead": 43,
+    "metric": "mem",
+    "rel_pct": 3.7432048785
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 60,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -65.7030897816
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 61,
+    "lead": 5,
+    "metric": "cpu",
+    "rel_pct": -44.2670931513
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 62,
+    "lead": 10,
+    "metric": "cpu",
+    "rel_pct": -38.767479772
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 63,
+    "lead": 30,
+    "metric": "cpu",
+    "rel_pct": -32.2892944374
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 64,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -70.8590698583
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 65,
+    "lead": 5,
+    "metric": "mem",
+    "rel_pct": -39.9200144239
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 66,
+    "lead": 10,
+    "metric": "mem",
+    "rel_pct": -34.0409027599
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "alibaba2018",
+    "index": 67,
+    "lead": 30,
+    "metric": "mem",
+    "rel_pct": -28.4875309924
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 68,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": -61.4826997007
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 69,
+    "lead": 7,
+    "metric": "cpu",
+    "rel_pct": -28.2026507199
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 70,
+    "lead": 14,
+    "metric": "cpu",
+    "rel_pct": -19.6972107693
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 71,
+    "lead": 43,
+    "metric": "cpu",
+    "rel_pct": -11.3609035897
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 72,
+    "lead": 1,
+    "metric": "disk",
+    "rel_pct": -99.3849539615
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 73,
+    "lead": 7,
+    "metric": "disk",
+    "rel_pct": -97.6883439959
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 74,
+    "lead": 14,
+    "metric": "disk",
+    "rel_pct": -96.7210494312
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 75,
+    "lead": 43,
+    "metric": "disk",
+    "rel_pct": -94.4502972458
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 76,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": -78.0757948069
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 77,
+    "lead": 7,
+    "metric": "mem",
+    "rel_pct": -57.5101203432
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 78,
+    "lead": 14,
+    "metric": "mem",
+    "rel_pct": -56.721294375
+   },
+   {
+    "comparator": "c4_best_static",
+    "dataset": "timetrack",
+    "index": 79,
+    "lead": 43,
+    "metric": "mem",
+    "rel_pct": -47.3043894901
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 100,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": 0.2778764102
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 101,
+    "lead": 5,
+    "metric": "cpu",
+    "rel_pct": 2.4775238617
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 102,
+    "lead": 10,
+    "metric": "cpu",
+    "rel_pct": 2.3279219863
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 103,
+    "lead": 30,
+    "metric": "cpu",
+    "rel_pct": 3.2910197002
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 104,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": 1.943881213
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 105,
+    "lead": 5,
+    "metric": "mem",
+    "rel_pct": 5.1060045631
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 106,
+    "lead": 10,
+    "metric": "mem",
+    "rel_pct": 6.7604814594
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "alibaba2018",
+    "index": 107,
+    "lead": 30,
+    "metric": "mem",
+    "rel_pct": 10.5860725495
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 108,
+    "lead": 1,
+    "metric": "cpu",
+    "rel_pct": 1.3156595464
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 109,
+    "lead": 7,
+    "metric": "cpu",
+    "rel_pct": 0.1103995139
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 110,
+    "lead": 14,
+    "metric": "cpu",
+    "rel_pct": 5.8120865334
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 111,
+    "lead": 43,
+    "metric": "cpu",
+    "rel_pct": 5.3280388642
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 112,
+    "lead": 1,
+    "metric": "disk",
+    "rel_pct": 3.6680090847
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 113,
+    "lead": 7,
+    "metric": "disk",
+    "rel_pct": 5.1583807713
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 114,
+    "lead": 14,
+    "metric": "disk",
+    "rel_pct": 2.7697011875
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 115,
+    "lead": 43,
+    "metric": "disk",
+    "rel_pct": 4.0644604981
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 116,
+    "lead": 1,
+    "metric": "mem",
+    "rel_pct": 0.6135177978
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 117,
+    "lead": 7,
+    "metric": "mem",
+    "rel_pct": 9.8542873577
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 118,
+    "lead": 14,
+    "metric": "mem",
+    "rel_pct": 1.4903822027
+   },
+   {
+    "comparator": "oracle",
+    "dataset": "timetrack",
+    "index": 119,
+    "lead": 43,
+    "metric": "mem",
+    "rel_pct": 14.4672205857
+   }
+  ]
+ }
+}

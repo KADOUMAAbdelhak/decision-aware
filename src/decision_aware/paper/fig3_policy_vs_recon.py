@@ -25,7 +25,7 @@ def make(variant: str = "full") -> dict:
     style.setup()
     c = data()
     compact = variant == "compact"
-    fig, ax = plt.subplots(figsize=(style.SINGLE, 2.05 if compact else 2.6))
+    fig, ax = plt.subplots(figsize=(style.SINGLE, style.HSCALE * (2.05 if compact else 2.6)))
     lo, hi = 5e-4, 40
     ax.plot([lo, hi], [lo, hi], color="#444444", lw=0.6, ls="--", zorder=1)
     ax.text(12, 6, "policy =\nreconciliation", fontsize=7, color="#444444", ha="left", va="top")

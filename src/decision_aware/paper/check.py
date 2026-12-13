@@ -164,4 +164,12 @@ def run(manifest_check: bool = True) -> tuple[list[str], dict[str, int]]:
         info["closer_digit_hits"] = mc["digit_hits"]
         info["closer_unused"] = mc["unused"]
         info.update(check_closer(out, macros.CLOSER_DIR))
+    if macros.AINA_DIR.exists():  # paper-aina/ (Phase 9): macros, assets, digits, 12 pages
+        from decision_aware.paper.count import check_aina
+
+        ma = macros.check(out, macros.AINA_DIR)
+        macros.check_assets(out, macros.AINA_DIR)
+        info["aina_digit_hits"] = ma["digit_hits"]
+        info["aina_unused"] = ma["unused"]
+        info.update(check_aina(out, macros.AINA_DIR))
     return out, info

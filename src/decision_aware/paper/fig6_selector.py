@@ -17,6 +17,9 @@ NAME = "fig6_selector"
 CELLS = [("alibaba2018", "cpu"), ("alibaba2018", "mem"), ("timetrack", "cpu"),
          ("timetrack", "disk"), ("timetrack", "mem")]  # fmt: skip
 WHO = list(style.COMPARATOR)
+# compact (AINA/LNCS, Phase 9): c1, c2, c4 and the oracle; c3 is a figure-only comparator and c5 is
+# the H4 contrast, reported in the outcome table
+COMPACT_WHO = ["c1_acc_mint_bu", "c2_acc_ind_mind", "c4_best_static", "oracle"]
 
 
 def data() -> pd.DataFrame:
@@ -28,14 +31,18 @@ def data() -> pd.DataFrame:
                                   value_name="rel_pct")  # fmt: skip
 
 
-def make() -> dict:
+def make(variant: str = "full") -> dict:
+    """``variant="compact"``: four comparators (COMPACT_WHO) and a shorter panel."""
     style.setup()
+    compact = variant == "compact"
+    who_list = COMPACT_WHO if compact else WHO
     d = data()
-    fig, ax = plt.subplots(figsize=(style.SINGLE, 2.9))
-    off = np.linspace(0.3, -0.3, len(WHO))
+    d = d[d.comparator.isin(who_list)]
+    fig, ax = plt.subplots(figsize=(style.SINGLE, style.HSCALE * (2.4 if compact else 2.9)))
+    off = np.linspace(*((0.27, -0.27) if compact else (0.3, -0.3)), len(who_list))
     for i, (ds, met) in enumerate(CELLS):
         y0 = len(CELLS) - 1 - i
-        for k, who in enumerate(WHO):
+        for k, who in enumerate(who_list):
             col, mk, _ = style.COMPARATOR[who]
             g = d[(d.dataset == ds) & (d.metric == met) & (d.comparator == who)]
             yy = y0 + off[k]
@@ -50,12 +57,12 @@ def make() -> dict:
     ax.axhline(2.5, color="#bbbbbb", lw=0.5)
     ax.set_xlabel("selector vs comparator: relative test cost (%)\n(< 0: selector cheaper)")
     h = [Line2D([], [], ls="-", lw=0.7, marker=m, color=c, label=lab)
-         for c, m, lab in style.COMPARATOR.values()]  # fmt: skip
+         for c, m, lab in (style.COMPARATOR[w] for w in who_list)]  # fmt: skip
     ax.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7,
               columnspacing=0.6, handletextpad=0.3)  # fmt: skip
     return style.save(
         fig,
-        NAME,
+        NAME + ("_compact" if compact else ""),
         {"rel_pct": d},
         note="Marker: median over leads; line: range over leads. Phase 5 selection "
         "summary (fold mean of test normalised cost).",
