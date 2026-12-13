@@ -71,3 +71,5 @@ paper-aina/build/
 /src/decision_aware/paper/
 /tests/unit/test_paper_*.py
 /paper.mk
+# Local additions to the release staging (paper material, decision log) (2026-12-13).
+/release.local.json

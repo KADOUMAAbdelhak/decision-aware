@@ -1,8 +1,15 @@
 """`da release build`: stage the results archive in ``release/`` (nothing is uploaded).
 
-Included (copied into ``release/``): evaluation outputs (``artifacts/eval``), paper tables and
-figures, the claims ledger, phase reports and their figures, run manifests, the decision log and
-the pre-registration (v0.9 exported from commit ed703f9 per D-046; v1.0–v1.3 from their tags).
+Included (copied into ``release/``): evaluation outputs (``artifacts/eval``), reports and their
+figures, run manifests and the pre-registration (v0.9 exported from commit ed703f9 per D-046;
+v1.0–v1.3 from their tags). Locally kept material can be added through an optional, git-ignored
+``release.local.json`` in the repository root::
+
+    {"trees": [["docs/<dir>", "<dir>"]], "files": [["<path>", "<target>"]],
+     "excluded": ["artifacts/<store>"]}
+
+(trees and files: source relative to the repository root, target relative to ``release/``;
+excluded: data-root directories hashed but not copied).
 
 Excluded, recorded by SHA-256 only: raw data (no redistribution, see DATA.md), interim / processed
 data derived from it, and the large artifact stores (forecasts, reconcile, decision, PCR, bench,
@@ -24,12 +31,22 @@ from decision_aware.settings import data_paths, is_appledouble
 
 ROOT = Path(__file__).resolve().parents[2]
 REL = ROOT / "release"
+LOCAL = ROOT / "release.local.json"
 PREREG = "docs/design/PREREGISTRATION.md"
 PREREG_VERSIONS = {"v0.9": "ed703f9", "v1.0": "prereg-v1.0", "v1.1": "prereg-v1.1",
                    "v1.2": "prereg-v1.2", "v1.3": "prereg-v1.3"}  # fmt: skip
 EXCLUDED = ["raw", "interim", "processed", "artifacts/forecasts", "artifacts/reconcile",
             "artifacts/decision", "artifacts/decision_td_registered", "artifacts/decision_d040",
-            "artifacts/pcr", "artifacts/bench", "artifacts/hf", "artifacts/paper"]  # fmt: skip
+            "artifacts/pcr", "artifacts/bench", "artifacts/hf"]  # fmt: skip
+
+
+def _local() -> dict[str, list]:
+    """Optional local additions (``release.local.json``); empty when the file is absent."""
+    return json.loads(LOCAL.read_text()) if LOCAL.exists() else {}
+
+
+def excluded() -> list[str]:
+    return EXCLUDED + list(_local().get("excluded", []))
 
 
 def _files(d: Path) -> list[Path]:
@@ -73,13 +90,17 @@ def _copy_tree(src: Path, dst: Path) -> None:
 
 def stage() -> None:
     dp = data_paths()
-    for sub in ("eval", "paper", "reports", "manifests", "design", "preregistration"):
+    local = _local()
+    for sub in ("eval", "reports", "manifests", "preregistration"):
         (REL / sub).mkdir(parents=True, exist_ok=True)
     _copy_tree(dp.artifacts / "eval", REL / "eval")
-    _copy_tree(ROOT / "docs" / "paper", REL / "paper")
+    for src, dst in local.get("trees", []):
+        _copy_tree(ROOT / src, REL / dst)
     _copy_tree(ROOT / "docs" / "reports", REL / "reports")
     _copy_tree(dp.artifacts / "manifests", REL / "manifests" / "runs")
-    shutil.copy2(ROOT / "docs" / "design" / "DECISIONS.md", REL / "design" / "DECISIONS.md")
+    for src, dst in local.get("files", []):
+        (REL / dst).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / src, REL / dst)
     for f in ("CITATION.cff", "DATA_LICENSES.md", "LICENSE", "DATA.md", "REPRODUCING.md"):
         if (ROOT / f).exists():
             shutil.copy2(ROOT / f, REL / f)
@@ -111,7 +132,7 @@ def build(workers: int = 6) -> dict[str, object]:
     dp = data_paths()
     cache = HashCache(dp.artifacts / "release_hash_cache.json")
     inc = [p for p in _files(REL) if p.name not in {"MANIFEST.sha256", "SIZES.md", "README.md"}]
-    exc = [p for d in EXCLUDED if (dp.root / d).exists() for p in _files(dp.root / d)]
+    exc = [p for d in excluded() if (dp.root / d).exists() for p in _files(dp.root / d)]
     jobs = [(str(p.relative_to(REL)), p) for p in inc] + \
            [("data/" + str(p.relative_to(dp.root)), p) for p in exc]  # fmt: skip
     with ThreadPoolExecutor(workers) as ex:
