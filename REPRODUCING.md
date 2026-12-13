@@ -18,18 +18,10 @@ This installs exactly the locked package set used for the reported runs: all fou
 Claim-generating commands refuse a dirty git tree unless `--allow-dirty` is given; each run writes
 a manifest (commit, `uv.lock` hash, package versions, input and output hashes).
 
-## 1. Check the paper against the archive (seconds, no recomputation)
+## 1. Paper check
 
-```bash
-make check                    # da paper check
-```
-
-Recomputes every number in `docs/paper/CLAIMS.md`, every figure sidecar and PDF, every LaTeX table
-and the figure captions from the stored evaluation outputs, compares them with the files in
-`docs/paper/`, and verifies every input hash against `release/MANIFEST.sha256`. Needs only the evaluation outputs
-(`release/eval/` or `DA_DATA_ROOT/artifacts/eval`). Runtime: ≈ 10 s on the M3.
-`docs/paper/` is not on the `main` branch; it is in the `results-v1.0` tag, so run this check
-from a checkout of that tag.
+The paper tooling (`da paper`, `make check`) and the manuscripts are not part of this repository.
+The `results-v1.0` tag contains the state that produced the reported numbers.
 
 ## 2. Smoke reproduction (≈ 49 min)
 
@@ -69,7 +61,6 @@ resumes where it stopped.
 | decision | 781 partitions (incl. static) | 1.3 h |
 | pcr | 751 partitions | 7.1 h |
 | select, eval | `da decision pcr-eval`, evaluation and table commands | not recorded per partition |
-| paper | `da paper claims/tables/figures/check` | ≈ 15 s |
 
 Total ≈ 50 h of compute, run on one machine between 2026-12-03 and 2026-12-08.
 Neural partitions on MPS are not guaranteed to be bitwise deterministic; in the recorded smoke

@@ -396,9 +396,12 @@ def eval_phase2(force: bool = Force) -> None:
 decision_app = typer.Typer(help="Phase 4 decision layer.")
 app.add_typer(decision_app, name="decision")
 
-from decision_aware.paper.cli import paper_app  # noqa: E402
-
-app.add_typer(paper_app, name="paper")
+try:  # the paper tooling is kept locally, not in the public repository
+    from decision_aware.paper.cli import paper_app
+except ModuleNotFoundError:
+    paper_app = None
+if paper_app is not None:
+    app.add_typer(paper_app, name="paper")
 
 
 @app.command("reproduce")

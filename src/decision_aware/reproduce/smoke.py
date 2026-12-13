@@ -54,7 +54,7 @@ STORES = {"forecasts": ["part.parquet"],
 
 def plan() -> list[dict[str, Any]]:
     """Partitions of the subset in their primary-set variant (from the stored inventory)."""
-    from decision_aware.paper.inputs import load
+    from decision_aware.eval.stored import load
 
     inv = load("phase4_inventory")
     inv = inv[inv.primary]
@@ -275,7 +275,7 @@ def compare_levels(P: list[dict[str, Any]], new_root: Path) -> dict[str, pd.Data
     partitions; candidates; selector per fold; stored-evaluation tie-in for single-seed models."""
     from decision_aware.decision import runner as dr
     from decision_aware.eval import phase4 as p4
-    from decision_aware.paper.inputs import load
+    from decision_aware.eval.stored import load
     from decision_aware.select import core as sc
     from decision_aware.select.build import _pcr_one
 

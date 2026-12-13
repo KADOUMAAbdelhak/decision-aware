@@ -1,6 +1,7 @@
 """`da reproduce` (Phase 6 B1): rebuild the stored results stage by stage.
 
-Stages, in order: data → splits → forecast → reconcile → decision → pcr → select → eval → paper.
+Stages, in order: data → splits → forecast → reconcile → decision → pcr → select → eval (→ paper,
+only where the locally kept paper tooling is installed).
 The committed archive manifest (``release/MANIFEST.sha256``) is the reference: for each stage
 
 1. its **inputs** (the previous stages' outputs) are hashed and compared with the manifest — a
@@ -18,6 +19,7 @@ Partition lists for forecast / reconcile / decision / PCR are read from the mani
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
 import sys
@@ -29,7 +31,10 @@ from pathlib import Path
 from decision_aware.release import REL, HashCache
 from decision_aware.settings import data_paths
 
-STAGES = ["data", "splits", "forecast", "reconcile", "decision", "pcr", "select", "eval", "paper"]
+# The paper stage exists only where the (local, unpublished) paper tooling is installed.
+PAPER = importlib.util.find_spec("decision_aware.paper") is not None
+STAGES = ["data", "splits", "forecast", "reconcile", "decision", "pcr", "select", "eval"]
+STAGES += ["paper"] if PAPER else []
 PART = re.compile(r"dataset=([^/]+)/metric=([^/]+)/model=([^/]+)/variant=([^/]+)/fold=(\d+)/"
                   r"seed=(\d+)/")  # fmt: skip
 
@@ -110,7 +115,11 @@ class Stage:
 
 
 def stages() -> dict[str, Stage]:
-    return {s.name: s for s in [
+    return {s.name: s for s in [*_core_stages(), *_paper_stage()]}
+
+
+def _core_stages() -> list[Stage]:
+    return [
         Stage("data", ["data/raw/"], ["data/interim/", "data/processed/"],
               [da("ingest", "timetrack"), da("ingest", "alibaba"),
                da("hierarchy", "build", "timetrack"), da("hierarchy", "build", "alibaba2018"),
@@ -135,10 +144,15 @@ def stages() -> dict[str, Stage]:
                da("decision", "tables", dirty_flag=False), da("decision", "pcr-followup"),
                da("decision", "pcr-tables", dirty_flag=False)],
               exclude=tuple(f"{n}.parquet" for n in EVAL_P5)),
-        Stage("paper", ["eval/"], ["paper/"],
-              [da("paper", "claims"), da("paper", "tables"), da("paper", "figures"),
-               da("paper", "check", dirty_flag=False)]),
-    ]}  # fmt: skip
+    ]  # fmt: skip
+
+
+def _paper_stage() -> list[Stage]:
+    if not PAPER:
+        return []
+    return [Stage("paper", ["eval/"], ["paper/"],
+                  [da("paper", "claims"), da("paper", "tables"), da("paper", "figures"),
+                   da("paper", "check", dirty_flag=False)])]  # fmt: skip
 
 
 def _local(path: str) -> Path:

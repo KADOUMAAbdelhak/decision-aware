@@ -1,5 +1,5 @@
 """Read-only access to the stored evaluation outputs, with a record of every file read and its
-SHA-256 (figure / table sidecars and `da paper check`)."""
+SHA-256 (used by the smoke reproduction and by the local paper tooling)."""
 
 from __future__ import annotations
 

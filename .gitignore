@@ -67,3 +67,7 @@ paper-aina/build/
 /docs/reports/figures/phase*.png
 # Decision log stays local too (2026-12-13).
 /docs/design/DECISIONS.md
+# Paper tooling (figures, macros, claims ledger, manuscript checks) stays local too (2026-12-13).
+/src/decision_aware/paper/
+/tests/unit/test_paper_*.py
+/paper.mk
