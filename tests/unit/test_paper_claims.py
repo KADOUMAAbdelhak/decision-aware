@@ -1,5 +1,7 @@
 """Phase 6 claims ledger: formatting helpers and the deviation list (no data needed)."""
 
+import pytest
+
 from decision_aware.paper import claims as c
 
 
@@ -17,6 +19,7 @@ def test_scalar_formatting():
     assert c.n(3004) == "3,004"
 
 
+@pytest.mark.skipif(not c.DECISIONS.exists(), reason="decision log is kept locally, not on GitHub")
 def test_deviations_cover_every_logged_decision():
     d = c.deviations()
     ids = [i for i, _ in d]
