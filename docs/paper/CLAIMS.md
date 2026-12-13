@@ -140,7 +140,7 @@ Under M-IND, the median reservation conflict |R_parent − Σ R_children| / R_pa
 - **L10.** The M-TD allocation rule was amended to a positive-part rule (D-036) after the pre-registration was tagged. The registered rule is reported as a sensitivity analysis. *Evidence:* D-036; PHASE4_TABLES T20; PHASE5_TABLES T14.
 - **L11.** All runs used a single machine: a MacBook Air (Apple M3, 8 cores, 24 GB), run locally. There was no cluster and no GPU other than MPS. *Evidence:* PHASE1_REPORT; `docs/reports/ENVIRONMENT.md`.
 
-## Deviations (D-001 to D-055)
+## Deviations (D-001 to D-056)
 
 One line per logged decision. The full text, with reason and effect, is in [DECISIONS.md](../design/DECISIONS.md).
 
@@ -199,6 +199,7 @@ One line per logged decision. The full text, with reason and effect, is in [DECI
 - [D-053](../design/DECISIONS.md) Phase 7 revision 2 (wording and positioning only)
 - [D-054](../design/DECISIONS.md) Phase 7 revision 3. The camera-ready acknowledgement was replaced with the author's exact text (datasets, no specific funding, AI-assistant use)
 - [D-055](../design/DECISIONS.md) Phase 8: CLOSER regular paper (SCITEPRESS, double-blind) in `paper-closer/`
+- [D-056](../design/DECISIONS.md) Phase 9: venue changed to AINA 2027; LNCS version in `paper-aina/`
 
 ## Inputs
 

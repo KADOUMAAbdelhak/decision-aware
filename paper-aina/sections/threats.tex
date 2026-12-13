@@ -1,0 +1,24 @@
+\section{Threats to Validity}\label{sec:threats}
+
+\paragraph{Internal and conclusion validity.} Validation scores are cross-fitted and
+hyperparameters selected on validation only. PCR is post hoc
+(pre-registered in v1.3 after the \Mbu and \Mtd results were seen, before it was run). The \Mtd
+positive-part rule amends the registered one, kept as a sensitivity analysis with the same headline
+conclusions. On the independent route, \Mtd
+parent margins come from the parent's own residuals; margins on the summed forecast changed no cell
+by \PracticalPct or more. Holm correction holds within, not across, families. MinT-sample is not estimable in \MintSampleNE of \MintSampleCells partition $\times$
+lead cells (reported, not imputed); ERM fails out of sample. Descriptive and exploratory results
+carry no error-rate guarantee.
+
+\paragraph{Construct validity.} The newsvendor cost is linear and ignores capacity limits:
+reservations are unclipped and can exceed physical capacity. All D2 aggregates and the D1 CPU
+cluster are constructed sums, not measurements. Margins are empirical residual quantiles; coherent
+probabilistic reconciliation \cite{panagiotelis2023probabilistic,rangapuram2021endtoend} is not
+evaluated and could behave differently. The \Mtd allocation is ill-conditioned at $q = \QMedian$ in
+one cost-matched scenario.
+
+\paragraph{External validity.} Two traces cannot represent cloud workloads. D2 is short
+(\DTwoDays days, \NFoldsDTwo folds): shift cannot be studied fold by fold, selections rest on few
+blocks, and the c2 contrast there could change with more data.
+PatchTST ran reduced and is under-trained on D1; some tuned cells sit at their grid edge. All runs used one laptop (Apple M3, no GPU other than MPS). Results come from a
+simulation on historical traces, not from deployment.

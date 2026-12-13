@@ -1,0 +1,37 @@
+\section{Introduction}\label{sec:intro}
+
+Cloud operators reserve capacity per machine, failure domain and cluster at once from workload
+forecasts, as in predictive autoscaling
+\cite{loridobotran2014review,rzadca2020autopilot,feng2025application}. Each reservation is a forecast
+plus a safety margin for a target violation rate; forecast level by level, the reservations are
+incoherent (the cluster's is not the sum of its machines') and conflict. Forecast reconciliation restores coherence
+\cite{hyndman2011optimal,wickramasuriya2019optimal,athanasopoulos2024review} and is evaluated
+almost always by accuracy. Operators, however, act on reservations, and a margin is a quantile of
+the forecast error; quantiles do not add across nodes
+\cite{artzner1999coherent,embrechts2002correlation}. Whether coherence pays therefore depends on how
+the margins are made coherent, not only on the point forecasts. Recent decision-based work
+\cite{hu2026coherence,wen2026value,omri2026inventory} (Sect.~\ref{sec:related}) does not compare
+margin policies by reservation cost, and we are not aware of a study that does.
+
+We study this question on two cluster traces with a pre-registered protocol: reconciled base
+forecasts become reservations under four margin policies or static profiles, are scored by an
+asymmetric cost in \NScenarios scenarios, and are chosen by a validation-only selector. Our contributions are:
+(i)~a decision-aware evaluation of hierarchical forecasts for capacity reservation
+(Sects.~\ref{sec:methods}--\ref{sec:protocol});
+(ii)~evidence that on the three-level hierarchy the margin policy changes cost more than point
+reconciliation, with an exploratory mechanism (summed child margins over-cover parents because
+residual quantiles are not additive), while on the two-level one the ordering reverses; we set this
+price of coherence against the conflict between independent reservations
+(Sects.~\ref{sec:res-policy}--\ref{sec:res-mech});
+(iii)~pooling-calibrated coherent reservation (PCR), a one-parameter family between bottom-up and
+top-down margins that traces the coherence--calibration trade-off, with its pre-registered
+hypotheses reported as they came out, mostly unsupported (Sect.~\ref{sec:res-pcr}); and
+(iv)~a validation-only route selector that is cheaper than an accuracy-aware two-stage choice and,
+on TimeTrack only, than the same model with independent forecasts and margins, with its gain split
+into a margin-policy and a selection part (Sects.~\ref{sec:res-sel}--\ref{sec:res-static}).
+
+Our answer to the title is that, in reservation cost, coherence rarely pays by itself. Summed
+coherent margins are costly; coherent top-down margins cost about as much as independent ones but
+move violations to the machines; and where independent forecasts are most incoherent, point
+reconciliation improves accuracy but not cost. This suggests enforcing coherence mainly where
+reservations must partition a quota, a constraint our cost does not price.

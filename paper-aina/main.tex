@@ -1,0 +1,77 @@
+% AINA 2027 paper (Phase 9): Springer Lecture Notes style (llncs.cls v2.25 of 2026/09/03 and
+% splncs04.bst, from Springer's LNCS proceedings LaTeX package); no template sample text.
+% Build: `make aina-pdf` (named, the submission version) or `make aina-pdf-anon` (anonymous:
+% main-anon.tex defines \AnonMode and inputs this file).
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xspace}
+\usepackage{pifont}
+\usepackage{marvosym}
+\usepackage{url}
+\renewcommand\UrlFont{\rmfamily}
+
+% ------------------------------------------------------------------ anonymity switch
+\newif\ifanonymous
+\ifdefined\AnonMode \anonymoustrue \else \anonymousfalse \fi
+
+\ifanonymous
+  \newcommand{\ArtifactURL}{\url{https://anonymous.4open.science/r/decision-aware-2CE0}}
+\else
+  \newcommand{\ArtifactURL}{\url{https://github.com/KADOUMAAbdelhak/decision-aware}}
+\fi
+
+% ------------------------------------------------------------------ notation
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\Mind}{M-IND\xspace}
+\newcommand{\Mbu}{M-BU\xspace}
+\newcommand{\Mtd}{M-TD\xspace}
+\newcommand{\DOne}{TimeTrack (D1)\xspace}
+\newcommand{\DTwo}{Alibaba 2018 (D2)\xspace}
+\input{numbers}
+
+\begin{document}
+\pagestyle{empty}
+\raggedbottom
+
+\title{When Does Coherence Pay? Decision-Aware Evaluation of Hierarchical Forecasts for Cloud
+Capacity Reservation}
+
+\ifanonymous
+\author{Anonymous Authors}
+\institute{Affiliation withheld for review}
+\else
+% Author list and order as confirmed for the IEEE and CLOSER versions (D-054).
+\author{Abdelhak Kadouma\inst{1}\textsuperscript{(\Letter)} \and Wassim Kribaa\inst{1} \and
+Amit K. Shukla\inst{1,2} \and Mohammed Elmusrati\inst{1}}
+\authorrunning{A. Kadouma et al.}
+\institute{School of Technology and Innovations, University of Vaasa, Vaasa, Finland\\
+\email{\{abdelhak.kadouma,wassim.kribaa,amit.shukla\}@uwasa.fi, moel@uwasa.fi} \and
+Department of Computer Science and Engineering, South Asian University, New Delhi, India}
+\fi
+
+\maketitle
+\thispagestyle{empty}
+
+\input{sections/abstract}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/methods}
+\input{sections/protocol}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/threats}
+\input{sections/conclusion}
+\input{sections/declarations}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}

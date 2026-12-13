@@ -1,0 +1,17 @@
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{When does coherence pay?} Rarely by itself in reservation cost on these traces. The
+conflict of independent reservations (up to \ConflictIndDOneCpuClu of the parent's) is real, but
+our cost does not charge for it. This suggests enforcing coherence mainly where reservations must partition
+a quota, a constraint our cost does not price;
+without it, independent forecasts and margins (c2) are a strong baseline; with it, top-down
+margins keep parent costs low, but machine targets need checking. This is
+an interpretation of the results, not a tested claim.
+
+\paragraph{An operator diagnostic.} \emph{Exploratory.} An operator can measure on validation, before
+any test data, the ratio of summed child margins to the parent's own margin. Where it is well above one (\NonAddRatio at
+D2 domains), \Mbu-type policies are costly and a cost-aware choice gains over c1. With two datasets we cannot separate depth from the other differences between D1 and D2.
+
+\paragraph{Reading the selector.} Its choices are stable as policy families, not routes
+(descriptive): the modal family is chosen in \ModalFamily of selections, the modal route in only
+\ModalRoute; many routes are practically equivalent.
