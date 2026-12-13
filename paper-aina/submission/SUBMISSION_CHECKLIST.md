@@ -33,14 +33,12 @@ Claude prepared this package but submitted nothing. Ticked items were verified o
 
 ## Links
 
-- [ ] **The repository link resolves for reviewers.** The named PDF links to
-  https://github.com/KADOUMAAbdelhak/decision-aware (tag `results-v1.0`). On 13 December 2026 the
-  repository was **PRIVATE**, so reviewers cannot open it. Either make it public (your decision),
-  or switch the link. *Author.*
+- [x] **The repository link resolves for reviewers.** The named PDF links to
+  https://github.com/KADOUMAAbdelhak/decision-aware (tag `results-v1.0`). The author made the
+  repository public; checked 13 December 2026 without login (HTTP 200).
 - [x] Anonymous mirror https://anonymous.4open.science/r/decision-aware-2CE0 resolves (checked 13
   December 2026; used in the anonymous PDF only).
-- [ ] Tag `results-v1.0` exists on the remote and points to the archived results. *Author, when the
-  repository is public.*
+- [x] Tag `results-v1.0` exists on the remote and opens publicly (`/tree/results-v1.0`, HTTP 200).
 
 ## Dual submission
 

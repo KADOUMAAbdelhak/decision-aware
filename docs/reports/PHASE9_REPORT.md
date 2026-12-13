@@ -189,6 +189,9 @@ reference to page 13. `da paper check` fails above 12 pages.
 Reviewers cannot open it while the repository is private. Visibility is your decision; it was not
 changed.
 
+**Update (13 December 2026):** you made the repository public. The repository URL and the tag page
+both open without login (HTTP 200).
+
 ## 10. Submission package (`paper-aina/submission/`)
 
 | File | Content |
