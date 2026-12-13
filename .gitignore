@@ -53,3 +53,9 @@ paper-aina/*.aux
 paper-aina/*.bbl
 paper-aina/*.txt
 paper-aina/build/
+
+# Manuscripts, LaTeX sources, PDFs and submission packages stay local / on the SSD,
+# never on GitHub (author rule, 2026-12-13).
+/paper/
+/paper-closer/
+/paper-aina/
