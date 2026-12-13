@@ -30,11 +30,11 @@ dist/
 # notebooks outputs
 .ipynb_checkpoints/
 
-# results archive staging (da release): only the manifest, sizes and README are committed
+# results archive staging (da release): only the manifest and sizes are committed;
+# release/README.md stays local (2026-12-13)
 /release/*
 !/release/MANIFEST.sha256
 !/release/SIZES.md
-!/release/README.md
 
 # manuscript build by-products (Phase 7)
 paper/*.log
