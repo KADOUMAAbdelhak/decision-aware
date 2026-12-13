@@ -219,4 +219,11 @@ Not prepared, as instructed: the copyright form and the Excel sheet (camera-read
 
 ## 12. Commits
 
-See the final commit list below (added after pushing).
+| Commit | Content |
+|---|---|
+| `a3b9823` | Tooling: `--variant lncs`, the LNCS table layout, the AINA 12-page check, the AI-model allow-list, make targets, tests |
+| `8a10bc5` | `paper-aina/` (sources, both PDFs, outline, venue notes, claim audit, reference check, submission package), D-056, regenerated ledger, this report |
+| this commit | Commit hashes in this report |
+
+All three are pushed to `origin/main`. Nothing was submitted to EDAS. CI on `8a10bc5`: see the
+closing message of this phase.
