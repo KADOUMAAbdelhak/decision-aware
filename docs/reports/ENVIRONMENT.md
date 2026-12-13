@@ -31,7 +31,7 @@ package versions, platform, git commit and `uv.lock` hash.
 | torch | 2.15.0 | DLinear, PatchTST, iTransformer, Chronos-Bolt; **MPS** backend (built and available) |
 | neuralforecast | 3.4.0 | neural model wrappers |
 | chronos-forecasting / transformers | 2.3.2 / 5.25.1 | Chronos-Bolt |
-| matplotlib | 3.11.2 | paper figures (deterministic PDF: creation dates stripped) |
+| matplotlib | 3.11.2 | figures (deterministic PDF: creation dates stripped) |
 
 ## Neural models and MPS
 
