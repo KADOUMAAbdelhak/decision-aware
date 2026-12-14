@@ -96,3 +96,55 @@ def test_sel_sla_parents_ignores_machine_level():
     assert rv.sel_sla(c, v).iloc[0].model == "b"  # all levels: only 'b' is feasible
     out = rv.sel_sla(c, v, rv.PARENTS, who="p").iloc[0]
     assert out.model == "a" and not out.fallback and out.who == "p"
+
+
+def test_sel_sla_tolerance_widens_the_feasible_set():
+    c = _cand(
+        [
+            {"model": "a", "method": "m", "policy": "m_ind", "val": 1.0, "test": 1.0},
+            {"model": "b", "method": "m", "policy": "m_bu", "val": 2.0, "test": 2.0},
+        ]
+    )
+    v = _cand(
+        [
+            {"model": "a", "method": "m", "policy": "m_ind", "machine": 0.065, "cluster": 0.05},
+            {"model": "b", "method": "m", "policy": "m_bu", "machine": 0.04, "cluster": 0.04},
+        ]
+    ).assign(target=0.05)
+    assert rv.sel_sla(c, v, tol=0.0).iloc[0].model == "b"
+    assert rv.sel_sla(c, v, tol=0.01).iloc[0].model == "b"  # 6.5 % > 5 % + 1 pp
+    out = rv.sel_sla(c, v, tol=0.02)
+    assert out.iloc[0].model == "a" and not out.iloc[0].fallback
+
+
+def test_c41_table_compares_median_absolute_effects():
+    k = {"dataset": "d", "metric": "cpu", "scenario": "s", "level": "cluster", "lead": 1}
+    rel = pd.DataFrame(
+        [
+            {**k, "family": "F-DEC1", "model": "x", "method": "bu", "policy": "m_bu", "rel": -0.04},
+            {**k, "family": "F-DEC1", "model": "x", "method": "bu", "policy": "m_td", "rel": 0.0},
+            {**k, "family": "F-DEC1", "model": "x", "method": "mo", "policy": "m_bu", "rel": 0.06},
+            {**k, "family": "F-DEC1", "model": "x", "method": "independent", "policy": "m_bu",
+             "rel": 0.5},
+            {**k, "family": "F-DEC3", "model": "x", "method": "bu", "policy": "m_ind", "rel": 0.01},
+            {**k, "family": "F-DEC3", "model": "x", "method": "mint_shrink", "policy": "m_ind",
+             "rel": -0.03},
+        ]
+    )  # fmt: skip
+    t = rv.c41_table(rel)
+    assert len(t) == 1
+    assert abs(t.policy_coherent.iloc[0] - 4.0) < 1e-9  # median |−4, 0, 6| %, independent out
+    assert abs(t.recon.iloc[0] - 2.0) < 1e-9
+    assert bool(t.policy_larger_coherent.iloc[0])
+
+
+def test_d1disk_summary_without_outlier_folds():
+    cells = pd.DataFrame(
+        {"who": "w", "lead": 1, "fold": [1, 2, 3], "test": [1.0, 50.0, 1.2],
+         "selector": [1.0, 1.0, 1.0], "c1_acc_mint_bu": [1.0, 1.0, 1.0]}
+    )  # fmt: skip
+    s = rv.n1_d1disk_summary(cells, (2,))
+    r = s[s.b == "selector"].iloc[0]
+    assert abs(r.rel_fold_mean - (52.2 / 3 - 1)) < 1e-9
+    assert abs(r.rel_without_outlier_folds - 0.1) < 1e-9
+    assert abs(r.rel_fold_median - 0.2) < 1e-9

@@ -10,6 +10,8 @@ Conventions (same as the registered selector, prereg v1.3 F4):
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -116,18 +118,20 @@ def sel_sla(
     vv: pd.DataFrame,
     levels_req: tuple[str, ...] | None = None,
     who: str = "sel_sla",
+    tol: float = 0.0,
 ) -> pd.DataFrame:
     """Per cell × fold: among candidates whose VALIDATION violation rate is ≤ τ at every
     required level (default: every level; ``PARENTS``: parent levels only), the one with the
-    lowest validation cost; if none is feasible, the candidate with the lowest maximum
-    validation violation rate over the required levels (ties: validation cost)."""
+    lowest validation cost (feasible: rate ≤ τ + ``tol``); if none is feasible, the candidate
+    with the lowest maximum validation violation rate over the required levels (ties:
+    validation cost)."""
     k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
     d = c.merge(vv, on=k, how="inner")
     lev = [x for x in ("machine", "domain", "cluster") if x in d.columns]
     if levels_req is not None:
         lev = [x for x in lev if x in levels_req]
     d["vmax"] = d[lev].max(axis=1, skipna=True)
-    d["feasible"] = (d[lev].le(d.target, axis=0) | d[lev].isna()).all(axis=1)
+    d["feasible"] = (d[lev].le(d.target + tol, axis=0) | d[lev].isna()).all(axis=1)
     rows = []
     for _, g in d.groupby(["dataset", "metric", "lead", "scenario", "fold"], sort=True):
         f = g[g.feasible & np.isfinite(g.val)]
@@ -419,7 +423,7 @@ def a11_choices(sel: pd.DataFrame) -> pd.DataFrame:
 
 
 def run() -> dict[str, pd.DataFrame]:
-    """Compute A1–A11 from stored outputs and write CSVs to ``artifacts/revision``."""
+    """Compute A1–A11, N1 and N2 from stored outputs and write CSVs to ``artifacts/revision``."""
     from decision_aware.settings import data_paths
 
     out_dir = data_paths().artifacts / "revision"
@@ -506,6 +510,7 @@ def run() -> dict[str, pd.DataFrame]:
         "node_counts": nc,
     }
     res["a6_diagnostic"] = a6_table(res["a5_ratio_summary"])
+    res.update(run_round2(lv, c, sel))
     for name, d in res.items():
         d.to_csv(out_dir / f"{name}.csv", index=False, float_format="%.10g")
     return res
@@ -577,3 +582,292 @@ def a6_table(rs: pd.DataFrame) -> pd.DataFrame:
         .rename(columns={"parent_level": "level"})
     )
     return r.merge(g, on=["dataset", "metric", "level"])
+
+
+# ------------------------------------------------------------------- N2 confirmatory C4.1 path
+
+
+def origin_counts() -> pd.DataFrame:
+    """Number of test origins per dataset × metric × fold × lead (the same in every scenario:
+    the test block does not depend on the margin level), from the stored primary-scenario
+    origin series of each dataset's persistence partitions."""
+    import pyarrow.compute as pc
+    import pyarrow.dataset as pds
+
+    from decision_aware.eval import phase4
+
+    inv = phase4.inventory()
+    sel = inv[(inv.model == "persistence") & inv.primary & inv.present & (inv.seed == 0)]
+    rows = []
+    for _, r in sel.iterrows():
+        f = (pc.field("scenario") == PRIMARY) & (pc.field("split") == "test")
+        f = f & (pc.field("method") == "independent") & (pc.field("policy") == "m_ind")
+        t = pds.dataset(str(Path(r.dir) / "origin.parquet"), format="parquet").to_table(
+            filter=f & (pc.field("level") == "cluster"), columns=["lead", "origin_idx"]
+        )
+        d = t.to_pandas().groupby("lead").origin_idx.nunique().rename("n_origins").reset_index()
+        rows.append(d.assign(dataset=r.dataset, metric=r.metric, fold=int(r.fold)))
+    return pd.concat(rows, ignore_index=True)
+
+
+def c41_rel_weighted(lv: pd.DataFrame, oc: pd.DataFrame, scen: list[str]) -> pd.DataFrame:
+    """F-DEC1 / F-DEC3 relative effects with the confirmatory weighting: per route, the
+    test-origin-weighted mean over folds of the seed-averaged fold cost (= the pooled per-origin
+    mean of ``phase4.statistics``), routes missing in any fold dropped; parent levels."""
+    x = lv[(lv.split == "test") & lv.scenario.isin(scen) & (lv.level != "machine")
+           & (lv.model != "static")]  # fmt: skip
+    k = ["dataset", "metric", "scenario", "level", "lead", "model", "method", "policy"]
+    f = x.groupby([*k, "fold"], as_index=False, observed=True).cost_norm.mean()
+    f = f.merge(oc, on=["dataset", "metric", "fold", "lead"])
+    nf = f.groupby(["dataset", "metric"]).fold.transform("nunique")
+    full = f.groupby(k).fold.transform("count") == nf
+    f = f[full & f.cost_norm.notna()]
+    f["w"] = f.cost_norm * f.n_origins
+    g = f.groupby(k, as_index=False)[["w", "n_origins"]].sum()
+    g["cost"] = g.w / g.n_origins
+    kk = [c for c in k if c not in ("model", "method", "policy")]
+    w = g.pivot_table(index=[*kk, "model", "method"], columns="policy", values="cost").reset_index()
+    pol = pd.concat([w.assign(policy=p, rel=w[p] / w.m_ind - 1, family="F-DEC1")
+                     for p in ("m_bu", "m_td")])  # fmt: skip
+    mi = w.pivot_table(index=[*kk, "model"], columns="method", values="m_ind")
+    rec = pd.concat([(mi[m] / mi.independent - 1).rename("rel").reset_index()
+                     .assign(method=m, policy="m_ind", family="F-DEC3")
+                     for m in ("bu", "mint_shrink") if m in mi])  # fmt: skip
+    cols = [*kk, "family", "model", "method", "policy", "rel"]
+    return pd.concat([pol[cols], rec[cols]], ignore_index=True).dropna(subset=["rel"])
+
+
+# ------------------------------------------------------- N1 median-over-nodes violation rates
+
+
+def _node_viol_one(d: str, qidx: tuple[int, ...]) -> pd.DataFrame:
+    import pyarrow.compute as pc
+    import pyarrow.dataset as pds
+
+    t = pds.dataset(str(Path(d) / "nodes.parquet"), format="parquet").to_table(
+        filter=pc.field("qidx").isin(list(qidx)),
+        columns=["split", "lead", "method", "policy", "qidx", "node", "level", "viol", "n"],
+    )
+    x = t.to_pandas()
+    for c in ("split", "method", "policy", "level"):
+        x[c] = x[c].astype(str)
+    x["rate"] = x.viol / x.n
+    return x.drop(columns=["viol", "n"])
+
+
+def node_viol(qidx: tuple[int, ...] = (0, 1)) -> pd.DataFrame:
+    """Per route × fold × lead × level × SLA quantile and split: the MEDIAN over the level's
+    nodes of the per-node violation rate (seed-averaged per node), next to the MEAN over nodes
+    (the stored per-level convention). Phase 4 policies and statics, primary set; PCR(λ*) has no
+    stored per-node validation counts (``pcr/*/nodes.parquet`` holds the test split only)."""
+    from joblib import Parallel, delayed
+
+    from decision_aware.eval import phase4
+
+    inv = phase4.inventory()
+    sel = inv[inv.primary & inv.present].reset_index(drop=True)
+    parts = Parallel(n_jobs=8)(delayed(_node_viol_one)(r.dir, qidx) for r in sel.itertuples())
+    out = []
+    keys = ["dataset", "metric", "model", "fold"]
+    for (ds, m, mo, f), idx in sel.groupby(keys).groups.items():
+        x = pd.concat([parts[i] for i in idx], ignore_index=True)
+        k = ["split", "lead", "method", "policy", "qidx", "level", "node"]
+        x = x.groupby(k, as_index=False, observed=True).rate.mean()
+        g = x.groupby(k[:-1], as_index=False, observed=True).rate
+        y = g.median().rename(columns={"rate": "viol_med"})
+        y["viol_mean"] = g.mean().rate.to_numpy()
+        out.append(y.assign(dataset=ds, metric=m, model=mo, fold=int(f)))
+    return pd.concat(out, ignore_index=True)
+
+
+DELTAS = (0.0, 0.01, 0.02)
+VARIANTS = {"all": None, "parents": PARENTS}
+
+
+def viol_wide_med(nv: pd.DataFrame, lv: pd.DataFrame, split: str) -> pd.DataFrame:
+    """As ``viol_wide`` but with the MEDIAN over nodes for Phase 4 policies and statics (SLA
+    scenarios). PCR(λ*) keeps the stored mean over nodes (no per-node validation counts)."""
+    from decision_aware.decision import core
+
+    q = {s.sid: s.qidx for s in core.scenarios() if s.sid in SLA}
+    x = nv[(nv.split == split) & nv.qidx.isin(set(q.values()))]
+    x = pd.concat([x[x.qidx == qi].assign(scenario=sid) for sid, qi in q.items()])
+    k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
+    w = x.pivot_table(index=k, columns="level", values="viol_med").reset_index()
+    w = w.rename_axis(columns=None)
+    w["target"] = w.scenario.map({sid: float(core.TARGET_VIOL[qi]) for sid, qi in q.items()})
+    pcr = viol_wide(lv[lv.policy == "pcr"], split)
+    pcr = pcr[pcr.scenario.isin(SLA)]
+    return pd.concat([w, pcr[w.columns]], ignore_index=True)
+
+
+def n1_choices(c: pd.DataFrame, vv: pd.DataFrame) -> pd.DataFrame:
+    cs = c[c.scenario.isin(SLA)]
+    out = []
+    for var, req in VARIANTS.items():
+        for d in DELTAS:
+            who = f"sla_{var}_d{round(100 * d)}"
+            out.append(sel_sla(cs, vv, req, who=who, tol=d).assign(variant=var, delta=d))
+    return pd.concat(out, ignore_index=True)
+
+
+def n1_comparator_pass(sel: pd.DataFrame, vv: pd.DataFrame) -> pd.DataFrame:
+    """Validation violation rate (median over nodes) of the selector, c1 and c2 per level, and
+    whether each fold × lead choice passes each rule (variant × δ); SLA scenarios."""
+    k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
+    s = sel[
+        sel.who.isin(["selector", "c1_acc_mint_bu", "c2_acc_ind_mind"]) & sel.scenario.isin(SLA)
+    ]
+    d = s[[*k, "who"]].merge(vv, on=k, how="left")
+    lev = [x for x in ("machine", "domain", "cluster") if x in d.columns]
+    rows = []
+    for var, req in VARIANTS.items():
+        lv_ = [x for x in lev if req is None or x in req]
+        for dl in DELTAS:
+            ok = (d[lv_].le(d.target + dl, axis=0) | d[lv_].isna()).all(axis=1)
+            rows.append(d.assign(variant=var, delta=dl, passes=ok))
+    return pd.concat(rows, ignore_index=True)
+
+
+def c41_table(rel: pd.DataFrame) -> pd.DataFrame:
+    """``phase4_check2.coherent_c41`` per scenario: median |rel| of F-DEC1 over coherent routes
+    (every method except independent) against median |rel| of F-DEC3, per lead cell."""
+    k = ["dataset", "metric", "scenario", "level", "lead"]
+    pol = rel[(rel.family == "F-DEC1") & (rel.method != "independent")]
+    a = pol.groupby(k).rel.apply(lambda r: 100 * r.abs().median()).rename("policy_coherent")
+    b = rel[rel.family == "F-DEC3"].groupby(k).rel.apply(lambda r: 100 * r.abs().median())
+    x = pd.concat([a, b.rename("recon")], axis=1).reset_index()
+    x["policy_larger_coherent"] = x.policy_coherent > x.recon
+    return x
+
+
+def c41_check(rel: pd.DataFrame) -> float:
+    """Largest |difference| between the primary-scenario relative effects and the stored
+    confirmatory DM table (``phase4_dm``, F-DEC1 / F-DEC3, parent levels)."""
+    dm = load("phase4_dm")
+    dm = dm[(dm.set == "primary") & (dm.level != "machine") & dm.family.isin(["F-DEC1", "F-DEC3"])]
+    k = ["dataset", "metric", "level", "lead", "family", "model", "method", "policy"]
+    for c in k:
+        if c != "lead":
+            dm[c] = dm[c].astype(str)
+    p = rel[rel.scenario == PRIMARY]
+    m = p.merge(dm[[*k, "rel"]], on=k, suffixes=("", "_dm"))
+    if len(m) != len(dm) or len(m) != len(p):
+        raise RuntimeError(f"C4.1 path: {len(m)} matched of {len(p)} / {len(dm)}")
+    return float((m.rel - m.rel_dm).abs().max())
+
+
+def margin_by_scenario(rt_over: pd.DataFrame) -> pd.DataFrame:
+    """M-IND over-provisioning relative to demand and M-BU's extra over-provisioning (pp), D2
+    parent levels, test: median over routes and leads per scenario (stored ``over_rel``)."""
+    x = rt_over[(rt_over.model != "static") & (rt_over.level != "machine")]
+    k = ["dataset", "metric", "level", "lead", "scenario", "model", "method"]
+    w = x.pivot_table(index=k, columns="policy", values="over_rel").reset_index()
+    w["mbu_extra_over"] = w.m_bu - w.m_ind
+    return (
+        w.groupby(["dataset", "scenario"])[["m_ind", "mbu_extra_over"]]
+        .median()
+        .rename(columns={"m_ind": "mind_over_rel"})
+        .reset_index()
+    )
+
+
+def d1_disk(ch: pd.DataFrame, sel: pd.DataFrame, c: pd.DataFrame, vv: pd.DataFrame) -> dict:
+    """N1 item 4: D1 disk, primary scenario. Per fold × lead test cost of each sel-SLA variant
+    and of the selector / c1, and per fold the share of forecast routes meeting τ at the cluster
+    on validation and the validation cost of the static profiles."""
+    f = (c.dataset == "timetrack") & (c.metric == "disk") & (c.scenario == PRIMARY)
+    k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
+    d = c[f].merge(vv, on=k)
+    d["feasible_cluster"] = d.cluster <= d.target
+    dyn = d[d.model != "static"]
+    folds = dyn.groupby("fold").agg(
+        feasible_share=("feasible_cluster", "mean"), median_cluster_viol=("cluster", "median")
+    )
+    folds = folds.join(
+        dyn[dyn.feasible_cluster].groupby("fold").val.min().rename("cheapest_feasible_val")
+    )
+    st = d[d.model == "static"].pivot_table(index="fold", columns="method", values="val")
+    folds = folds.join(st.add_suffix("_val")).reset_index()
+    fs = (sel.dataset == "timetrack") & (sel.metric == "disk") & (sel.scenario == PRIMARY)
+    ref = sel[fs & sel.who.isin(["selector", "c1_acc_mint_bu"])]
+    ref = ref.pivot_table(index=["lead", "fold"], columns="who", values="test").reset_index()
+    fc = (ch.dataset == "timetrack") & (ch.metric == "disk") & (ch.scenario == PRIMARY)
+    cells = ch[fc].merge(ref, on=["lead", "fold"])
+    return {"n1_d1disk_folds": folds, "n1_d1disk_cells": cells}
+
+
+def n1_d1disk_summary(cells: pd.DataFrame, out_folds: tuple[int, ...]) -> pd.DataFrame:
+    """Relative cost per lead (fold mean ratio, as ``rel_table``), its median over leads, the
+    same without ``out_folds``, and the fold median per lead."""
+    rows = []
+    for (who, lead), g in cells.groupby(["who", "lead"]):
+        for b in ("selector", "c1_acc_mint_bu"):
+            w = g[~g.fold.isin(out_folds)]
+            rows.append({"who": who, "lead": lead, "b": b,
+                         "rel_fold_mean": g.test.mean() / g[b].mean() - 1,
+                         "rel_without_outlier_folds": w.test.mean() / w[b].mean() - 1,
+                         "rel_fold_median": (g.test / g[b] - 1).median()})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+N1_OUTLIER_FOLDS = (2, 6, 8)
+
+
+def run_round2(lv: pd.DataFrame, c: pd.DataFrame, sel: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """N1 (SLA-feasible selector with tolerance, median over nodes) and N2 (C4.1 by the
+    confirmatory estimator in every cost-matched scenario)."""
+    nv = node_viol()
+    vv, vt = viol_wide_med(nv, lv, "val"), viol_wide_med(nv, lv, "test")
+    ch = n1_choices(c, vv)
+    k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
+    cols = [*k, "val", "test", "who"]
+    base = sel[sel.who.isin(["selector", "c1_acc_mint_bu", "c2_acc_ind_mind"])][cols]
+    allc = pd.concat([base[base.scenario.isin(SLA)], ch[cols]], ignore_index=True)
+    pairs = [(w, b) for w in sorted(ch.who.unique())
+             for b in ("c1_acc_mint_bu", "c2_acc_ind_mind", "selector")]  # fmt: skip
+    tv = ch.merge(vt, on=k, how="left")
+    lev = [x for x in ("machine", "domain", "cluster") if x in tv.columns]
+    tl = tv.melt(id_vars=["dataset", "metric", "scenario", "who", "lead", "fold"],
+                 value_vars=lev, var_name="level", value_name="viol").dropna()  # fmt: skip
+    cp = n1_comparator_pass(sel, vv)
+    cpl = cp.melt(id_vars=["dataset", "metric", "scenario", "who", "variant", "delta", "lead",
+                           "fold", "passes"], value_vars=lev, var_name="level",
+                  value_name="val_viol").dropna(subset=["val_viol"])  # fmt: skip
+    summ = ch.groupby(["who", "variant", "delta", "dataset", "metric", "scenario"]).agg(
+        n=("fallback", "size"), fallbacks=("fallback", "sum"),
+        static_share=("policy", lambda s: float((s == "static").mean())),
+    ).reset_index()  # fmt: skip
+    dd = d1_disk(ch, sel, c, vv)
+    # N2
+    oc = origin_counts()
+    rel = c41_rel_weighted(lv, oc, [PRIMARY, *CM])
+    diff = c41_check(rel)
+    t41 = c41_table(rel).assign(check_max_abs_diff_vs_phase4_dm=diff)
+    rto = load("phase4_route_table", [*RT[:10], "over_rel"])
+    rto = rto[(rto.set == "primary") & (rto.split == "test")]
+    for col in ("dataset", "metric", "model", "method", "policy", "level", "scenario"):
+        rto[col] = rto[col].astype(str)
+    return {
+        "n1_choices": ch,
+        "n1_rel": rel_table(allc, pairs, SLA),
+        "n1_test_viol": _lead_then_cell(
+            tl, "viol", ["dataset", "metric", "scenario", "who", "level"]
+        ),
+        "n1_summary": summ,
+        "n1_comparator_val_viol": _lead_then_cell(
+            cpl[(cpl.variant == "all") & (cpl.delta == 0)],
+            "val_viol",
+            ["dataset", "metric", "scenario", "who", "level"],
+        ),
+        "n1_comparator_pass": cp.groupby(
+            ["dataset", "metric", "scenario", "who", "variant", "delta"]
+        )
+        .passes.mean()
+        .reset_index(),
+        **dd,
+        "n1_d1disk_rel": n1_d1disk_summary(dd["n1_d1disk_cells"], N1_OUTLIER_FOLDS),
+        "n2_c41_rel": rel,
+        "n2_c41_cells": t41,
+        "n2_margin_by_scenario": margin_by_scenario(rto),
+    }
