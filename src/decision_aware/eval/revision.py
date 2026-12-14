@@ -514,7 +514,8 @@ def run() -> dict[str, pd.DataFrame]:
 def a6_table(rs: pd.DataFrame) -> pd.DataFrame:
     """Per parent cell (primary scenario, q = 0.95): bottom-descendant ratio (median over leads
     of the per-lead median), M-BU and M-IND test violation rate and M-BU vs M-IND relative cost
-    (median over routes and leads)."""
+    (median over routes and leads); M-IND over-provisioning relative to demand and M-BU's extra
+    over-provisioning (``over_rel``, same medians)."""
     rt = load(
         "phase4_route_table",
         [
@@ -530,6 +531,7 @@ def a6_table(rs: pd.DataFrame) -> pd.DataFrame:
             "scenario",
             "cost_norm",
             "viol",
+            "over_rel",
         ],
     )
     rt = rt[
@@ -544,16 +546,19 @@ def a6_table(rs: pd.DataFrame) -> pd.DataFrame:
     w = rt.pivot_table(
         index=["dataset", "metric", "level", "lead", "model", "method"],
         columns="policy",
-        values=["cost_norm", "viol"],
+        values=["cost_norm", "viol", "over_rel"],
     ).reset_index()
     w.columns = ["_".join(x).strip("_") for x in w.columns]
     w["rel"] = w.cost_norm_m_bu / w.cost_norm_m_ind - 1
+    w["extra_over"] = w.over_rel_m_bu - w.over_rel_m_ind
     g = (
         w.groupby(["dataset", "metric", "level"])
         .agg(
             mbu_viol=("viol_m_bu", "median"),
             mind_viol=("viol_m_ind", "median"),
             mbu_vs_mind=("rel", "median"),
+            mind_over_rel=("over_rel_m_ind", "median"),
+            mbu_extra_over=("extra_over", "median"),
         )
         .reset_index()
     )
