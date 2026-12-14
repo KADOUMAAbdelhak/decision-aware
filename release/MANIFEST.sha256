@@ -1,7 +1,7 @@
 # decision-aware results archive — SHA-256 of every file (shasum -a 256 format)
 # paths without a prefix are relative to release/ (included in the archive);
 # paths prefixed data/ are relative to DA_DATA_ROOT, NOT included (hash only).
-# included: 2212 files, 793.1 MB; excluded (hash only): 17846 files, 63.3 GB
+# included: 2230 files, 793.1 MB (+8.8 MB post-hoc revision/, D-058); excluded (hash only): 17846 files, 63.3 GB
 77e46f47d10321a3fbaaca57c99eabc98e0c23b0cf6d890a060b293403006050  CITATION.cff
 8b03fd3af1b3da213a31285106cd7ef8c710a72620be58a214b9357a3731095f  DATA.md
 141341ad60e2d25682421445da18e20320541afd97655fcacd97f75d15262c33  DATA_LICENSES.md
@@ -20060,3 +20060,21 @@ f4caa21ad5d066c7fc222d0534c4613910638075aeb51103db2b8443f718fed9  reports/timetr
 309739c81274a4dae30c6447d8d0a81deede5752659ffa31e4fba35675342c9e  reports/timetrack_folds.md
 0943a6026adb5420ad3d5141bb4ce8c9a03aa07f1a033096b5480ad7a4e7ab35  reports/timetrack_hierarchy.md
 eacdd35b08ffebfa961eb86aea661c6aeddd261bdae7abcc757743fccc2acb01  reports/timetrack_timeline_audit.md
+f870c406fec516ed13d2220c14ecdcd9988b57c92d2306a691f09b962b433513  revision/a10_provenance.csv
+9ed3409e4dc62cb52451d540d95962449083400caeceed60eb04bfee9f70411d  revision/a11_choices.csv
+8f2c7d68f7697890d4a1414ac5cc5afb76b14759b8e581d0bf740f1fd503bcc6  revision/a1_violations.csv
+b8a29d50df64464333b056d612f59a45baa6a88267f7b37cbf35f5543b5170e1  revision/a2_sel_sla_choices.csv
+d4a385f3cb2e1b708c2c94003ebd938e8fbb97f2437620f7da1acebbb3216b52  revision/a2_sel_sla_fallback.csv
+4e1d4b6508e033bb8b7a85ec7ae748dd3e3f9f6f96d8f3104320f9545fd82b29  revision/a2_sel_sla_rel.csv
+6ec9c7057ab0697af0cf58fc9c8b68e8ee5f4e096e07da7e5aada05eeb229815  revision/a2_sel_sla_viol.csv
+fee57a12610a1145fffe271d4e417889a4283e81eb18c7d8703aef5eed9759bf  revision/a3_policy_vs_mind.csv
+46f6e265b4083052f9724f2a1ac2050c3521d7baae291cc6767fe461d6762648  revision/a3_policy_vs_recon.csv
+09078e95bad3aa2072392f11f6b32647a075a1a69f9e27f07ca4b775667fc7a6  revision/a3_selector_rel.csv
+582920f64f028b30e860200d0ac8073aaf4f75c42bc746cae7ea5011139af9ca  revision/a4_c1prime_rel.csv
+6524bf7c245cfe818ee688d3c431b170141ad6298c737942db034749accb5eee  revision/a5_ratio_summary.csv
+c7a2a8d6a7cfb87355b39f807f16d9120b7c57a5f76a846b8755ce97fc908d82  revision/a6_diagnostic.csv
+66c827d89d0165dfe0e68a7eb3a7e536e15405eef60fa0d229bdd768ace5e554  revision/a7_selector_node_weighted_rel.csv
+8f50e8ae591c8bcc6070a04298b5b96945ce13d7ce7c9c1cdd0a55dc79ad0c45  revision/a7_weighted_routes.csv
+93102a77065f0aa2635d29b67a8a95ca305846d8d67c2f8a67e1dae117016314  revision/a8_lambda.csv
+4c2514394d7a78902ae9666e3dbe25f52a7198625e5360bf6f29b169b59f842d  revision/a9_mcs.csv
+ca22d63885091b34fb6e9411f318ec1c0dc5187ce842ce730ae205f24f0baa5e  revision/node_counts.csv

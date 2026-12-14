@@ -1,9 +1,10 @@
 """`da release build`: stage the results archive in ``release/`` (nothing is uploaded).
 
-Included (copied into ``release/``): evaluation outputs (``artifacts/eval``), reports and their
-figures, run manifests and the pre-registration (v0.9 exported from commit ed703f9 per D-046;
-v1.0–v1.3 from their tags). Locally kept material can be added through an optional, git-ignored
-``release.local.json`` in the repository root::
+Included (copied into ``release/``): evaluation outputs (``artifacts/eval``), post-hoc analyses
+(``artifacts/revision``, D-058), reports and their figures, run manifests and the
+pre-registration (v0.9 exported from commit ed703f9 per D-046; v1.0–v1.3 from their tags).
+Locally kept material can be added through an optional, git-ignored ``release.local.json``
+in the repository root::
 
     {"trees": [["docs/<dir>", "<dir>"]], "files": [["<path>", "<target>"]],
      "excluded": ["artifacts/<store>"]}
@@ -97,6 +98,8 @@ def stage() -> None:
     for src, dst in local.get("trees", []):
         _copy_tree(ROOT / src, REL / dst)
     _copy_tree(ROOT / "docs" / "reports", REL / "reports")
+    if (dp.artifacts / "revision").exists():  # post-hoc analyses (D-058)
+        _copy_tree(dp.artifacts / "revision", REL / "revision")
     _copy_tree(dp.artifacts / "manifests", REL / "manifests" / "runs")
     for src, dst in local.get("files", []):
         (REL / dst).parent.mkdir(parents=True, exist_ok=True)

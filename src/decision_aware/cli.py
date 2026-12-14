@@ -404,6 +404,16 @@ if paper_app is not None:
     app.add_typer(paper_app, name="paper")
 
 
+@app.command("revision")
+def revision() -> None:
+    """Post-hoc, descriptive analyses A1–A11 from stored outputs (D-058) → artifacts/revision."""
+    from decision_aware.eval.revision import run
+
+    res = run()
+    for name, d in res.items():
+        typer.echo(f"{name}: {len(d)} rows")
+
+
 @app.command("reproduce")
 def reproduce(
     stage: str = typer.Option(None, "--stage", help="run only this stage"),

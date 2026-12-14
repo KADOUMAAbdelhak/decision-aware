@@ -23,6 +23,18 @@ a manifest (commit, `uv.lock` hash, package versions, input and output hashes).
 The paper tooling (`da paper`, `make check`) and the manuscripts are not part of this repository.
 The `results-v1.0` tag contains the state that produced the reported numbers.
 
+## 1b. Post-hoc revision analyses (seconds, no recomputation)
+
+```bash
+da revision                   # A1–A11 from stored outputs → DA_DATA_ROOT/artifacts/revision/*.csv
+```
+
+Post hoc and descriptive (D-058): SLA compliance per level, an SLA-feasible selector, a
+cost-matched panel, an alternative accuracy-first comparator, the bottom-descendant margin
+ratio, level-weighting sensitivity, λ* shares, MCS membership, pre-registration provenance and
+selector choice shares. Reads only stored evaluation tables and decision partitions; fits no
+model. The CSV hashes are in `release/MANIFEST.sha256` under `revision/`.
+
 ## 2. Smoke reproduction (≈ 49 min)
 
 ```bash
