@@ -148,3 +148,20 @@ def test_d1disk_summary_without_outlier_folds():
     assert abs(r.rel_fold_mean - (52.2 / 3 - 1)) < 1e-9
     assert abs(r.rel_without_outlier_folds - 0.1) < 1e-9
     assert abs(r.rel_fold_median - 0.2) < 1e-9
+
+
+def test_n1_test_viol_nodes_median_and_mean() -> None:
+    from decision_aware.eval.revision import n1_test_viol_nodes
+
+    k = {"dataset": "d", "metric": "cpu", "scenario": "sla5_r10", "model": "m",
+         "method": "x", "policy": "m_bu"}  # fmt: skip
+    ch = pd.DataFrame([{**k, "lead": 1, "fold": 1, "who": "sla_all_d0"}])
+    sel = pd.DataFrame([{**k, "lead": 1, "fold": 1, "who": "c1_acc_mint_bu"}])
+    nv = pd.DataFrame([{**{c: k[c] for c in k if c != "scenario"}, "lead": 1, "fold": 1,
+                        "split": "test", "qidx": 1, "level": "machine", "viol_med": 0.04,
+                        "viol_mean": 0.2}])  # fmt: skip
+    out = n1_test_viol_nodes(ch, sel, nv)
+    assert set(out.who) == {"sla_all_d0", "c1_acc_mint_bu"}
+    med = out[out.stat == "median_over_nodes"]["median"]
+    mean = out[out.stat == "mean_over_nodes"]["median"]
+    assert (med == 0.04).all() and (mean == 0.2).all()

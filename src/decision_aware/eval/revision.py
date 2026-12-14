@@ -814,6 +814,27 @@ def n1_d1disk_summary(cells: pd.DataFrame, out_folds: tuple[int, ...]) -> pd.Dat
 N1_OUTLIER_FOLDS = (2, 6, 8)
 
 
+def n1_test_viol_nodes(ch: pd.DataFrame, sel: pd.DataFrame, nv: pd.DataFrame) -> pd.DataFrame:
+    """Test violation rate per level of the strict SLA selector (all levels, δ = 0), c1 and c2:
+    MEDIAN and MEAN over the level's nodes, fold mean per lead, then median / min / max over
+    leads (SLA scenarios). Routes without per-node counts (PCR) are left out of both."""
+    from decision_aware.decision import core
+
+    q = {s.sid: s.qidx for s in core.scenarios() if s.sid in SLA}
+    k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
+    who = ["c1_acc_mint_bu", "c2_acc_ind_mind"]
+    a = pd.concat([ch[ch.who == "sla_all_d0"][[*k, "who"]],
+                   sel[sel.who.isin(who) & sel.scenario.isin(SLA)][[*k, "who"]]])  # fmt: skip
+    a = a.assign(qidx=a.scenario.map(q))
+    t = nv[nv.split == "test"]
+    m = a.merge(t, on=[*[c for c in k if c != "scenario"], "qidx"], how="inner")
+    out = []
+    for stat in ("viol_med", "viol_mean"):
+        r = _lead_then_cell(m, stat, ["dataset", "metric", "scenario", "who", "level"])
+        out.append(r.assign(stat="median_over_nodes" if stat == "viol_med" else "mean_over_nodes"))
+    return pd.concat(out, ignore_index=True)
+
+
 def run_round2(lv: pd.DataFrame, c: pd.DataFrame, sel: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """N1 (SLA-feasible selector with tolerance, median over nodes) and N2 (C4.1 by the
     confirmatory estimator in every cost-matched scenario)."""
@@ -854,6 +875,7 @@ def run_round2(lv: pd.DataFrame, c: pd.DataFrame, sel: pd.DataFrame) -> dict[str
         "n1_test_viol": _lead_then_cell(
             tl, "viol", ["dataset", "metric", "scenario", "who", "level"]
         ),
+        "n1_test_viol_nodes": n1_test_viol_nodes(ch, sel, nv),
         "n1_summary": summ,
         "n1_comparator_val_viol": _lead_then_cell(
             cpl[(cpl.variant == "all") & (cpl.delta == 0)],
