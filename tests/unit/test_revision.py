@@ -78,3 +78,21 @@ def test_rel_table_uses_fold_means_then_leads():
             )
     r = rv.rel_table(pd.DataFrame(rows), [("x", "y")], ["s"]).iloc[0]
     assert r["lo"] == 0.0 and r["hi"] == 0.0 and r["median"] == 0.0  # 2/2 − 1 and 1/1 − 1
+
+
+def test_sel_sla_parents_ignores_machine_level():
+    c = _cand(
+        [
+            {"model": "a", "method": "m", "policy": "m_ind", "val": 1.0, "test": 1.0},
+            {"model": "b", "method": "m", "policy": "m_bu", "val": 2.0, "test": 2.0},
+        ]
+    )
+    v = _cand(
+        [
+            {"model": "a", "method": "m", "policy": "m_ind", "machine": 0.20, "cluster": 0.04},
+            {"model": "b", "method": "m", "policy": "m_bu", "machine": 0.01, "cluster": 0.01},
+        ]
+    ).assign(target=0.05)
+    assert rv.sel_sla(c, v).iloc[0].model == "b"  # all levels: only 'b' is feasible
+    out = rv.sel_sla(c, v, rv.PARENTS, who="p").iloc[0]
+    assert out.model == "a" and not out.fallback and out.who == "p"

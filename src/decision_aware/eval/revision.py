@@ -108,13 +108,24 @@ def a1_violations(lv: pd.DataFrame, sel: pd.DataFrame) -> pd.DataFrame:
 # ------------------------------------------------------------------- A2 SLA-feasible selector
 
 
-def sel_sla(c: pd.DataFrame, vv: pd.DataFrame) -> pd.DataFrame:
-    """Per cell × fold: among candidates whose VALIDATION violation rate is ≤ τ at every level,
-    the one with the lowest validation cost; if none is feasible, the candidate with the lowest
-    maximum per-level validation violation rate (ties: validation cost)."""
+PARENTS = ("domain", "cluster")
+
+
+def sel_sla(
+    c: pd.DataFrame,
+    vv: pd.DataFrame,
+    levels_req: tuple[str, ...] | None = None,
+    who: str = "sel_sla",
+) -> pd.DataFrame:
+    """Per cell × fold: among candidates whose VALIDATION violation rate is ≤ τ at every
+    required level (default: every level; ``PARENTS``: parent levels only), the one with the
+    lowest validation cost; if none is feasible, the candidate with the lowest maximum
+    validation violation rate over the required levels (ties: validation cost)."""
     k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
     d = c.merge(vv, on=k, how="inner")
     lev = [x for x in ("machine", "domain", "cluster") if x in d.columns]
+    if levels_req is not None:
+        lev = [x for x in lev if x in levels_req]
     d["vmax"] = d[lev].max(axis=1, skipna=True)
     d["feasible"] = (d[lev].le(d.target, axis=0) | d[lev].isna()).all(axis=1)
     rows = []
@@ -129,7 +140,7 @@ def sel_sla(c: pd.DataFrame, vv: pd.DataFrame) -> pd.DataFrame:
             r["fallback"] = True
         rows.append(r)
     out = pd.DataFrame(rows).reset_index(drop=True)
-    return out[[*k, "val", "test", "fallback"]].assign(who="sel_sla")
+    return out[[*k, "val", "test", "fallback"]].assign(who=who)
 
 
 # ------------------------------------------------------------------- A4 comparator c1'
@@ -434,13 +445,14 @@ def run() -> dict[str, pd.DataFrame]:
     ch = sel[sel.who.isin(WHO)][cols]
     vv, vt = viol_wide(lv, "val"), viol_wide(lv, "test")
     ss = sel_sla(c[c.scenario.isin(SLA)], vv)
+    sp = sel_sla(c[c.scenario.isin(SLA)], vv, PARENTS, who="sel_sla_parents")
     c1p = c1_prime(c)[cols]
-    allc = pd.concat([ch, ss[cols], c1p], ignore_index=True)
+    allc = pd.concat([ch, ss[cols], sp[cols], c1p], ignore_index=True)
     k = ["dataset", "metric", "lead", "scenario", "fold", "model", "method", "policy"]
-    ssv = ss.merge(vt, on=k, how="left")
+    ssv = pd.concat([ss, sp]).merge(vt, on=k, how="left")
     lev = [x for x in ("machine", "domain", "cluster") if x in ssv.columns]
     ssv_long = ssv.melt(
-        id_vars=["dataset", "metric", "scenario", "lead", "fold"],
+        id_vars=["dataset", "metric", "scenario", "who", "lead", "fold"],
         value_vars=lev,
         var_name="level",
         value_name="viol",
@@ -451,21 +463,22 @@ def run() -> dict[str, pd.DataFrame]:
     br = bottom_ratio()
     res = {
         "a1_violations": a1_violations(lv, sel),
-        "a2_sel_sla_choices": ss,
-        "a2_sel_sla_fallback": ss.groupby(["dataset", "metric", "scenario"])
+        "a2_sel_sla_choices": pd.concat([ss, sp], ignore_index=True),
+        "a2_sel_sla_fallback": pd.concat([ss, sp])
+        .groupby(["who", "dataset", "metric", "scenario"])
         .fallback.mean()
         .reset_index(),
         "a2_sel_sla_rel": rel_table(
             allc,
             [
-                ("sel_sla", "c1_acc_mint_bu"),
-                ("sel_sla", "c2_acc_ind_mind"),
-                ("sel_sla", "selector"),
+                (w, ref)
+                for w in ("sel_sla", "sel_sla_parents")
+                for ref in ("c1_acc_mint_bu", "c2_acc_ind_mind", "selector")
             ],
             SLA,
         ),
         "a2_sel_sla_viol": _lead_then_cell(
-            ssv_long, "viol", ["dataset", "metric", "scenario", "level"]
+            ssv_long, "viol", ["who", "dataset", "metric", "scenario", "level"]
         ),
         "a3_policy_vs_recon": policy_vs_recon(rt, [*CM, PRIMARY]),
         "a3_policy_vs_mind": policy_vs_mind(rt, [*CM, PRIMARY]),
