@@ -23,7 +23,9 @@ a manifest (commit, `uv.lock` hash, package versions, input and output hashes).
 The paper tooling (`da paper`, `make check`) and the manuscripts are not part of this repository.
 The `results-v1.0` tag contains the state that produced the pre-registered results;
 `results-v1.1` adds the post hoc revision analyses below, and `results-v1.2` adds the public
-deviation and decision log ([`docs/design/DEVIATIONS.md`](docs/design/DEVIATIONS.md)).
+deviation and decision log ([`docs/design/DEVIATIONS.md`](docs/design/DEVIATIONS.md)), and `results-v1.3`
+adds `n1_test_viol_nodes` (test violation rates of the strict SLA selector, c1 and c2, median and
+mean over nodes; D-058f).
 
 ## 1b. Post-hoc revision analyses (≈ 15 min, no recomputation)
 

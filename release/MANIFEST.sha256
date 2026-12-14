@@ -1,7 +1,7 @@
 # decision-aware results archive — SHA-256 of every file (shasum -a 256 format)
 # paths without a prefix are relative to release/ (included in the archive);
 # paths prefixed data/ are relative to DA_DATA_ROOT, NOT included (hash only).
-# included: 2230 files, 793.1 MB (+13.5 MB post-hoc revision/, D-058, D-058b); excluded (hash only): 17846 files, 63.3 GB
+# included: 2230 files, 793.1 MB (+13.5 MB post-hoc revision/, D-058, D-058b, D-058f); excluded (hash only): 17846 files, 63.3 GB
 77e46f47d10321a3fbaaca57c99eabc98e0c23b0cf6d890a060b293403006050  CITATION.cff
 8b03fd3af1b3da213a31285106cd7ef8c710a72620be58a214b9357a3731095f  DATA.md
 141341ad60e2d25682421445da18e20320541afd97655fcacd97f75d15262c33  DATA_LICENSES.md
@@ -20086,6 +20086,7 @@ c9bfc80948b8718e0ad44227436b39e96fe2c0f32b92fe03e70898f4454b0405  revision/n1_d1
 67a43fa3c10af3b6d5d8e85ed421c6e3a55b313fece4d629f2da3835d98bf372  revision/n1_rel.csv
 155521cd5077120413596139ff1f07a5628f904d72bc9d2b60535cf867a44858  revision/n1_summary.csv
 555a0c2c2ec4c5902f64a87e0991429b75edf576ac8dae8cea693b19bbffecaf  revision/n1_test_viol.csv
+f3aa03c2f6f28d9dcc7baec756db93aef4d36c5a01d9109ccbfd751130f80a26  revision/n1_test_viol_nodes.csv
 9738a76c8a77e32655b7f82b6d97d917f84c6709680479f25557fdbdb6b22e27  revision/n2_c41_cells.csv
 f516c7ecad6b1d0561a642ad4b2d7c23eb695f2a30942ad9c5738844261975ad  revision/n2_c41_rel.csv
 6f1459b850ad2ff6c76b697a109afc2ebd6edead28c0569e77cd4956ad19f6cd  revision/n2_margin_by_scenario.csv
