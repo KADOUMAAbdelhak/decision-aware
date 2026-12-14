@@ -6,7 +6,8 @@ hierarchical cloud telemetry (machine → group → cluster) on accuracy, cohere
 *decision value* in a provisioning simulation, and tests a validation-only route selector.
 
 The pre-registration draft is in [`docs/design/PREREGISTRATION.md`](docs/design/PREREGISTRATION.md);
-every design decision is logged in [`docs/design/DECISIONS.md`](docs/design/DECISIONS.md).
+every decision about the data, protocol, code and analyses is summarised in
+[`docs/design/DEVIATIONS.md`](docs/design/DEVIATIONS.md).
 
 ## Status
 
