@@ -1,7 +1,7 @@
 # decision-aware results archive — SHA-256 of every file (shasum -a 256 format)
 # paths without a prefix are relative to release/ (included in the archive);
 # paths prefixed data/ are relative to DA_DATA_ROOT, NOT included (hash only).
-# included: 2230 files, 793.1 MB (+8.9 MB post-hoc revision/, D-058); excluded (hash only): 17846 files, 63.3 GB
+# included: 2230 files, 793.1 MB (+13.5 MB post-hoc revision/, D-058, D-058b); excluded (hash only): 17846 files, 63.3 GB
 77e46f47d10321a3fbaaca57c99eabc98e0c23b0cf6d890a060b293403006050  CITATION.cff
 8b03fd3af1b3da213a31285106cd7ef8c710a72620be58a214b9357a3731095f  DATA.md
 141341ad60e2d25682421445da18e20320541afd97655fcacd97f75d15262c33  DATA_LICENSES.md
@@ -20077,4 +20077,16 @@ fee57a12610a1145fffe271d4e417889a4283e81eb18c7d8703aef5eed9759bf  revision/a3_po
 8f50e8ae591c8bcc6070a04298b5b96945ce13d7ce7c9c1cdd0a55dc79ad0c45  revision/a7_weighted_routes.csv
 93102a77065f0aa2635d29b67a8a95ca305846d8d67c2f8a67e1dae117016314  revision/a8_lambda.csv
 4c2514394d7a78902ae9666e3dbe25f52a7198625e5360bf6f29b169b59f842d  revision/a9_mcs.csv
+f1b0b092c8dc90b9f125cf3c4c9a06e659052213d16f6797321e5cf9cd5c9653  revision/n1_choices.csv
+b8e34d8cd235dda7e3073f23f62750a8d42dd8b5c80ca2e07eee4bd265f6ad52  revision/n1_comparator_pass.csv
+92de360946feb3a9593e609a8c33b5daa66638dd71cdb206ea2c15c1c3cbe9e9  revision/n1_comparator_val_viol.csv
+aa1607deb5d6560cf20324af8cec8a73d51cdbb93334b32289a3839128f41b1a  revision/n1_d1disk_cells.csv
+a6f607e02ecffa74ace868c8718efba91eeb688a92277c4f03fe3c9fe24db634  revision/n1_d1disk_folds.csv
+c9bfc80948b8718e0ad44227436b39e96fe2c0f32b92fe03e70898f4454b0405  revision/n1_d1disk_rel.csv
+67a43fa3c10af3b6d5d8e85ed421c6e3a55b313fece4d629f2da3835d98bf372  revision/n1_rel.csv
+155521cd5077120413596139ff1f07a5628f904d72bc9d2b60535cf867a44858  revision/n1_summary.csv
+555a0c2c2ec4c5902f64a87e0991429b75edf576ac8dae8cea693b19bbffecaf  revision/n1_test_viol.csv
+9738a76c8a77e32655b7f82b6d97d917f84c6709680479f25557fdbdb6b22e27  revision/n2_c41_cells.csv
+f516c7ecad6b1d0561a642ad4b2d7c23eb695f2a30942ad9c5738844261975ad  revision/n2_c41_rel.csv
+6f1459b850ad2ff6c76b697a109afc2ebd6edead28c0569e77cd4956ad19f6cd  revision/n2_margin_by_scenario.csv
 ca22d63885091b34fb6e9411f318ec1c0dc5187ce842ce730ae205f24f0baa5e  revision/node_counts.csv

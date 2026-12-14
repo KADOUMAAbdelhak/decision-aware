@@ -61,12 +61,13 @@ git tree unless `--allow-dirty` is passed (recorded in the manifest).
 ## Reproducing the results
 
 The full and smoke reproductions are described in [`REPRODUCING.md`](REPRODUCING.md). The
-post-hoc, descriptive analyses added after an internal review (D-058) need only the stored
-outputs and run in seconds:
+post-hoc, descriptive analyses added after two internal reviews (D-058, D-058b) need only the
+stored outputs (≈ 15 min):
 
 ```bash
-uv run da revision   # SLA compliance, SLA-feasible selectors, cost-matched panel, comparator c1',
-                     # margin ratio, level weighting, lambda*, MCS, provenance, selector choices
+uv run da revision   # SLA compliance, SLA-feasible selectors (with tolerance), cost-matched panel,
+                     # comparator c1', margin ratio, level weighting, lambda*, MCS, provenance,
+                     # selector choices, C4.1 by the confirmatory estimator per scenario
 ```
 
 They write `$DA_DATA_ROOT/artifacts/revision/*.csv`; the hashes are in `release/MANIFEST.sha256`

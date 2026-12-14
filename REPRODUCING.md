@@ -21,19 +21,24 @@ a manifest (commit, `uv.lock` hash, package versions, input and output hashes).
 ## 1. Paper check
 
 The paper tooling (`da paper`, `make check`) and the manuscripts are not part of this repository.
-The `results-v1.0` tag contains the state that produced the reported numbers.
+The `results-v1.0` tag contains the state that produced the pre-registered results;
+`results-v1.1` adds the post hoc revision analyses below.
 
-## 1b. Post-hoc revision analyses (seconds, no recomputation)
+## 1b. Post-hoc revision analyses (≈ 15 min, no recomputation)
 
 ```bash
-da revision                   # A1–A11 from stored outputs → DA_DATA_ROOT/artifacts/revision/*.csv
+da revision                   # A1–A11, N1, N2 from stored outputs → DA_DATA_ROOT/artifacts/revision/*.csv
 ```
 
-Post hoc and descriptive (D-058): SLA compliance per level, an SLA-feasible selector, a
+Post hoc and descriptive (D-058, D-058b): SLA compliance per level, an SLA-feasible selector, a
 cost-matched panel, an alternative accuracy-first comparator, the bottom-descendant margin
 ratio, level-weighting sensitivity, λ* shares, MCS membership, pre-registration provenance and
-selector choice shares. Reads only stored evaluation tables and decision partitions; fits no
-model. The CSV hashes are in `release/MANIFEST.sha256` under `revision/`.
+selector choice shares (`a*.csv`); the SLA-feasible selector with tolerance δ ∈ {0, 1, 2} pp on
+median-over-nodes validation violation rates, comparator pass rates and the D1 disk diagnosis
+(`n1_*.csv`); the policy-vs-reconciliation comparison by the confirmatory estimator in every
+cost-matched scenario, checked against the stored DM table on each run (`n2_*.csv`). Reads only
+stored evaluation tables and decision partitions; fits no model. The CSV hashes are in
+`release/MANIFEST.sha256` under `revision/`.
 
 ## 2. Smoke reproduction (≈ 49 min)
 
