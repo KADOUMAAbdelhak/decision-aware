@@ -58,6 +58,20 @@ Every command is idempotent (outputs are cached by input hash) and writes a run 
 to `$DA_DATA_ROOT/artifacts/manifests/`. Claim-generating commands refuse to run on a dirty
 git tree unless `--allow-dirty` is passed (recorded in the manifest).
 
+## Reproducing the results
+
+The full and smoke reproductions are described in [`REPRODUCING.md`](REPRODUCING.md). The
+post-hoc, descriptive analyses added after an internal review (D-058) need only the stored
+outputs and run in seconds:
+
+```bash
+uv run da revision   # SLA compliance, SLA-feasible selectors, cost-matched panel, comparator c1',
+                     # margin ratio, level weighting, lambda*, MCS, provenance, selector choices
+```
+
+They write `$DA_DATA_ROOT/artifacts/revision/*.csv`; the hashes are in `release/MANIFEST.sha256`
+under `revision/`. No model is fitted and no confirmatory result changes.
+
 ## Tests
 
 ```bash
